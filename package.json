@@ -5,10 +5,11 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/sync-from-backend.mjs && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node scripts/check-model-enums.mjs && node scripts/check-mdx-tables.mjs && node scripts/check-mcp-install.mjs && node scripts/check-openapi-completeness.mjs && node scripts/check-llms-canonical.mjs && node --test operations/gen-api-docs-router.test.mjs && node --test tests/test_mcp_snapshot_registry.test.mjs && node --test scripts/__tests__/model-regions.test.mjs"
+    "test": "node scripts/check-model-enums.mjs && node scripts/check-mdx-tables.mjs && node scripts/check-mcp-install.mjs && node scripts/check-openapi-completeness.mjs && node scripts/check-llms-canonical.mjs && node --test operations/gen-api-docs-router.test.mjs && node --test tests/test_mcp_snapshot_registry.test.mjs && node --test scripts/__tests__/model-regions.test.mjs",
+    "test:openapi": "node --test --test-concurrency=1 scripts/__tests__/model-regions.test.mjs scripts/__tests__/characters-sync.test.mjs scripts/__tests__/retired-sma.test.mjs scripts/__tests__/openapi-completeness.test.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.37.7",

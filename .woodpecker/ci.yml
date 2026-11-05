@@ -16,13 +16,9 @@
 #   gen_gitea_read_token (a Gitea read token; gen_backend_v2_read_token is a
 #   GitHub PAT, which Gitea answers with 401). A missing secret or fetch
 #   failure is red, never a skip.
-# backend-drift: every generated region of the public docs (the OpenAPI copies
-#   and the card reference pages) is exactly what
-#   scripts/sync-from-backend.mjs renders from the vendored gen-backend-v2 and
-#   gen-mcp-server artifacts, so a backend change cannot land without the docs
-#   moving with it. Offline and stdlib-only: it reads scripts/backend/, which is
-#   refreshed by the same script with --backend. Hand-written prose outside a
-#   gen:<name> marker pair is not compared, so it stays free to edit by hand.
+# backend-drift: exercise the live-input build with minimal handwritten fixtures.
+# Publication itself reads deployed Rails in the existing Pages build workflow;
+# committed YAML can stay unchanged until that Rails part has shipped.
 # publish-platforms (GEN-6715, GEN-7755): every platform the live publishing
 #   rules endpoint serves has a row in the publishing page and a value in the
 #   publish platform enum of both OpenAPI copies, and no doc surface still names
@@ -68,7 +64,9 @@ steps:
   backend-drift:
     image: node:20-slim
     commands:
-      - node scripts/sync-from-backend.mjs --check
+      - apt-get update
+      - apt-get install -y --no-install-recommends python3 python3-yaml
+      - npm run test:openapi
 
   publish-platforms:
     image: python:3.12-slim

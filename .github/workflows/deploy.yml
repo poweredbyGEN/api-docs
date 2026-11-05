@@ -36,7 +36,12 @@ jobs:
         run: python3 scripts/sync_mcp_surface.py --check
 
       - name: Build
-        run: npx astro build
+        # Rails is read at publication time; the served YAML never relies on a
+        # contract-sync snapshot. The existing workflow_dispatch also rebuilds
+        # after a Rails deploy without a docs commit.
+        env:
+          GEN_API_KEY: ${{ secrets.GEN_API_KEY }}
+        run: npm run build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

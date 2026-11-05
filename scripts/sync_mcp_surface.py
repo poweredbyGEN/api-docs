@@ -1226,6 +1226,11 @@ def contract_index(contract):
     return table
 
 
+def key_matches_route(key, method, route):
+    verb, source_route = key.split(" ", 1)
+    return verb == method and normalize(source_route.removeprefix("/v1")) == normalize(route)
+
+
 def contract_for(index, method, path):
     candidate = f"{method} {normalize(path)}"
     if candidate in index:
@@ -1371,7 +1376,7 @@ def seeded_operation(entry, block):
     return out, {"has_request_body": has_request_body, "has_response_schema": has_response_schema, "missing": missing}
 
 
-def render_paths(surface, seed, contract, schemas=None):
+def render_paths(surface, seed, contract, schemas=None, live=False):
     schemas = schemas or {}
     index = contract_index(contract)
     seed_by_path = {entry["path"]: entry for entry in seed["paths"]}
@@ -1399,6 +1404,32 @@ def render_paths(surface, seed, contract, schemas=None):
                 lines, op_meta = generated_operation(entry, index, contract)
             schema_entry = schemas.get(f"{entry['method']} {path}")
             lines = merge_operation_schema(lines, schema_entry)
+            if live:
+                published = contract_for(index, entry["method"], path)
+                if published:
+                    # Live Rails fields replace seed/copy fields, including removal;
+                    # extend this shared renderer rather than adding a docs-only schema.
+                    for field in ("parameters", "requestBody"):
+                        at = next((i for i, line in enumerate(lines) if line.startswith(f"      {field}:")), None)
+                        if at is not None:
+                            end = next((i for i in range(at + 1, len(lines)) if re.match(r"^      \S", lines[i]) and not lines[i].startswith("      -")), len(lines))
+                            del lines[at:end]
+                    if published.get("action_envelope"):
+                        request = {"required": True, "content": {"application/json": {"schema": contract["actions"]["request_projection"]}}}
+                    else:
+                        request = published.get("requestBody")
+                    insert = []
+                    if "parameters" in published:
+                        # Template parameter names follow the rendered route; the
+                        # Rails schema and requiredness remain unchanged.
+                        source_route = next(route.split(" ", 1)[1] for route in contract["vidsheet_operations"] if key_matches_route(route, entry["method"], path))
+                        names = dict(zip(re.findall(r"\{([^{}]+)\}", source_route), re.findall(r"\{([^{}]+)\}", path)))
+                        parameters = [{**param, "name": names[param["name"]]} if param["in"] == "path" else param for param in published["parameters"]]
+                        insert.append("      parameters: " + json.dumps(parameters))
+                    if request is not None:
+                        insert.append("      requestBody: " + json.dumps(request))
+                    at = next(i for i, line in enumerate(lines) if line.startswith("      responses:"))
+                    lines[at:at] = insert
             lines = attach_error_responses(lines, entry)
             has_request_body, has_response_schema = operation_meta(lines)
             if schema_entry:
@@ -1553,7 +1584,25 @@ def assert_invariants(surface, meta):
     return failures, missing
 
 
+def render_live(bundle):
+    """Use live Rails parts in the existing renderer; never read vendored Rails inputs."""
+    contract = bundle["contract"]
+    surface = read_json(SURFACE_FILE)["operations"]
+    schemas = read_json(SCHEMAS_FILE)
+    known = {f"{entry['method']} {entry['path']}" for entry in surface}
+    schemas.update({key: entry for key, entry in character_schema_entries(bundle["characters"]).items() if key in known})
+    body, _meta = render_paths(surface, read_json(SEED_FILE), contract, schemas, live=True)
+    output = render_error_components(render_paths_file(bundle["text"], body))
+    # The matrix example retains every published card/model/option/default fact;
+    # the enum alone cannot describe conditional card/model contracts.
+    region = bundle["schemas"] + ["      example: " + json.dumps(contract["catalog"]["matrix"], ensure_ascii=False)]
+    return render_marker_region(output, "gen:backend-creation-card-schemas:start", "gen:backend-creation-card-schemas:end", region, lambda _lines: 0)
+
+
 def main(argv):
+    if argv == ["--render-live"]:
+        sys.stdout.write(render_live(json.load(sys.stdin)))
+        return 0
     options = {"check": False, "init_seed": False, "build_surface": False, "derive_servers": False, "update_baseline": False}
     i = 0
     while i < len(argv):
