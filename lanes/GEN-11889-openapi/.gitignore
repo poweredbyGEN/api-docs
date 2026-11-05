@@ -1,0 +1,6 @@
+# Raw read-only evidence and generated verification output stay local, never fixtures.
+artifact-build/
+sabotage-work/
+live-*
+plane-*.json
+*.log

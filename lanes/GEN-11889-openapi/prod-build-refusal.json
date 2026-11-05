@@ -1,0 +1,9 @@
+{
+  "exit": 1,
+  "error": "DOCS_CONTRACT_UNAVAILABLE public_contract: HTTP 404",
+  "outputsUnchanged": true,
+  "sha256": {
+    "public/openapi.yaml": "ef2416e082b794a3744be9bf15e55743ad0b0c794f328897741bf9c5fd7965b2",
+    "public/.well-known/openapi.yaml": "ef2416e082b794a3744be9bf15e55743ad0b0c794f328897741bf9c5fd7965b2"
+  }
+}

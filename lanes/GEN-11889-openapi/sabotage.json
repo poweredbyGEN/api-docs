@@ -1,0 +1,42 @@
+{
+  "cases": 7,
+  "killed": 7,
+  "sourceByteExact": true,
+  "results": [
+    {
+      "id": "T1",
+      "mutation": "`Bearer ${key}` -> `Bearer wrong-token`",
+      "killed": true
+    },
+    {
+      "id": "T2",
+      "mutation": "if (args.includes(\"--check\")) { -> if (false) {",
+      "killed": true
+    },
+    {
+      "id": "T3",
+      "mutation": "if (!predicate(value)) throw -> if (false) throw",
+      "killed": true
+    },
+    {
+      "id": "T4",
+      "mutation": "if (!response.ok) throw -> if (false) throw",
+      "killed": true
+    },
+    {
+      "id": "T5",
+      "mutation": "json.dumps(contract[\"catalog\"][\"matrix\"], ensure_ascii=False) -> json.dumps({}, ensure_ascii=False)",
+      "killed": true
+    },
+    {
+      "id": "T6",
+      "mutation": "if live:\n -> if False:\n",
+      "killed": true
+    },
+    {
+      "id": "T7",
+      "mutation": "const key = required(process.env.GEN_API_KEY, \"GEN_API_KEY\", text); -> const key = process.env.GEN_API_KEY;",
+      "killed": true
+    }
+  ]
+}

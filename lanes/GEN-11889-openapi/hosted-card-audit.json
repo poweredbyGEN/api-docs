@@ -1,0 +1,758 @@
+[
+  {
+    "card": "captions",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "e03fb16c288be7554ea98ab016daf21f6d22a0086f5ba9a3d7fe13af05939957",
+    "label_equal": true,
+    "expected_models": [],
+    "actual_models": [],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "card",
+        "model": null,
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "image-from-text",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "17c807591443048a42578f5f6c648788d5c7e6d54d52a1499122777207977a74",
+    "label_equal": true,
+    "expected_models": [
+      "gemini_2",
+      "gemini_2_lite",
+      "gemini_pro",
+      "gpt-image-2",
+      "gpt-image-2.5-flare",
+      "gpt-image-2.5-sunburst",
+      "grok",
+      "midjourney",
+      "seedream-4.0",
+      "seedream-4.5",
+      "seedream-5.0-pro-less-restriction"
+    ],
+    "actual_models": [
+      "gemini_2",
+      "gemini_2_lite",
+      "gemini_pro",
+      "gpt-image-2",
+      "gpt-image-2.5-flare",
+      "gpt-image-2.5-sunburst",
+      "grok",
+      "midjourney",
+      "seedream-4.0",
+      "seedream-4.5",
+      "seedream-5.0-pro-less-restriction"
+    ],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "model=gemini_2",
+        "model": "gemini_2",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=gemini_2_lite",
+        "model": "gemini_2_lite",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=gemini_pro",
+        "model": "gemini_pro",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=gpt-image-2",
+        "model": "gpt-image-2",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=gpt-image-2.5-flare",
+        "model": "gpt-image-2.5-flare",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=gpt-image-2.5-sunburst",
+        "model": "gpt-image-2.5-sunburst",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=grok",
+        "model": "grok",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=midjourney",
+        "model": "midjourney",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedream-4.0",
+        "model": "seedream-4.0",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedream-4.5",
+        "model": "seedream-4.5",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedream-5.0-pro-less-restriction",
+        "model": "seedream-5.0-pro-less-restriction",
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "lip-sync",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "5f203aa83355460399bf3569c553fbdef1296afa288ea75af4ccae4f727d4247",
+    "label_equal": true,
+    "expected_models": [],
+    "actual_models": [],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "card",
+        "model": null,
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "lip-sync-trim",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "805a87e3b6324426688a47ba4f282cdf5be0761d45bf25d784b3ebe4c78777ac",
+    "label_equal": true,
+    "expected_models": [],
+    "actual_models": [],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "card",
+        "model": null,
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "media",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "33ded712d54f74d8fc5870a2e432a0acfc895e2cc654a43daa1f7ef80c630aa1",
+    "label_equal": true,
+    "expected_models": [],
+    "actual_models": [],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "card",
+        "model": null,
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "raw-text",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "0099ba71bb2ffaabce50d61c22037b101ba44ccb248f7f441d7562ab0bbfc816",
+    "label_equal": true,
+    "expected_models": [],
+    "actual_models": [],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "card",
+        "model": null,
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "song",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "a576adcc5c9b1d72af03a43ff4e70cd6f6f4ddc9c2637969bb149979660b9bf7",
+    "label_equal": true,
+    "expected_models": [
+      "suno-v5-beta",
+      "suno-v4.5plus-beta",
+      "suno-v5.5-beta"
+    ],
+    "actual_models": [
+      "suno-v4.5plus-beta",
+      "suno-v5-beta",
+      "suno-v5.5-beta"
+    ],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "model=suno-v4.5plus-beta",
+        "model": "suno-v4.5plus-beta",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=suno-v5-beta",
+        "model": "suno-v5-beta",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=suno-v5.5-beta",
+        "model": "suno-v5.5-beta",
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": false
+  },
+  {
+    "card": "speech-from-text",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "23eeac6ad5984b8c4a2db2e11ef71f18340b4db5ec8b0c205c89d12e9a536cfe",
+    "label_equal": true,
+    "expected_models": [],
+    "actual_models": [],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "voiceMethod=myVoices",
+        "model": null,
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "voiceMethod=designVoice",
+        "model": null,
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "voiceMethod=cloneVoice",
+        "model": null,
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "text",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "20a1e1a330b7886bc1ec494c9d69e2a18528148371891d9171041480b4d607af",
+    "label_equal": true,
+    "expected_models": [],
+    "actual_models": [],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "card",
+        "model": null,
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "text-overlay",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "4b6c9e5466b3e6f446e735a387eca070b1b4293891debeb99ad1fd95e516f679",
+    "label_equal": true,
+    "expected_models": [],
+    "actual_models": [],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "card",
+        "model": null,
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "video-edit",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "fc1189c6cb705180848bca5432768595fc0aa485abf8d84808fb7692b27e11a0",
+    "label_equal": true,
+    "expected_models": [
+      "h3-akatz-v1.5"
+    ],
+    "actual_models": [
+      "h3-akatz-v1.5"
+    ],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "model=h3-akatz-v1.5",
+        "model": "h3-akatz-v1.5",
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "video-from-image",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "f50caadc03f414e79a81b518838c05af535fdf951b88791e72fbf316af1c516e",
+    "label_equal": true,
+    "expected_models": [
+      "gemini-omni-1.1-flash",
+      "grok",
+      "kling-v2-6",
+      "kling-v3",
+      "minimax-h3-max",
+      "seedance-2.0",
+      "seedance-2.0-less-restriction",
+      "seedance-2.0-fast",
+      "seedance-2.5",
+      "seedance-2.5-less-restriction"
+    ],
+    "actual_models": [
+      "gemini-omni-1.1-flash",
+      "grok",
+      "kling-v2-6",
+      "kling-v3",
+      "minimax-h3-max",
+      "seedance-2.0",
+      "seedance-2.0-fast",
+      "seedance-2.0-less-restriction",
+      "seedance-2.5",
+      "seedance-2.5-less-restriction"
+    ],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "model=gemini-omni-1.1-flash",
+        "model": "gemini-omni-1.1-flash",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=grok",
+        "model": "grok",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=kling-v2-6",
+        "model": "kling-v2-6",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=kling-v3",
+        "model": "kling-v3",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=minimax-h3-max",
+        "model": "minimax-h3-max",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.0",
+        "model": "seedance-2.0",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.0-fast",
+        "model": "seedance-2.0-fast",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.0-less-restriction",
+        "model": "seedance-2.0-less-restriction",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5",
+        "model": "seedance-2.5",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5-less-restriction",
+        "model": "seedance-2.5-less-restriction",
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": false
+  },
+  {
+    "card": "video-from-image-from-text",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "c8bb979590ce0619dfc883fe3ba258a882130fae9cc867afcb8b40070a22cf23",
+    "label_equal": true,
+    "expected_models": [],
+    "actual_models": [],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "card",
+        "model": null,
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "video-from-ingredients",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "9132bfd0fadb7c4c89424208eca2823bd0f49649953057e3169f0e00d73c5202",
+    "label_equal": true,
+    "expected_models": [
+      "wan-3.0-less-restriction",
+      "wan-3.0-prime-less-restriction",
+      "gemini-omni-1.1-flash",
+      "grok",
+      "kling-v3",
+      "seedance-2.0",
+      "seedance-2.0-less-restriction",
+      "seedance-2.0-fast",
+      "seedance-2.5",
+      "seedance-2.5-less-restriction"
+    ],
+    "actual_models": [
+      "gemini-omni-1.1-flash",
+      "grok",
+      "kling-v3",
+      "seedance-2.0",
+      "seedance-2.0-fast",
+      "seedance-2.0-less-restriction",
+      "seedance-2.5",
+      "seedance-2.5-less-restriction",
+      "wan-3.0-less-restriction",
+      "wan-3.0-prime-less-restriction"
+    ],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "model=gemini-omni-1.1-flash",
+        "model": "gemini-omni-1.1-flash",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=grok",
+        "model": "grok",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=kling-v3",
+        "model": "kling-v3",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.0",
+        "model": "seedance-2.0",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.0-fast",
+        "model": "seedance-2.0-fast",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.0-less-restriction",
+        "model": "seedance-2.0-less-restriction",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5",
+        "model": "seedance-2.5",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5-less-restriction",
+        "model": "seedance-2.5-less-restriction",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=wan-3.0-less-restriction",
+        "model": "wan-3.0-less-restriction",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=wan-3.0-prime-less-restriction",
+        "model": "wan-3.0-prime-less-restriction",
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": false
+  },
+  {
+    "card": "video-from-talking-avatar",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "66624cf1f0e84fb92a66911669f84e48dc0b1902f0a77709fe945b8d5a1587e9",
+    "label_equal": true,
+    "expected_models": [
+      "gen",
+      "seedance-2.5-less-restriction"
+    ],
+    "actual_models": [
+      "gen",
+      "seedance-2.5-less-restriction"
+    ],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "model=gen/avatarMethod=myAvatars/voiceMethod=myVoices",
+        "model": "gen",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=gen/avatarMethod=myAvatars/voiceMethod=designVoice",
+        "model": "gen",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=gen/avatarMethod=myAvatars/voiceMethod=cloneVoice",
+        "model": "gen",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=gen/avatarMethod=createNew/voiceMethod=myVoices",
+        "model": "gen",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=gen/avatarMethod=createNew/voiceMethod=designVoice",
+        "model": "gen",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=gen/avatarMethod=createNew/voiceMethod=cloneVoice",
+        "model": "gen",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5-less-restriction/avatarMethod=myAvatars/voiceMethod=myVoices",
+        "model": "seedance-2.5-less-restriction",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5-less-restriction/avatarMethod=myAvatars/voiceMethod=designVoice",
+        "model": "seedance-2.5-less-restriction",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5-less-restriction/avatarMethod=myAvatars/voiceMethod=cloneVoice",
+        "model": "seedance-2.5-less-restriction",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5-less-restriction/avatarMethod=createNew/voiceMethod=myVoices",
+        "model": "seedance-2.5-less-restriction",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5-less-restriction/avatarMethod=createNew/voiceMethod=designVoice",
+        "model": "seedance-2.5-less-restriction",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5-less-restriction/avatarMethod=createNew/voiceMethod=cloneVoice",
+        "model": "seedance-2.5-less-restriction",
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  },
+  {
+    "card": "video-from-text",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "c8be986d946a0589a46c8f791466bdc62a67b0893e219dcf7b15e9509936b394",
+    "label_equal": true,
+    "expected_models": [
+      "gemini-omni-1.1-flash",
+      "grok",
+      "minimax-h3-max",
+      "kling-v3",
+      "seedance-2.0",
+      "seedance-2.0-less-restriction",
+      "seedance-2.0-fast",
+      "seedance-2.5",
+      "seedance-2.5-less-restriction"
+    ],
+    "actual_models": [
+      "gemini-omni-1.1-flash",
+      "grok",
+      "kling-v3",
+      "minimax-h3-max",
+      "seedance-2.0",
+      "seedance-2.0-fast",
+      "seedance-2.0-less-restriction",
+      "seedance-2.5",
+      "seedance-2.5-less-restriction"
+    ],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "model=gemini-omni-1.1-flash",
+        "model": "gemini-omni-1.1-flash",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=grok",
+        "model": "grok",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=kling-v3",
+        "model": "kling-v3",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=minimax-h3-max",
+        "model": "minimax-h3-max",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.0",
+        "model": "seedance-2.0",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.0-fast",
+        "model": "seedance-2.0-fast",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.0-less-restriction",
+        "model": "seedance-2.0-less-restriction",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5",
+        "model": "seedance-2.5",
+        "served": true,
+        "schema_equal": true
+      },
+      {
+        "branch_path": "model=seedance-2.5-less-restriction",
+        "model": "seedance-2.5-less-restriction",
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": false
+  },
+  {
+    "card": "video-motion-control",
+    "isError": false,
+    "contract_version": "076a84d11b643d1565e240810b47c178911dc6b833c5d29ad10bee26e1946e44",
+    "response_sha256": "4b7095431bd333a11515478e0b9db703aa05c2b151eef2d41d03a0c363f64ccb",
+    "label_equal": true,
+    "expected_models": [
+      "seedance-2.5-real-face"
+    ],
+    "actual_models": [
+      "seedance-2.5-real-face"
+    ],
+    "models_equal": true,
+    "rules_equal": true,
+    "branch_schemas": [
+      {
+        "branch_path": "model=seedance-2.5-real-face",
+        "model": "seedance-2.5-real-face",
+        "served": true,
+        "schema_equal": true
+      }
+    ],
+    "model_order_equal": true
+  }
+]
