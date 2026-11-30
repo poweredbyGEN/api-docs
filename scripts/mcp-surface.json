@@ -479,7 +479,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/discover.py:3730 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/discover.py:3732 (api_call)"
     },
     {
       "method": "PATCH",
@@ -1160,7 +1160,7 @@
         }
       ],
       "server": "https://agent.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/job_tasks.py:4889 (agent_api_call)"
+      "server_source": "src/gen_mcp_server/job_tasks.py:4923 (agent_api_call)"
     },
     {
       "method": "POST",
@@ -1201,7 +1201,7 @@
         }
       ],
       "server": "https://agent.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/job_tasks.py:4889 (agent_api_call)"
+      "server_source": "src/gen_mcp_server/job_tasks.py:4923 (agent_api_call)"
     },
     {
       "method": "POST",
@@ -1242,7 +1242,7 @@
         }
       ],
       "server": "https://agent.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/job_tasks.py:4889 (agent_api_call)"
+      "server_source": "src/gen_mcp_server/job_tasks.py:4923 (agent_api_call)"
     },
     {
       "method": "POST",
@@ -1283,7 +1283,7 @@
         }
       ],
       "server": "https://agent.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/job_tasks.py:4889 (agent_api_call)"
+      "server_source": "src/gen_mcp_server/job_tasks.py:4923 (agent_api_call)"
     },
     {
       "method": "GET",
@@ -2211,7 +2211,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/discover.py:4190 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/discover.py:4192 (api_call)"
     },
     {
       "method": "POST",
@@ -3738,7 +3738,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/discover.py:4168 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/discover.py:4170 (api_call)"
     },
     {
       "method": "POST",
