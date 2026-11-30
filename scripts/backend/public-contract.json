@@ -342,7 +342,7 @@
           ],
           "label": "Image from text",
           "status": "active",
-          "default_model": "seedream-4.0",
+          "default_model": "seedream-5.5",
           "models": {
             "gemini_2": {
               "fields": {
@@ -624,6 +624,152 @@
                 "\"ratio\"": "9:16"
               }
             },
+            "seedream-5.5": {
+              "fields": {
+                "\"prompt\"": {
+                  "\"setting\"": "text",
+                  "\"dynamicSetting\"": false
+                },
+                "\"ratio\"": {
+                  "\"setting\"": [
+                    "1:1",
+                    "2:3",
+                    "3:2",
+                    "3:4",
+                    "4:3",
+                    "4:5",
+                    "5:4",
+                    "9:16",
+                    "16:9",
+                    "21:9",
+                    "9:21",
+                    "1:4",
+                    "4:1",
+                    "1:8",
+                    "8:1"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"syncOutputAspectRatio\"": {},
+                "\"images\"": {}
+              },
+              "family": "seedream",
+              "label": "Seedream 5.5",
+              "status": "active",
+              "options": {
+                "ratio": [
+                  "1:1",
+                  "2:3",
+                  "3:2",
+                  "3:4",
+                  "4:3",
+                  "4:5",
+                  "5:4",
+                  "9:16",
+                  "16:9",
+                  "21:9",
+                  "9:21",
+                  "1:4",
+                  "4:1",
+                  "1:8",
+                  "8:1"
+                ]
+              },
+              "defaults": {
+                "\"ratio\"": "9:16"
+              }
+            },
+            "seedream-5.0-pro": {
+              "fields": {
+                "\"prompt\"": {
+                  "\"setting\"": "text",
+                  "\"dynamicSetting\"": false
+                },
+                "\"ratio\"": {
+                  "\"setting\"": [
+                    "1:1",
+                    "2:3",
+                    "3:2",
+                    "3:4",
+                    "4:3",
+                    "16:9",
+                    "9:16",
+                    "21:9"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"syncOutputAspectRatio\"": {},
+                "\"images\"": {}
+              },
+              "family": "seedream",
+              "label": "Seedream 5.0 Pro",
+              "status": "active",
+              "options": {
+                "ratio": [
+                  "1:1",
+                  "2:3",
+                  "3:2",
+                  "3:4",
+                  "4:3",
+                  "16:9",
+                  "9:16",
+                  "21:9"
+                ]
+              },
+              "defaults": {
+                "\"ratio\"": "9:16"
+              }
+            },
+            "seedream-5.0-flash": {
+              "fields": {
+                "\"prompt\"": {
+                  "\"setting\"": "text",
+                  "\"dynamicSetting\"": false
+                },
+                "\"ratio\"": {
+                  "\"setting\"": [
+                    "1:1",
+                    "2:3",
+                    "3:2",
+                    "3:4",
+                    "4:3",
+                    "16:9",
+                    "9:16",
+                    "21:9"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"syncOutputAspectRatio\"": {},
+                "\"images\"": {}
+              },
+              "family": "seedream",
+              "label": "Seedream 5.0 Flash",
+              "status": "active",
+              "options": {
+                "ratio": [
+                  "1:1",
+                  "2:3",
+                  "3:2",
+                  "3:4",
+                  "4:3",
+                  "16:9",
+                  "9:16",
+                  "21:9"
+                ]
+              },
+              "defaults": {
+                "\"ratio\"": "9:16"
+              }
+            },
             "seedream-4.0": {
               "fields": {
                 "\"prompt\"": {
@@ -648,7 +794,11 @@
               },
               "family": "seedream",
               "label": "Seedream 4.0",
-              "status": "active",
+              "status": "retired",
+              "unavailable": {
+                "owner_ticket": "GEN-14045",
+                "reason": "Direct BytePlus generation is retired; use seedream-5.5, seedream-5.0-pro or seedream-5.0-flash."
+              },
               "options": {
                 "ratio": [
                   "1:1",
@@ -684,7 +834,11 @@
               },
               "family": "seedream",
               "label": "Seedream 4.5",
-              "status": "active",
+              "status": "retired",
+              "unavailable": {
+                "owner_ticket": "GEN-14045",
+                "reason": "Direct BytePlus generation is retired; use seedream-5.5, seedream-5.0-pro or seedream-5.0-flash."
+              },
               "options": {
                 "ratio": [
                   "1:1",
@@ -5719,19 +5873,27 @@
         },
         {
           "form_type": "image-from-text",
-          "model": "seedream-4.0",
-          "label": "Seedream 4.0",
+          "model": "seedream-5.5",
+          "label": "Seedream 5.5",
           "status": "active",
           "card_status": "active",
-          "description": "Fast, photorealistic images with strong prompt adherence — a solid all-purpose default."
+          "description": "Seedream 5.5 images from text and up to 10 reference images."
         },
         {
           "form_type": "image-from-text",
-          "model": "seedream-4.5",
-          "label": "Seedream 4.5",
+          "model": "seedream-5.0-pro",
+          "label": "Seedream 5.0 Pro",
           "status": "active",
           "card_status": "active",
-          "description": "Improved detail and prompt adherence over Seedream 4.0."
+          "description": "Seedream 5.0 Pro images from text and up to 10 reference images."
+        },
+        {
+          "form_type": "image-from-text",
+          "model": "seedream-5.0-flash",
+          "label": "Seedream 5.0 Flash",
+          "status": "active",
+          "card_status": "active",
+          "description": "Seedream 5.0 Flash images from text and up to 10 reference images."
         },
         {
           "form_type": "image-from-text",
@@ -6064,7 +6226,7 @@
         "video-motion-control": "seedance-2.5-real-face",
         "video-edit": "h3-akatz-v1.5",
         "text": "gemini",
-        "image-from-text": "seedream-4.0",
+        "image-from-text": "seedream-5.5",
         "video-from-text": "seedance-2.0-fast",
         "video-from-image": "seedance-2.0-fast",
         "video-from-ingredients": "seedance-2.0-fast",
@@ -6212,7 +6374,7 @@
         },
         {
           "card": "image-from-text",
-          "model": "seedream-4.0",
+          "model": "seedream-5.0-flash",
           "user_job_type": "seedream_image_generation",
           "fields": {
             "model": "model",
@@ -6227,7 +6389,7 @@
         },
         {
           "card": "image-from-text",
-          "model": "seedream-4.5",
+          "model": "seedream-5.0-pro",
           "user_job_type": "seedream_image_generation",
           "fields": {
             "model": "model",
@@ -6243,6 +6405,21 @@
         {
           "card": "image-from-text",
           "model": "seedream-5.0-pro-less-restriction",
+          "user_job_type": "seedream_image_generation",
+          "fields": {
+            "model": "model",
+            "ratio": "aspect_ratio"
+          },
+          "price_inputs": [
+            "content_resource_ids",
+            "images",
+            "model",
+            "prompt"
+          ]
+        },
+        {
+          "card": "image-from-text",
+          "model": "seedream-5.5",
           "user_job_type": "seedream_image_generation",
           "fields": {
             "model": "model",
@@ -12289,8 +12466,8 @@
         },
         {
           "card": "image-from-text",
-          "model": "seedream-4.0",
-          "prompt_max_utf16": 4000,
+          "model": "seedream-5.5",
+          "prompt_max_utf16": 2000,
           "max_reference_images": 10,
           "max_reference_videos": null,
           "max_reference_audio": null,
@@ -12310,16 +12487,26 @@
           "bounds": {
             "prompt": {
               "type": "object",
-              "x-gen-maxLengthUtf16": 4000
+              "x-gen-maxLengthUtf16": 2000
             },
             "ratio": {
               "type": "string",
               "enum": [
                 "1:1",
+                "2:3",
+                "3:2",
+                "3:4",
+                "4:3",
+                "4:5",
+                "5:4",
                 "9:16",
                 "16:9",
-                "4:3",
-                "3:4"
+                "21:9",
+                "9:21",
+                "1:4",
+                "4:1",
+                "1:8",
+                "8:1"
               ],
               "default": "9:16"
             },
@@ -12381,8 +12568,8 @@
         },
         {
           "card": "image-from-text",
-          "model": "seedream-4.5",
-          "prompt_max_utf16": 4000,
+          "model": "seedream-5.0-pro",
+          "prompt_max_utf16": 2000,
           "max_reference_images": 10,
           "max_reference_videos": null,
           "max_reference_audio": null,
@@ -12402,14 +12589,114 @@
           "bounds": {
             "prompt": {
               "type": "object",
-              "x-gen-maxLengthUtf16": 4000
+              "x-gen-maxLengthUtf16": 2000
             },
             "ratio": {
               "type": "string",
               "enum": [
                 "1:1",
+                "2:3",
+                "3:2",
+                "3:4",
+                "4:3",
                 "9:16",
-                "16:9"
+                "16:9",
+                "21:9"
+              ],
+              "default": "9:16"
+            },
+            "syncOutputAspectRatio": {
+              "type": "boolean",
+              "default": true
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "text",
+                      "image",
+                      "video",
+                      "audio",
+                      "var"
+                    ]
+                  },
+                  "value": {},
+                  "name": {
+                    "type": "string"
+                  },
+                  "thumbnailUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbnail_error": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image"
+                    ]
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "library_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "references": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "card": "image-from-text",
+          "model": "seedream-5.0-flash",
+          "prompt_max_utf16": 2000,
+          "max_reference_images": 10,
+          "max_reference_videos": null,
+          "max_reference_audio": null,
+          "max_reference_audio_seconds": null,
+          "required": [
+            "model",
+            "prompt"
+          ],
+          "fields": [
+            "prompt",
+            "ratio",
+            "autoGenerate",
+            "syncOutputAspectRatio",
+            "images",
+            "model"
+          ],
+          "bounds": {
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 2000
+            },
+            "ratio": {
+              "type": "string",
+              "enum": [
+                "1:1",
+                "2:3",
+                "3:2",
+                "3:4",
+                "4:3",
+                "9:16",
+                "16:9",
+                "21:9"
               ],
               "default": "9:16"
             },
@@ -12498,12 +12785,12 @@
               "type": "string",
               "enum": [
                 "1:1",
+                "2:3",
+                "3:2",
+                "3:4",
+                "4:3",
                 "9:16",
                 "16:9",
-                "4:3",
-                "3:4",
-                "3:2",
-                "2:3",
                 "21:9"
               ],
               "default": "9:16"
@@ -17891,26 +18178,34 @@
         },
         {
           "card": "image-from-text",
-          "model": "seedream-4.0",
+          "model": "seedream-5.0-flash",
           "field": "ratio",
           "default": "9:16",
           "allowed": [
             "1:1",
-            "9:16",
-            "16:9",
+            "2:3",
+            "3:2",
+            "3:4",
             "4:3",
-            "3:4"
+            "16:9",
+            "9:16",
+            "21:9"
           ]
         },
         {
           "card": "image-from-text",
-          "model": "seedream-4.5",
+          "model": "seedream-5.0-pro",
           "field": "ratio",
           "default": "9:16",
           "allowed": [
             "1:1",
+            "2:3",
+            "3:2",
+            "3:4",
+            "4:3",
+            "16:9",
             "9:16",
-            "16:9"
+            "21:9"
           ]
         },
         {
@@ -17927,6 +18222,29 @@
             "3:2",
             "2:3",
             "21:9"
+          ]
+        },
+        {
+          "card": "image-from-text",
+          "model": "seedream-5.5",
+          "field": "ratio",
+          "default": "9:16",
+          "allowed": [
+            "1:1",
+            "2:3",
+            "3:2",
+            "3:4",
+            "4:3",
+            "4:5",
+            "5:4",
+            "9:16",
+            "16:9",
+            "21:9",
+            "9:21",
+            "1:4",
+            "4:1",
+            "1:8",
+            "8:1"
           ]
         },
         {
@@ -19336,7 +19654,7 @@
             {
               "field": "imageData",
               "card": "image-from-text",
-              "default_model": "seedream-4.0",
+              "default_model": "seedream-5.5",
               "models": [
                 "gemini_2",
                 "gemini_2_lite",
@@ -19345,9 +19663,10 @@
                 "gpt-image-2.5-flare",
                 "gpt-image-2.5-sunburst",
                 "midjourney",
-                "seedream-4.0",
-                "seedream-4.5",
-                "seedream-5.0-pro-less-restriction"
+                "seedream-5.0-flash",
+                "seedream-5.0-pro",
+                "seedream-5.0-pro-less-restriction",
+                "seedream-5.5"
               ]
             },
             {
@@ -19700,28 +20019,61 @@
       },
       {
         "card": "image-from-text",
-        "model": "seedream-4.0",
-        "label": "Seedream 4.0",
+        "model": "seedream-5.5",
+        "label": "Seedream 5.5",
         "status": "active",
         "ratio": [
           "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "4:5",
+          "5:4",
           "9:16",
           "16:9",
-          "4:3",
-          "3:4"
+          "21:9",
+          "9:21",
+          "1:4",
+          "4:1",
+          "1:8",
+          "8:1"
         ],
         "duration": [],
         "outputResolution": []
       },
       {
         "card": "image-from-text",
-        "model": "seedream-4.5",
-        "label": "Seedream 4.5",
+        "model": "seedream-5.0-pro",
+        "label": "Seedream 5.0 Pro",
         "status": "active",
         "ratio": [
           "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "16:9",
           "9:16",
-          "16:9"
+          "21:9"
+        ],
+        "duration": [],
+        "outputResolution": []
+      },
+      {
+        "card": "image-from-text",
+        "model": "seedream-5.0-flash",
+        "label": "Seedream 5.0 Flash",
+        "status": "active",
+        "ratio": [
+          "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "16:9",
+          "9:16",
+          "21:9"
         ],
         "duration": [],
         "outputResolution": []
@@ -21606,11 +21958,7 @@
       "required": [
         "prompt"
       ],
-      "one_of_required": [
-        [
-          "model"
-        ]
-      ],
+      "one_of_required": [],
       "properties": [
         "prompt",
         "prompt_var",
@@ -21625,9 +21973,12 @@
         "enum": [
           "seedream-4.0",
           "seedream-4.5",
-          "seedream-5.0-pro-less-restriction"
+          "seedream-5.0-flash",
+          "seedream-5.0-pro",
+          "seedream-5.0-pro-less-restriction",
+          "seedream-5.5"
         ],
-        "default": "seedream-4.0"
+        "default": "seedream-5.5"
       }
     },
     "song_generation": {

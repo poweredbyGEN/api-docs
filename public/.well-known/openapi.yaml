@@ -13414,8 +13414,9 @@ components:
         - gpt-image-2.5-sunburst
         - grok
         - midjourney
-        - seedream-4.0
-        - seedream-4.5
+        - seedream-5.5
+        - seedream-5.0-pro
+        - seedream-5.0-flash
         - seedream-5.0-pro-less-restriction
         - gemini-omni-1.2-flash
         - minimax-h3-max

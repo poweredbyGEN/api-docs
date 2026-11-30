@@ -891,11 +891,7 @@
       "required": [
         "prompt"
       ],
-      "one_of_required": [
-        [
-          "model"
-        ]
-      ],
+      "one_of_required": [],
       "properties": [
         "prompt",
         "prompt_var",
@@ -910,9 +906,12 @@
         "enum": [
           "seedream-4.0",
           "seedream-4.5",
-          "seedream-5.0-pro-less-restriction"
+          "seedream-5.0-flash",
+          "seedream-5.0-pro",
+          "seedream-5.0-pro-less-restriction",
+          "seedream-5.5"
         ],
-        "default": "seedream-4.0"
+        "default": "seedream-5.5"
       }
     },
     "song_generation": {
