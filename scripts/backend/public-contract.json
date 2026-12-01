@@ -5642,7 +5642,7 @@
               "family": "suno",
               "label": "Suno v4.5+",
               "status": "active",
-              "max_duration_seconds": 480,
+              "max_duration_seconds": 360,
               "defaults": {
                 "\"duration\"": 240
               }
@@ -7402,7 +7402,7 @@
       },
       "song_max_duration_seconds": {
         "suno-v5-beta": 240,
-        "suno-v4.5plus-beta": 480,
+        "suno-v4.5plus-beta": 360,
         "suno-v5.5-beta": 360
       },
       "talking_loop": {
@@ -17243,7 +17243,7 @@
               "x-gen-ui-hidden": true
             },
             "duration": {
-              "minimum": 1,
+              "minimum": 10,
               "maximum": 240
             }
           }
@@ -17316,8 +17316,8 @@
               "x-gen-ui-hidden": true
             },
             "duration": {
-              "minimum": 1,
-              "maximum": 480
+              "minimum": 10,
+              "maximum": 360
             }
           }
         },
@@ -17389,7 +17389,7 @@
               "x-gen-ui-hidden": true
             },
             "duration": {
-              "minimum": 1,
+              "minimum": 10,
               "maximum": 360
             }
           }
@@ -22027,9 +22027,8 @@
           "integer",
           "string"
         ],
-        "minimum": 1,
-        "maximum": 480,
-        "default": 480
+        "minimum": 10,
+        "maximum": 360
       }
     },
     "sora2_video_generation": {
