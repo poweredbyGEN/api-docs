@@ -1871,7 +1871,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/voice.py:577 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/voice.py:580 (api_call)"
     },
     {
       "method": "GET",
@@ -2452,7 +2452,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/voice.py:650 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/voice.py:653 (api_call)"
     },
     {
       "method": "GET",
