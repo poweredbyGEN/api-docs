@@ -57,7 +57,7 @@
     ],
     "tiers": {
       "character_look": "credits",
-      "character_voice": "paid_media",
+      "character_voice": "credits",
       "captions": "credits"
     },
     "job_types": {
@@ -67,6 +67,11 @@
         "midjourney",
         "openai_image_generation_2",
         "seedream_image_generation"
+      ],
+      "character_voice": [
+        "voice_design_runpod",
+        "design_voice",
+        "clone_voice"
       ],
       "captions": [
         "transcription",

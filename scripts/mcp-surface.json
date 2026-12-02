@@ -479,7 +479,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/discover.py:3741 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/discover.py:3756 (api_call)"
     },
     {
       "method": "PATCH",
@@ -2211,7 +2211,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/discover.py:4201 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/discover.py:4216 (api_call)"
     },
     {
       "method": "POST",
@@ -2605,7 +2605,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/discover.py:3336 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/discover.py:3351 (api_call)"
     },
     {
       "method": "POST",
@@ -3738,7 +3738,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/discover.py:4179 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/discover.py:4194 (api_call)"
     },
     {
       "method": "POST",
