@@ -1160,7 +1160,7 @@
         }
       ],
       "server": "https://agent.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/job_tasks.py:4923 (agent_api_call)"
+      "server_source": "src/gen_mcp_server/job_tasks.py:4929 (agent_api_call)"
     },
     {
       "method": "POST",
@@ -1201,7 +1201,7 @@
         }
       ],
       "server": "https://agent.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/job_tasks.py:4923 (agent_api_call)"
+      "server_source": "src/gen_mcp_server/job_tasks.py:4929 (agent_api_call)"
     },
     {
       "method": "POST",
@@ -1242,7 +1242,7 @@
         }
       ],
       "server": "https://agent.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/job_tasks.py:4923 (agent_api_call)"
+      "server_source": "src/gen_mcp_server/job_tasks.py:4929 (agent_api_call)"
     },
     {
       "method": "POST",
@@ -1283,7 +1283,7 @@
         }
       ],
       "server": "https://agent.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/job_tasks.py:4923 (agent_api_call)"
+      "server_source": "src/gen_mcp_server/job_tasks.py:4929 (agent_api_call)"
     },
     {
       "method": "GET",

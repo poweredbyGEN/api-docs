@@ -2425,7 +2425,8 @@
               "purpose": {
                 "enum": [
                   "character_look",
-                  "character_voice"
+                  "character_voice",
+                  "captions"
                 ],
                 "type": "string"
               },
@@ -2536,7 +2537,8 @@
               "purpose": {
                 "enum": [
                   "character_look",
-                  "character_voice"
+                  "character_voice",
+                  "captions"
                 ],
                 "type": "string"
               },

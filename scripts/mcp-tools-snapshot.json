@@ -1,6 +1,6 @@
 {
-  "source": "offline: gen-mcp-server 45fb0ce4cac3f4213b99439d73b490f2f038990f@45fb0ce src/gen_mcp_server/contracts/catalog-record/schema-paths.tsv served roots + src/gen_mcp_server/contracts/vidsheet-alias-replacements.json",
-  "generated_at": "2026-12-01T20:00:13.835Z",
+  "source": "offline: gen-mcp-server 649ec9c348a0c7e8168fecc6a5d13dae0d52625e@649ec9c src/gen_mcp_server/contracts/catalog-record/schema-paths.tsv served roots + src/gen_mcp_server/contracts/vidsheet-alias-replacements.json",
+  "generated_at": "2026-12-02T03:15:52.508Z",
   "served": [
     "gen_agent_action",
     "gen_analyze",

@@ -6303,6 +6303,7 @@ paths:
                       enum:
                         - "character_look"
                         - "character_voice"
+                        - "captions"
                       type: "string"
                     version:
                       const: 1
@@ -7032,6 +7033,7 @@ paths:
                       enum:
                         - "character_look"
                         - "character_voice"
+                        - "captions"
                       type: "string"
                     version:
                       const: 1

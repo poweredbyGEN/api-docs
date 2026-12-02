@@ -52,11 +52,13 @@
     "version": 1,
     "purposes": [
       "character_look",
-      "character_voice"
+      "character_voice",
+      "captions"
     ],
     "tiers": {
       "character_look": "credits",
-      "character_voice": "paid_media"
+      "character_voice": "paid_media",
+      "captions": "credits"
     },
     "job_types": {
       "character_look": [
@@ -65,6 +67,10 @@
         "midjourney",
         "openai_image_generation_2",
         "seedream_image_generation"
+      ],
+      "captions": [
+        "transcription",
+        "assemblyai_audio_caption_generation"
       ]
     },
     "input_schema": {
@@ -80,7 +86,8 @@
           "type": "string",
           "enum": [
             "character_look",
-            "character_voice"
+            "character_voice",
+            "captions"
           ]
         },
         "version": {
