@@ -1973,7 +1973,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/content.py:1692 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/content.py:1708 (api_call)"
     },
     {
       "method": "POST",
@@ -2707,7 +2707,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/content.py:1778 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/content.py:1794 (api_call)"
     },
     {
       "method": "POST",
