@@ -479,7 +479,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/discover.py:3758 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/discover.py:3810 (api_call)"
     },
     {
       "method": "PATCH",
@@ -1115,7 +1115,7 @@
         }
       ],
       "server": "https://agent.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/analyze.py:3893 (agent_api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/analyze.py:3920 (agent_api_call)"
     },
     {
       "method": "GET",
@@ -1385,7 +1385,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/client.py:2809 (internal_agent_access_call)"
+      "server_source": "src/gen_mcp_server/client.py:2843 (internal_agent_access_call)"
     },
     {
       "method": "POST",
@@ -1402,7 +1402,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/client.py:2809 (internal_agent_access_call)"
+      "server_source": "src/gen_mcp_server/client.py:2843 (internal_agent_access_call)"
     },
     {
       "method": "POST",
@@ -1419,7 +1419,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/client.py:2809 (internal_agent_access_call)"
+      "server_source": "src/gen_mcp_server/client.py:2843 (internal_agent_access_call)"
     },
     {
       "method": "POST",
@@ -1436,7 +1436,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/client.py:2809 (internal_agent_access_call)"
+      "server_source": "src/gen_mcp_server/client.py:2843 (internal_agent_access_call)"
     },
     {
       "method": "GET",
@@ -1453,7 +1453,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/client.py:2809 (internal_agent_access_call)"
+      "server_source": "src/gen_mcp_server/client.py:2843 (internal_agent_access_call)"
     },
     {
       "method": "GET",
@@ -1470,7 +1470,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/client.py:2809 (internal_agent_access_call)"
+      "server_source": "src/gen_mcp_server/client.py:2843 (internal_agent_access_call)"
     },
     {
       "method": "PATCH",
@@ -1487,7 +1487,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/client.py:2809 (internal_agent_access_call)"
+      "server_source": "src/gen_mcp_server/client.py:2843 (internal_agent_access_call)"
     },
     {
       "method": "DELETE",
@@ -1504,7 +1504,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/client.py:2809 (internal_agent_access_call)"
+      "server_source": "src/gen_mcp_server/client.py:2843 (internal_agent_access_call)"
     },
     {
       "method": "POST",
@@ -1521,7 +1521,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/client.py:2809 (internal_agent_access_call)"
+      "server_source": "src/gen_mcp_server/client.py:2843 (internal_agent_access_call)"
     },
     {
       "method": "GET",
@@ -1973,7 +1973,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/content.py:1692 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/content.py:1708 (api_call)"
     },
     {
       "method": "POST",
@@ -2211,7 +2211,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/discover.py:4218 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/discover.py:4270 (api_call)"
     },
     {
       "method": "POST",
@@ -2605,7 +2605,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/discover.py:3351 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/discover.py:3403 (api_call)"
     },
     {
       "method": "POST",
@@ -2707,7 +2707,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/content.py:1778 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/content.py:1832 (api_call)"
     },
     {
       "method": "POST",
@@ -3738,7 +3738,7 @@
         }
       ],
       "server": "https://api.gen.pro/v1",
-      "server_source": "src/gen_mcp_server/server_parts/discover.py:4196 (api_call)"
+      "server_source": "src/gen_mcp_server/server_parts/discover.py:4248 (api_call)"
     },
     {
       "method": "POST",
