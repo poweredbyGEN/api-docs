@@ -1,6 +1,6 @@
 {
   "source": "gen-mcp-server origin/main src/gen_mcp_server/contracts/catalog-record/schema-paths.tsv",
-  "revision": "596151e",
+  "revision": "757e6fa",
   "tools": [
     {
       "name": "gen_agent_action",
