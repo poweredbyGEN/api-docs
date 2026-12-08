@@ -10891,7 +10891,11 @@ paths:
                                 vidsheet_url:
                                   type: "string"
                                   format: "uri"
+                                  pattern: "^https?://[^/]+/(video|vidsheet)/[^/]+/[^/]+$"
                                   description: "The canonical editable video-workspace URL."
+                                video_opens_simple:
+                                  type: "boolean"
+                                  description: "Whether the video route opens simple mode without an explicit row selection."
                                 deleted:
                                   type: "boolean"
                                   description: "Whether the requested resource was deleted."
@@ -10952,6 +10956,9 @@ paths:
                                       - "row_id"
                                       - "status"
                                     additionalProperties: false
+                              dependencies:
+                                vidsheet_url:
+                                  - "video_opens_simple"
                               additionalProperties: true
                           required:
                             - "index"
