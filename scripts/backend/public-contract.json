@@ -8,6 +8,8 @@
         "seedance-pro": "Seedance Pro",
         "grok-imagine-video-1.5": "Grok Imagine Video 1.5",
         "qwen3_voice_design": "Qwen3 Voice Design",
+        "qwen_audio_3_1_tts_plus": "Qwen Audio 3.1 Plus",
+        "qwen_audio_3_1_tts_flash": "Qwen Audio 3.1 Flash",
         "voxcpm2": "VoxCPM 2",
         "sync.so": "Sync",
         "transparent": "Transparent background"
@@ -5877,7 +5879,7 @@
           "label": "Seedream 5.5",
           "status": "active",
           "card_status": "active",
-          "description": "Seedream 5.5 images from text and up to 10 reference images."
+          "description": "Seedream 5.5 is the less-restricted image model for text and up to 10 reference images."
         },
         {
           "form_type": "image-from-text",
@@ -16183,7 +16185,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16229,7 +16233,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16411,7 +16417,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16511,7 +16519,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16925,7 +16935,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "removeBackground": {
@@ -17090,7 +17102,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "removeBackground": {
@@ -17536,7 +17550,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 }
               }
@@ -17565,7 +17581,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 }
               }
@@ -22520,7 +22538,12 @@
                       "vidsheet_url": {
                         "type": "string",
                         "format": "uri",
+                        "pattern": "^https?://[^/]+/(video|vidsheet)/[^/]+/[^/]+$",
                         "description": "The canonical editable video-workspace URL."
+                      },
+                      "video_opens_simple": {
+                        "type": "boolean",
+                        "description": "Whether the video route opens simple mode without an explicit row selection."
                       },
                       "deleted": {
                         "type": "boolean",
@@ -22611,6 +22634,11 @@
                           "additionalProperties": false
                         }
                       }
+                    },
+                    "dependencies": {
+                      "vidsheet_url": [
+                        "video_opens_simple"
+                      ]
                     },
                     "additionalProperties": true
                   }
@@ -23403,6 +23431,9 @@
                     "last_accessed_at": {
                       "x-params-wrapper-discarded": true
                     },
+                    "opens_simple": {
+                      "x-params-wrapper-discarded": true
+                    },
                     "parent_project_id": {
                       "x-params-wrapper-discarded": true
                     },
@@ -23544,6 +23575,9 @@
                       "x-params-wrapper-discarded": true
                     },
                     "last_accessed_at": {
+                      "x-params-wrapper-discarded": true
+                    },
+                    "opens_simple": {
                       "x-params-wrapper-discarded": true
                     },
                     "parent_project_id": {
