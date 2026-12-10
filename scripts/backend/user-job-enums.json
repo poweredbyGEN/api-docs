@@ -315,6 +315,7 @@
         "aspect_ratio",
         "number_of_images",
         "images",
+        "remove_background",
         "avatar_data"
       ],
       "model": {
@@ -324,6 +325,7 @@
           "gemini_pro",
           "gemini_2",
           "gemini_2_lite",
+          "gemini_3",
           "imagen"
         ],
         "default": "gemini"
@@ -334,7 +336,8 @@
           "nano-banana",
           "nano-banana-pro",
           "nano-banana-2",
-          "nano-banana-2-lite"
+          "nano-banana-2-lite",
+          "nano-banana-3"
         ],
         "default": "nano-banana-2"
       }
