@@ -8,11 +8,76 @@
         "seedance-pro": "Seedance Pro",
         "grok-imagine-video-1.5": "Grok Imagine Video 1.5",
         "qwen3_voice_design": "Qwen3 Voice Design",
+        "qwen_audio_3_1_tts_plus": "Qwen Audio 3.1 Plus",
+        "qwen_audio_3_1_tts_flash": "Qwen Audio 3.1 Flash",
         "voxcpm2": "VoxCPM 2",
         "sync.so": "Sync",
         "transparent": "Transparent background"
       },
       "cards": {
+        "motion-graphics": {
+          "auto_generate": false,
+          "surfaces": [
+            "cell",
+            "layer"
+          ],
+          "fields": [
+            "model",
+            "prompt",
+            "ratio",
+            "duration",
+            "images",
+            "enhance_prompt",
+            "transparent_background",
+            "autoGenerate",
+            "syncOutputAspectRatio"
+          ],
+          "media_accepts": {
+            "\"images\"": [
+              "image"
+            ]
+          },
+          "job_types": [
+            "motion_graphics"
+          ],
+          "produces": "video",
+          "container_types": [
+            "SpreadsheetCell",
+            "VideoLayer"
+          ],
+          "label": "Motion Graphics",
+          "status": "active",
+          "default_model": "claude-opus-5-5",
+          "models": {
+            "claude-opus-5-5": {
+              "family": "anthropic",
+              "label": "Claude Opus 5.5",
+              "status": "active",
+              "fields": {
+                "\"model\"": {},
+                "\"prompt\"": {},
+                "\"ratio\"": {},
+                "\"duration\"": {},
+                "\"images\"": {},
+                "\"enhance_prompt\"": {},
+                "\"transparent_background\"": {},
+                "\"autoGenerate\"": {},
+                "\"syncOutputAspectRatio\"": {}
+              },
+              "options": {
+                "ratio": [
+                  "1:1",
+                  "9:16",
+                  "16:9"
+                ]
+              },
+              "defaults": {
+                "ratio": "9:16",
+                "duration": 5
+              }
+            }
+          }
+        },
         "video-motion-control": {
           "auto_generate": false,
           "surfaces": [
@@ -400,6 +465,40 @@
               },
               "family": "gemini",
               "label": "Nano Banana 2 Lite",
+              "status": "active",
+              "options": {
+                "ratio": [
+                  "1:1",
+                  "9:16",
+                  "16:9"
+                ]
+              },
+              "defaults": {
+                "\"ratio\"": "9:16"
+              }
+            },
+            "gemini_3": {
+              "fields": {
+                "\"prompt\"": {
+                  "\"setting\"": "text",
+                  "\"dynamicSetting\"": false
+                },
+                "\"ratio\"": {
+                  "\"setting\"": [
+                    "1:1",
+                    "9:16",
+                    "16:9"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"syncOutputAspectRatio\"": {},
+                "\"images\"": {}
+              },
+              "family": "gemini",
+              "label": "Nano Banana 3",
               "status": "active",
               "options": {
                 "ratio": [
@@ -5717,6 +5816,7 @@
         "lip-sync",
         "lip-sync-trim",
         "media",
+        "motion-graphics",
         "raw-text",
         "song",
         "speech-from-text",
@@ -5731,6 +5831,7 @@
         "video-motion-control"
       ],
       "card_labels": {
+        "motion-graphics": "Motion Graphics",
         "video-motion-control": "Video Motion Control",
         "video-edit": "Video Edit",
         "text": "Text",
@@ -5753,6 +5854,7 @@
         "avatar-person-using-ear-product": "Person ear product avatar"
       },
       "card_statuses": {
+        "motion-graphics": "active",
         "video-motion-control": "active",
         "video-edit": "active",
         "text": "active",
@@ -5775,6 +5877,14 @@
         "avatar-person-using-ear-product": "retired"
       },
       "models": [
+        {
+          "form_type": "motion-graphics",
+          "model": "claude-opus-5-5",
+          "label": "Claude Opus 5.5",
+          "status": "active",
+          "card_status": "active",
+          "description": null
+        },
         {
           "form_type": "video-motion-control",
           "model": "seedance-2.5-real-face",
@@ -5822,6 +5932,14 @@
           "status": "active",
           "card_status": "active",
           "description": "Fastest, lowest-cost option — good for quick drafts and simple concepts."
+        },
+        {
+          "form_type": "image-from-text",
+          "model": "gemini_3",
+          "label": "Nano Banana 3",
+          "status": "active",
+          "card_status": "active",
+          "description": "Newest Nano Banana — strongest with many ingredient references; supports a transparent background."
         },
         {
           "form_type": "image-from-text",
@@ -5877,7 +5995,7 @@
           "label": "Seedream 5.5",
           "status": "active",
           "card_status": "active",
-          "description": "Seedream 5.5 images from text and up to 10 reference images."
+          "description": "Seedream 5.5 is the less-restricted image model for text and up to 10 reference images."
         },
         {
           "form_type": "image-from-text",
@@ -6181,6 +6299,7 @@
         }
       ],
       "canonical_generation_types": {
+        "MOTION_GRAPHICS_SCHEMA": "motion_graphics",
         "CHARACTER_SWAP_SCHEMA": "character_swap",
         "GEMINI_IMAGE_GENERATION_SCHEMA": "gemini_image_generation",
         "OPENAI_GPT_IMAGE_2_SCHEMA": "openai_image_generation_2",
@@ -6220,9 +6339,11 @@
         "nano-banana": "gemini",
         "nano-banana-2": "gemini_2",
         "nano-banana-2-lite": "gemini_2_lite",
+        "nano-banana-3": "gemini_3",
         "nano-banana-pro": "gemini_pro"
       },
       "default_models": {
+        "motion-graphics": "claude-opus-5-5",
         "video-motion-control": "seedance-2.5-real-face",
         "video-edit": "h3-akatz-v1.5",
         "text": "gemini",
@@ -6254,6 +6375,23 @@
         {
           "card": "image-from-text",
           "model": "gemini_2_lite",
+          "user_job_type": "gemini_image_generation",
+          "fields": {
+            "model": "model",
+            "ratio": "aspect_ratio"
+          },
+          "price_inputs": [
+            "content_resource_ids",
+            "images",
+            "model",
+            "number_of_images",
+            "prompt",
+            "version"
+          ]
+        },
+        {
+          "card": "image-from-text",
+          "model": "gemini_3",
           "user_job_type": "gemini_image_generation",
           "fields": {
             "model": "model",
@@ -6430,6 +6568,24 @@
             "images",
             "model",
             "prompt"
+          ]
+        },
+        {
+          "card": "motion-graphics",
+          "model": "claude-opus-5-5",
+          "user_job_type": "motion_graphics",
+          "fields": {
+            "model": "model",
+            "ratio": "aspect_ratio",
+            "duration": "duration",
+            "enhance_prompt": "enhance_prompt",
+            "transparent_background": "transparent_background"
+          },
+          "price_inputs": [
+            "model",
+            "prompt",
+            "enhance_prompt",
+            "media_attachments"
           ]
         },
         {
@@ -7287,6 +7443,13 @@
         }
       ],
       "outputs": {
+        "motion-graphics": {
+          "produces": "video",
+          "container_types": [
+            "SpreadsheetCell",
+            "VideoLayer"
+          ]
+        },
         "video-motion-control": {
           "produces": "video",
           "container_types": [
@@ -11467,6 +11630,107 @@
       ],
       "limits": [
         {
+          "card": "motion-graphics",
+          "model": "claude-opus-5-5",
+          "prompt_max_utf16": 3000,
+          "max_reference_images": 10,
+          "max_reference_videos": null,
+          "max_reference_audio": null,
+          "max_reference_audio_seconds": null,
+          "required": [
+            "model",
+            "prompt",
+            "ratio",
+            "duration"
+          ],
+          "fields": [
+            "model",
+            "prompt",
+            "ratio",
+            "duration",
+            "images",
+            "enhance_prompt",
+            "transparent_background",
+            "autoGenerate",
+            "syncOutputAspectRatio"
+          ],
+          "bounds": {
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 3000
+            },
+            "ratio": {
+              "type": "string",
+              "enum": [
+                "1:1",
+                "9:16",
+                "16:9"
+              ],
+              "default": "9:16"
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 5
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "text",
+                      "image",
+                      "video",
+                      "audio",
+                      "var"
+                    ]
+                  },
+                  "value": {},
+                  "name": {
+                    "type": "string"
+                  },
+                  "thumbnailUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbnail_error": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image"
+                    ]
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "library_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "references": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "syncOutputAspectRatio": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        {
           "card": "video-motion-control",
           "model": "seedance-2.5-real-face",
           "prompt_max_utf16": 4000,
@@ -11835,6 +12099,96 @@
           "model": "gemini_2_lite",
           "prompt_max_utf16": 10000,
           "max_reference_images": 10,
+          "max_reference_videos": null,
+          "max_reference_audio": null,
+          "max_reference_audio_seconds": null,
+          "required": [
+            "model",
+            "prompt"
+          ],
+          "fields": [
+            "prompt",
+            "ratio",
+            "autoGenerate",
+            "syncOutputAspectRatio",
+            "images",
+            "model"
+          ],
+          "bounds": {
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 10000
+            },
+            "ratio": {
+              "type": "string",
+              "enum": [
+                "1:1",
+                "9:16",
+                "16:9"
+              ],
+              "default": "9:16"
+            },
+            "syncOutputAspectRatio": {
+              "type": "boolean",
+              "default": true
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "text",
+                      "image",
+                      "video",
+                      "audio",
+                      "var"
+                    ]
+                  },
+                  "value": {},
+                  "name": {
+                    "type": "string"
+                  },
+                  "thumbnailUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbnail_error": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image"
+                    ]
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "library_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "references": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "card": "image-from-text",
+          "model": "gemini_3",
+          "prompt_max_utf16": 10000,
+          "max_reference_images": 14,
           "max_reference_videos": null,
           "max_reference_audio": null,
           "max_reference_audio_seconds": null,
@@ -16183,7 +16537,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16229,7 +16585,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16411,7 +16769,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16511,7 +16871,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16925,7 +17287,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "removeBackground": {
@@ -17090,7 +17454,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "removeBackground": {
@@ -17536,7 +17902,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 }
               }
@@ -17565,7 +17933,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 }
               }
@@ -17870,6 +18240,17 @@
       ],
       "rules": [
         {
+          "card": "motion-graphics",
+          "model": "claude-opus-5-5",
+          "field": "ratio",
+          "default": "9:16",
+          "allowed": [
+            "1:1",
+            "9:16",
+            "16:9"
+          ]
+        },
+        {
           "card": "video-motion-control",
           "model": "seedance-2.5-real-face",
           "field": "ratio",
@@ -18098,6 +18479,17 @@
         {
           "card": "image-from-text",
           "model": "gemini_2_lite",
+          "field": "ratio",
+          "default": "9:16",
+          "allowed": [
+            "1:1",
+            "9:16",
+            "16:9"
+          ]
+        },
+        {
+          "card": "image-from-text",
+          "model": "gemini_3",
           "field": "ratio",
           "default": "9:16",
           "allowed": [
@@ -19535,6 +19927,13 @@
           ]
         },
         {
+          "card": "motion-graphics",
+          "model": "claude-opus-5-5",
+          "field": "duration",
+          "default": 5,
+          "allowed": []
+        },
+        {
           "card": "video-motion-control",
           "model": "seedance-2.5-real-face",
           "field": "prompt",
@@ -19658,6 +20057,7 @@
               "models": [
                 "gemini_2",
                 "gemini_2_lite",
+                "gemini_3",
                 "gemini_pro",
                 "gpt-image-2",
                 "gpt-image-2.5-flare",
@@ -19688,6 +20088,19 @@
       ]
     },
     "models": [
+      {
+        "card": "motion-graphics",
+        "model": "claude-opus-5-5",
+        "label": "Claude Opus 5.5",
+        "status": "active",
+        "ratio": [
+          "1:1",
+          "9:16",
+          "16:9"
+        ],
+        "duration": [],
+        "outputResolution": []
+      },
       {
         "card": "video-motion-control",
         "model": "seedance-2.5-real-face",
@@ -19926,6 +20339,19 @@
         "card": "image-from-text",
         "model": "gemini_2_lite",
         "label": "Nano Banana 2 Lite",
+        "status": "active",
+        "ratio": [
+          "1:1",
+          "9:16",
+          "16:9"
+        ],
+        "duration": [],
+        "outputResolution": []
+      },
+      {
+        "card": "image-from-text",
+        "model": "gemini_3",
+        "label": "Nano Banana 3",
         "status": "active",
         "ratio": [
           "1:1",
@@ -21370,6 +21796,7 @@
         "aspect_ratio",
         "number_of_images",
         "images",
+        "remove_background",
         "avatar_data"
       ],
       "model": {
@@ -21379,6 +21806,7 @@
           "gemini_pro",
           "gemini_2",
           "gemini_2_lite",
+          "gemini_3",
           "imagen"
         ],
         "default": "gemini"
@@ -21389,7 +21817,8 @@
           "nano-banana",
           "nano-banana-pro",
           "nano-banana-2",
-          "nano-banana-2-lite"
+          "nano-banana-2-lite",
+          "nano-banana-3"
         ],
         "default": "nano-banana-2"
       }
@@ -21755,6 +22184,39 @@
         ],
         "minimum": 5,
         "maximum": 15,
+        "default": 5
+      }
+    },
+    "motion_graphics": {
+      "required": [
+        "prompt",
+        "duration",
+        "aspect_ratio",
+        "model"
+      ],
+      "one_of_required": [],
+      "properties": [
+        "prompt",
+        "duration",
+        "aspect_ratio",
+        "model",
+        "transparent_background",
+        "enhance_prompt",
+        "images",
+        "media_attachments",
+        "prompt_var"
+      ],
+      "model": {
+        "type": "string",
+        "enum": [
+          "claude-opus-5-5"
+        ],
+        "default": "claude-opus-5-5"
+      },
+      "duration": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 30,
         "default": 5
       }
     },
@@ -22520,7 +22982,12 @@
                       "vidsheet_url": {
                         "type": "string",
                         "format": "uri",
+                        "pattern": "^https?://[^/]+/(video|vidsheet)/[^/]+/[^/]+$",
                         "description": "The canonical editable video-workspace URL."
+                      },
+                      "video_opens_simple": {
+                        "type": "boolean",
+                        "description": "Whether the video route opens simple mode without an explicit row selection."
                       },
                       "deleted": {
                         "type": "boolean",
@@ -22611,6 +23078,11 @@
                           "additionalProperties": false
                         }
                       }
+                    },
+                    "dependencies": {
+                      "vidsheet_url": [
+                        "video_opens_simple"
+                      ]
                     },
                     "additionalProperties": true
                   }
@@ -23403,6 +23875,9 @@
                     "last_accessed_at": {
                       "x-params-wrapper-discarded": true
                     },
+                    "opens_simple": {
+                      "x-params-wrapper-discarded": true
+                    },
                     "parent_project_id": {
                       "x-params-wrapper-discarded": true
                     },
@@ -23544,6 +24019,9 @@
                       "x-params-wrapper-discarded": true
                     },
                     "last_accessed_at": {
+                      "x-params-wrapper-discarded": true
+                    },
+                    "opens_simple": {
                       "x-params-wrapper-discarded": true
                     },
                     "parent_project_id": {

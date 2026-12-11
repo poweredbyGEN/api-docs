@@ -10891,7 +10891,11 @@ paths:
                                 vidsheet_url:
                                   type: "string"
                                   format: "uri"
+                                  pattern: "^https?://[^/]+/(video|vidsheet)/[^/]+/[^/]+$"
                                   description: "The canonical editable video-workspace URL."
+                                video_opens_simple:
+                                  type: "boolean"
+                                  description: "Whether the video route opens simple mode without an explicit row selection."
                                 deleted:
                                   type: "boolean"
                                   description: "Whether the requested resource was deleted."
@@ -10952,6 +10956,9 @@ paths:
                                       - "row_id"
                                       - "status"
                                     additionalProperties: false
+                              dependencies:
+                                vidsheet_url:
+                                  - "video_opens_simple"
                               additionalProperties: true
                           required:
                             - "index"
@@ -13404,12 +13411,14 @@ components:
         A model id a creation card accepts. The card catalog pairs each id with
         its card and the ratio, duration and outputResolution values the API runs.
       enum:
+        - claude-opus-5-5
         - seedance-2.5-real-face
         - h3-akatz-v1.5
         - gemini
         - openai
         - gemini_2
         - gemini_2_lite
+        - gemini_3
         - gemini_pro
         - gpt-image-2
         - gpt-image-2.5-flare
