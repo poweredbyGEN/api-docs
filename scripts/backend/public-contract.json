@@ -8,11 +8,76 @@
         "seedance-pro": "Seedance Pro",
         "grok-imagine-video-1.5": "Grok Imagine Video 1.5",
         "qwen3_voice_design": "Qwen3 Voice Design",
+        "qwen_audio_3_1_tts_plus": "Qwen Audio 3.1 Plus",
+        "qwen_audio_3_1_tts_flash": "Qwen Audio 3.1 Flash",
         "voxcpm2": "VoxCPM 2",
         "sync.so": "Sync",
         "transparent": "Transparent background"
       },
       "cards": {
+        "motion-graphics": {
+          "auto_generate": false,
+          "surfaces": [
+            "cell",
+            "layer"
+          ],
+          "fields": [
+            "model",
+            "prompt",
+            "ratio",
+            "duration",
+            "images",
+            "enhance_prompt",
+            "transparent_background",
+            "autoGenerate",
+            "syncOutputAspectRatio"
+          ],
+          "media_accepts": {
+            "\"images\"": [
+              "image"
+            ]
+          },
+          "job_types": [
+            "motion_graphics"
+          ],
+          "produces": "video",
+          "container_types": [
+            "SpreadsheetCell",
+            "VideoLayer"
+          ],
+          "label": "Motion Graphics",
+          "status": "active",
+          "default_model": "claude-opus-5-5",
+          "models": {
+            "claude-opus-5-5": {
+              "family": "anthropic",
+              "label": "Claude Opus 5.5",
+              "status": "active",
+              "fields": {
+                "\"model\"": {},
+                "\"prompt\"": {},
+                "\"ratio\"": {},
+                "\"duration\"": {},
+                "\"images\"": {},
+                "\"enhance_prompt\"": {},
+                "\"transparent_background\"": {},
+                "\"autoGenerate\"": {},
+                "\"syncOutputAspectRatio\"": {}
+              },
+              "options": {
+                "ratio": [
+                  "1:1",
+                  "9:16",
+                  "16:9"
+                ]
+              },
+              "defaults": {
+                "ratio": "9:16",
+                "duration": 5
+              }
+            }
+          }
+        },
         "video-motion-control": {
           "auto_generate": false,
           "surfaces": [
@@ -156,7 +221,8 @@
             ]
           },
           "job_types": [
-            "character_swap"
+            "character_swap",
+            "happywan_video_generation"
           ],
           "selector_job_types": {},
           "composite_exclusions": [],
@@ -232,6 +298,160 @@
               "active": false,
               "defaults": {
                 "prompt": "Replace the selected person in {{video_1}} with the reference character shown in the reference images, in every frame from the very first frame to the last. Replace the whole head and face, not only the clothing. Every reference image shows the same person: use them for identity only (face, head, hair, body and clothing), never for expression. Copy the mouth, lips, jaw and facial expression of the person in {{video_1}} in every frame: open, close and shape the mouth exactly when they do, so the lips stay in sync with the original audio. In every frame, face exactly the same direction as the person in {{video_1}}: front view when they face the camera, profile when they turn sideways, back view when they face away. Never change the direction they are facing. Preserve source performance, scene and audio timing."
+              }
+            },
+            "happywan": {
+              "fields": {
+                "\"video\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"prompt\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"images\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"duration\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"ingredientTrims\"": {
+                  "\"dynamicSetting\"": false
+                }
+              },
+              "family": "wan",
+              "label": "HappyWan",
+              "status": "active",
+              "active": true,
+              "options": {
+                "duration": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  45
+                ]
+              },
+              "defaults": {
+                "duration": 5
+              }
+            },
+            "happywan-prime": {
+              "fields": {
+                "\"video\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"prompt\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"images\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"duration\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"ingredientTrims\"": {
+                  "\"dynamicSetting\"": false
+                }
+              },
+              "family": "wan",
+              "label": "HappyWan Prime",
+              "status": "active",
+              "active": true,
+              "options": {
+                "duration": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  45
+                ]
+              },
+              "defaults": {
+                "duration": 5
               }
             }
           }
@@ -400,6 +620,40 @@
               },
               "family": "gemini",
               "label": "Nano Banana 2 Lite",
+              "status": "active",
+              "options": {
+                "ratio": [
+                  "1:1",
+                  "9:16",
+                  "16:9"
+                ]
+              },
+              "defaults": {
+                "\"ratio\"": "9:16"
+              }
+            },
+            "gemini_3": {
+              "fields": {
+                "\"prompt\"": {
+                  "\"setting\"": "text",
+                  "\"dynamicSetting\"": false
+                },
+                "\"ratio\"": {
+                  "\"setting\"": [
+                    "1:1",
+                    "9:16",
+                    "16:9"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"syncOutputAspectRatio\"": {},
+                "\"images\"": {}
+              },
+              "family": "gemini",
+              "label": "Nano Banana 3",
               "status": "active",
               "options": {
                 "ratio": [
@@ -921,7 +1175,8 @@
             "seedance_2_0_video_generation",
             "seedance_2_5_video_generation",
             "kling",
-            "minimax_h3_max_video_generation"
+            "minimax_h3_max_video_generation",
+            "happywan_video_generation"
           ],
           "selector_job_types": {
             "grok": "grok_video_generation"
@@ -938,6 +1193,232 @@
             "seedance": "seedance-2.0-fast"
           },
           "models": {
+            "happywan": {
+              "fields": {
+                "\"prompt\"": {
+                  "\"setting\"": "text",
+                  "\"dynamicSetting\"": false
+                },
+                "\"duration\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"outputResolution\"": {
+                  "\"setting\"": [
+                    "480p",
+                    "720p",
+                    "1080p"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"ratio\"": {
+                  "\"setting\"": [
+                    "16:9",
+                    "9:16",
+                    "1:1",
+                    "4:3",
+                    "3:4",
+                    "21:9",
+                    "adaptive"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"nativeAudio\"": {
+                  "\"dynamicSetting\"": false,
+                  "\"default\"": true
+                },
+                "\"removeBackground\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"syncOutputAspectRatio\"": {}
+              },
+              "family": "wan",
+              "label": "HappyWan",
+              "status": "active",
+              "options": {
+                "ratio": [
+                  "16:9",
+                  "9:16",
+                  "1:1",
+                  "4:3",
+                  "3:4",
+                  "21:9",
+                  "adaptive"
+                ],
+                "duration": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  45
+                ],
+                "outputResolution": [
+                  "480p",
+                  "720p",
+                  "1080p"
+                ]
+              },
+              "defaults": {
+                "ratio": "9:16",
+                "duration": 5,
+                "outputResolution": "720p",
+                "nativeAudio": true
+              }
+            },
+            "happywan-prime": {
+              "fields": {
+                "\"prompt\"": {
+                  "\"setting\"": "text",
+                  "\"dynamicSetting\"": false
+                },
+                "\"duration\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"outputResolution\"": {
+                  "\"setting\"": [
+                    "480p",
+                    "720p",
+                    "1080p"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"ratio\"": {
+                  "\"setting\"": [
+                    "16:9",
+                    "9:16",
+                    "1:1",
+                    "4:3",
+                    "3:4",
+                    "21:9",
+                    "adaptive"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"nativeAudio\"": {
+                  "\"dynamicSetting\"": false,
+                  "\"default\"": true
+                },
+                "\"removeBackground\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"syncOutputAspectRatio\"": {}
+              },
+              "family": "wan",
+              "label": "HappyWan Prime",
+              "status": "active",
+              "options": {
+                "ratio": [
+                  "16:9",
+                  "9:16",
+                  "1:1",
+                  "4:3",
+                  "3:4",
+                  "21:9",
+                  "adaptive"
+                ],
+                "duration": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  45
+                ],
+                "outputResolution": [
+                  "480p",
+                  "720p",
+                  "1080p"
+                ]
+              },
+              "defaults": {
+                "ratio": "9:16",
+                "duration": 5,
+                "outputResolution": "720p",
+                "nativeAudio": true
+              }
+            },
             "gemini-omni-1.2-flash": {
               "fields": {
                 "\"prompt\"": {
@@ -1951,14 +2432,17 @@
             "seedance_2_0_video_generation",
             "seedance_2_5_video_generation",
             "kling_img2video",
-            "minimax_h3_max_video_generation"
+            "minimax_h3_max_video_generation",
+            "happywan_video_generation"
           ],
           "selector_job_types": {
             "grok": "grok_video_generation"
           },
           "composite_exclusions": [
             "grok",
-            "minimax-h3-max"
+            "minimax-h3-max",
+            "happywan",
+            "happywan-prime"
           ],
           "produces": "video",
           "container_types": [
@@ -1972,6 +2456,250 @@
             "seedance": "seedance-2.0-fast"
           },
           "models": {
+            "happywan": {
+              "fields": {
+                "\"image\"": {
+                  "\"setting\"": "image",
+                  "\"dynamicSetting\"": false
+                },
+                "\"imageTail\"": {
+                  "\"setting\"": "image",
+                  "\"dynamicSetting\"": false
+                },
+                "\"prompt\"": {
+                  "\"setting\"": "text",
+                  "\"dynamicSetting\"": false
+                },
+                "\"duration\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"outputResolution\"": {
+                  "\"setting\"": [
+                    "480p",
+                    "720p",
+                    "1080p"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"ratio\"": {
+                  "\"setting\"": [
+                    "16:9",
+                    "9:16",
+                    "1:1",
+                    "4:3",
+                    "3:4",
+                    "21:9",
+                    "adaptive"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"nativeAudio\"": {
+                  "\"dynamicSetting\"": false,
+                  "\"default\"": true
+                },
+                "\"removeBackground\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"syncOutputAspectRatio\"": {},
+                "\"images\"": {}
+              },
+              "family": "wan",
+              "label": "HappyWan",
+              "status": "active",
+              "options": {
+                "ratio": [
+                  "16:9",
+                  "9:16",
+                  "1:1",
+                  "4:3",
+                  "3:4",
+                  "21:9",
+                  "adaptive"
+                ],
+                "duration": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  45
+                ],
+                "outputResolution": [
+                  "480p",
+                  "720p",
+                  "1080p"
+                ]
+              },
+              "defaults": {
+                "ratio": "9:16",
+                "duration": 5,
+                "outputResolution": "720p",
+                "nativeAudio": true
+              }
+            },
+            "happywan-prime": {
+              "fields": {
+                "\"image\"": {
+                  "\"setting\"": "image",
+                  "\"dynamicSetting\"": false
+                },
+                "\"imageTail\"": {
+                  "\"setting\"": "image",
+                  "\"dynamicSetting\"": false
+                },
+                "\"prompt\"": {
+                  "\"setting\"": "text",
+                  "\"dynamicSetting\"": false
+                },
+                "\"duration\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"outputResolution\"": {
+                  "\"setting\"": [
+                    "480p",
+                    "720p",
+                    "1080p"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"ratio\"": {
+                  "\"setting\"": [
+                    "16:9",
+                    "9:16",
+                    "1:1",
+                    "4:3",
+                    "3:4",
+                    "21:9",
+                    "adaptive"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"nativeAudio\"": {
+                  "\"dynamicSetting\"": false,
+                  "\"default\"": true
+                },
+                "\"removeBackground\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"syncOutputAspectRatio\"": {},
+                "\"images\"": {}
+              },
+              "family": "wan",
+              "label": "HappyWan Prime",
+              "status": "active",
+              "options": {
+                "ratio": [
+                  "16:9",
+                  "9:16",
+                  "1:1",
+                  "4:3",
+                  "3:4",
+                  "21:9",
+                  "adaptive"
+                ],
+                "duration": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  45
+                ],
+                "outputResolution": [
+                  "480p",
+                  "720p",
+                  "1080p"
+                ]
+              },
+              "defaults": {
+                "ratio": "9:16",
+                "duration": 5,
+                "outputResolution": "720p",
+                "nativeAudio": true
+              }
+            },
             "gemini-omni-1.2-flash": {
               "fields": {
                 "\"image\"": {
@@ -3128,6 +3856,7 @@
             "seedance_2_0_video_generation",
             "seedance_2_5_video_generation",
             "wan_3_0_video_generation",
+            "happywan_video_generation",
             "kling"
           ],
           "selector_job_types": {
@@ -3145,6 +3874,240 @@
             "seedance": "seedance-2.0-fast"
           },
           "models": {
+            "happywan": {
+              "fields": {
+                "\"prompt\"": {
+                  "\"setting\"": "text",
+                  "\"dynamicSetting\"": false
+                },
+                "\"duration\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"outputResolution\"": {
+                  "\"setting\"": [
+                    "480p",
+                    "720p",
+                    "1080p"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"ratio\"": {
+                  "\"setting\"": [
+                    "16:9",
+                    "9:16",
+                    "1:1",
+                    "4:3",
+                    "3:4",
+                    "21:9",
+                    "adaptive"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"nativeAudio\"": {
+                  "\"dynamicSetting\"": false,
+                  "\"default\"": true
+                },
+                "\"removeBackground\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"ingredientTrims\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"syncOutputAspectRatio\"": {},
+                "\"images\"": {}
+              },
+              "family": "wan",
+              "label": "HappyWan",
+              "status": "active",
+              "options": {
+                "ratio": [
+                  "16:9",
+                  "9:16",
+                  "1:1",
+                  "4:3",
+                  "3:4",
+                  "21:9",
+                  "adaptive"
+                ],
+                "duration": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  45
+                ],
+                "outputResolution": [
+                  "480p",
+                  "720p",
+                  "1080p"
+                ]
+              },
+              "defaults": {
+                "ratio": "9:16",
+                "duration": 5,
+                "outputResolution": "720p",
+                "nativeAudio": true
+              }
+            },
+            "happywan-prime": {
+              "fields": {
+                "\"prompt\"": {
+                  "\"setting\"": "text",
+                  "\"dynamicSetting\"": false
+                },
+                "\"duration\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"outputResolution\"": {
+                  "\"setting\"": [
+                    "480p",
+                    "720p",
+                    "1080p"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"ratio\"": {
+                  "\"setting\"": [
+                    "16:9",
+                    "9:16",
+                    "1:1",
+                    "4:3",
+                    "3:4",
+                    "21:9",
+                    "adaptive"
+                  ],
+                  "\"dynamicSetting\"": false
+                },
+                "\"nativeAudio\"": {
+                  "\"dynamicSetting\"": false,
+                  "\"default\"": true
+                },
+                "\"removeBackground\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"autoGenerate\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"ingredientTrims\"": {
+                  "\"dynamicSetting\"": false
+                },
+                "\"syncOutputAspectRatio\"": {},
+                "\"images\"": {}
+              },
+              "family": "wan",
+              "label": "HappyWan Prime",
+              "status": "active",
+              "options": {
+                "ratio": [
+                  "16:9",
+                  "9:16",
+                  "1:1",
+                  "4:3",
+                  "3:4",
+                  "21:9",
+                  "adaptive"
+                ],
+                "duration": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  37,
+                  38,
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  45
+                ],
+                "outputResolution": [
+                  "480p",
+                  "720p",
+                  "1080p"
+                ]
+              },
+              "defaults": {
+                "ratio": "9:16",
+                "duration": 5,
+                "outputResolution": "720p",
+                "nativeAudio": true
+              }
+            },
             "wan-3.0-less-restriction": {
               "fields": {
                 "\"prompt\"": {
@@ -5717,6 +6680,7 @@
         "lip-sync",
         "lip-sync-trim",
         "media",
+        "motion-graphics",
         "raw-text",
         "song",
         "speech-from-text",
@@ -5731,6 +6695,7 @@
         "video-motion-control"
       ],
       "card_labels": {
+        "motion-graphics": "Motion Graphics",
         "video-motion-control": "Video Motion Control",
         "video-edit": "Video Edit",
         "text": "Text",
@@ -5753,6 +6718,7 @@
         "avatar-person-using-ear-product": "Person ear product avatar"
       },
       "card_statuses": {
+        "motion-graphics": "active",
         "video-motion-control": "active",
         "video-edit": "active",
         "text": "active",
@@ -5776,6 +6742,14 @@
       },
       "models": [
         {
+          "form_type": "motion-graphics",
+          "model": "claude-opus-5-5",
+          "label": "Claude Opus 5.5",
+          "status": "active",
+          "card_status": "active",
+          "description": null
+        },
+        {
           "form_type": "video-motion-control",
           "model": "seedance-2.5-real-face",
           "label": "Seedance 2.5 Real Face",
@@ -5790,6 +6764,22 @@
           "status": "active",
           "card_status": "active",
           "description": null
+        },
+        {
+          "form_type": "video-edit",
+          "model": "happywan",
+          "label": "HappyWan",
+          "status": "active",
+          "card_status": "active",
+          "description": "Alibaba HappyWan (Wan 4.0) multimodal video generation with native audio, 2–45 seconds, 480p/720p/1080p, and up to 70 references."
+        },
+        {
+          "form_type": "video-edit",
+          "model": "happywan-prime",
+          "label": "HappyWan Prime",
+          "status": "active",
+          "card_status": "active",
+          "description": "Alibaba HappyWan Prime (Wan 4.0) accelerated multimodal video generation with native audio, 2–45 seconds, 480p/720p/1080p, and up to 70 references."
         },
         {
           "form_type": "text",
@@ -5822,6 +6812,14 @@
           "status": "active",
           "card_status": "active",
           "description": "Fastest, lowest-cost option — good for quick drafts and simple concepts."
+        },
+        {
+          "form_type": "image-from-text",
+          "model": "gemini_3",
+          "label": "Nano Banana 3",
+          "status": "active",
+          "card_status": "active",
+          "description": "Newest Nano Banana — strongest with many ingredient references; supports a transparent background."
         },
         {
           "form_type": "image-from-text",
@@ -5877,7 +6875,7 @@
           "label": "Seedream 5.5",
           "status": "active",
           "card_status": "active",
-          "description": "Seedream 5.5 images from text and up to 10 reference images."
+          "description": "Seedream 5.5 is the less-restricted image model for text and up to 10 reference images."
         },
         {
           "form_type": "image-from-text",
@@ -5902,6 +6900,22 @@
           "status": "active",
           "card_status": "active",
           "description": "Seedream 5.0 Pro images from text and up to 10 reference images, with fewer content restrictions."
+        },
+        {
+          "form_type": "video-from-text",
+          "model": "happywan",
+          "label": "HappyWan",
+          "status": "active",
+          "card_status": "active",
+          "description": "Alibaba HappyWan (Wan 4.0) multimodal video generation with native audio, 2–45 seconds, 480p/720p/1080p, and up to 70 references."
+        },
+        {
+          "form_type": "video-from-text",
+          "model": "happywan-prime",
+          "label": "HappyWan Prime",
+          "status": "active",
+          "card_status": "active",
+          "description": "Alibaba HappyWan Prime (Wan 4.0) accelerated multimodal video generation with native audio, 2–45 seconds, 480p/720p/1080p, and up to 70 references."
         },
         {
           "form_type": "video-from-text",
@@ -5974,6 +6988,22 @@
           "status": "active",
           "card_status": "active",
           "description": "Seedance 2.5 with fewer content restrictions, with image, video and audio references. 480p, 720p or 1080p, 4–30 seconds."
+        },
+        {
+          "form_type": "video-from-image",
+          "model": "happywan",
+          "label": "HappyWan",
+          "status": "active",
+          "card_status": "active",
+          "description": "Alibaba HappyWan (Wan 4.0) multimodal video generation with native audio, 2–45 seconds, 480p/720p/1080p, and up to 70 references."
+        },
+        {
+          "form_type": "video-from-image",
+          "model": "happywan-prime",
+          "label": "HappyWan Prime",
+          "status": "active",
+          "card_status": "active",
+          "description": "Alibaba HappyWan Prime (Wan 4.0) accelerated multimodal video generation with native audio, 2–45 seconds, 480p/720p/1080p, and up to 70 references."
         },
         {
           "form_type": "video-from-image",
@@ -6054,6 +7084,22 @@
           "status": "active",
           "card_status": "active",
           "description": "Seedance 2.5 with fewer content restrictions, with image, video and audio references. 480p, 720p or 1080p, 4–30 seconds."
+        },
+        {
+          "form_type": "video-from-ingredients",
+          "model": "happywan",
+          "label": "HappyWan",
+          "status": "active",
+          "card_status": "active",
+          "description": "Alibaba HappyWan (Wan 4.0) multimodal video generation with native audio, 2–45 seconds, 480p/720p/1080p, and up to 70 references."
+        },
+        {
+          "form_type": "video-from-ingredients",
+          "model": "happywan-prime",
+          "label": "HappyWan Prime",
+          "status": "active",
+          "card_status": "active",
+          "description": "Alibaba HappyWan Prime (Wan 4.0) accelerated multimodal video generation with native audio, 2–45 seconds, 480p/720p/1080p, and up to 70 references."
         },
         {
           "form_type": "video-from-ingredients",
@@ -6181,6 +7227,7 @@
         }
       ],
       "canonical_generation_types": {
+        "MOTION_GRAPHICS_SCHEMA": "motion_graphics",
         "CHARACTER_SWAP_SCHEMA": "character_swap",
         "GEMINI_IMAGE_GENERATION_SCHEMA": "gemini_image_generation",
         "OPENAI_GPT_IMAGE_2_SCHEMA": "openai_image_generation_2",
@@ -6193,6 +7240,7 @@
         "SEEDANCE_2_0_VIDEO_GENERATION_SCHEMA": "seedance_2_0_video_generation",
         "SEEDANCE_2_5_VIDEO_GENERATION_SCHEMA": "seedance_2_5_video_generation",
         "WAN_3_0_VIDEO_GENERATION_SCHEMA": "wan_3_0_video_generation",
+        "HAPPYWAN_VIDEO_GENERATION_SCHEMA": "happywan_video_generation",
         "MINIMAX_H3_MAX_VIDEO_GENERATION_SCHEMA": "minimax_h3_max_video_generation",
         "KLING_SCHEMA": "kling",
         "KLING_IMG2VIDEO_SCHEMA": "kling_img2video",
@@ -6220,9 +7268,11 @@
         "nano-banana": "gemini",
         "nano-banana-2": "gemini_2",
         "nano-banana-2-lite": "gemini_2_lite",
+        "nano-banana-3": "gemini_3",
         "nano-banana-pro": "gemini_pro"
       },
       "default_models": {
+        "motion-graphics": "claude-opus-5-5",
         "video-motion-control": "seedance-2.5-real-face",
         "video-edit": "h3-akatz-v1.5",
         "text": "gemini",
@@ -6254,6 +7304,23 @@
         {
           "card": "image-from-text",
           "model": "gemini_2_lite",
+          "user_job_type": "gemini_image_generation",
+          "fields": {
+            "model": "model",
+            "ratio": "aspect_ratio"
+          },
+          "price_inputs": [
+            "content_resource_ids",
+            "images",
+            "model",
+            "number_of_images",
+            "prompt",
+            "version"
+          ]
+        },
+        {
+          "card": "image-from-text",
+          "model": "gemini_3",
           "user_job_type": "gemini_image_generation",
           "fields": {
             "model": "model",
@@ -6433,6 +7500,24 @@
           ]
         },
         {
+          "card": "motion-graphics",
+          "model": "claude-opus-5-5",
+          "user_job_type": "motion_graphics",
+          "fields": {
+            "model": "model",
+            "ratio": "aspect_ratio",
+            "duration": "duration",
+            "enhance_prompt": "enhance_prompt",
+            "transparent_background": "transparent_background"
+          },
+          "price_inputs": [
+            "model",
+            "prompt",
+            "enhance_prompt",
+            "media_attachments"
+          ]
+        },
+        {
           "card": "song",
           "model": "suno-v4.5plus-beta",
           "user_job_type": "song_generation",
@@ -6532,6 +7617,40 @@
           ]
         },
         {
+          "card": "video-edit",
+          "model": "happywan",
+          "user_job_type": "happywan_video_generation",
+          "fields": {
+            "model": "model",
+            "duration": "duration"
+          },
+          "price_inputs": [
+            "duration",
+            "images",
+            "ingredientTrims",
+            "model",
+            "resolution",
+            "video"
+          ]
+        },
+        {
+          "card": "video-edit",
+          "model": "happywan-prime",
+          "user_job_type": "happywan_video_generation",
+          "fields": {
+            "model": "model",
+            "duration": "duration"
+          },
+          "price_inputs": [
+            "duration",
+            "images",
+            "ingredientTrims",
+            "model",
+            "resolution",
+            "video"
+          ]
+        },
+        {
           "card": "video-from-image",
           "model": "gemini-omni-1.2-flash",
           "user_job_type": "gemini_omni_video_generation",
@@ -6568,6 +7687,48 @@
             "images",
             "resolution",
             "voice_replace_data"
+          ]
+        },
+        {
+          "card": "video-from-image",
+          "model": "happywan",
+          "user_job_type": "happywan_video_generation",
+          "fields": {
+            "model": "model",
+            "duration": "duration",
+            "outputResolution": "resolution",
+            "ratio": "aspect_ratio",
+            "nativeAudio": "native_audio",
+            "removeBackground": "remove_background"
+          },
+          "price_inputs": [
+            "duration",
+            "images",
+            "ingredientTrims",
+            "model",
+            "resolution",
+            "video"
+          ]
+        },
+        {
+          "card": "video-from-image",
+          "model": "happywan-prime",
+          "user_job_type": "happywan_video_generation",
+          "fields": {
+            "model": "model",
+            "duration": "duration",
+            "outputResolution": "resolution",
+            "ratio": "aspect_ratio",
+            "nativeAudio": "native_audio",
+            "removeBackground": "remove_background"
+          },
+          "price_inputs": [
+            "duration",
+            "images",
+            "ingredientTrims",
+            "model",
+            "resolution",
+            "video"
           ]
         },
         {
@@ -6801,6 +7962,48 @@
             "images",
             "resolution",
             "voice_replace_data"
+          ]
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan",
+          "user_job_type": "happywan_video_generation",
+          "fields": {
+            "model": "model",
+            "duration": "duration",
+            "outputResolution": "resolution",
+            "ratio": "aspect_ratio",
+            "nativeAudio": "native_audio",
+            "removeBackground": "remove_background"
+          },
+          "price_inputs": [
+            "duration",
+            "images",
+            "ingredientTrims",
+            "model",
+            "resolution",
+            "video"
+          ]
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan-prime",
+          "user_job_type": "happywan_video_generation",
+          "fields": {
+            "model": "model",
+            "duration": "duration",
+            "outputResolution": "resolution",
+            "ratio": "aspect_ratio",
+            "nativeAudio": "native_audio",
+            "removeBackground": "remove_background"
+          },
+          "price_inputs": [
+            "duration",
+            "images",
+            "ingredientTrims",
+            "model",
+            "resolution",
+            "video"
           ]
         },
         {
@@ -7074,6 +8277,48 @@
             "images",
             "resolution",
             "voice_replace_data"
+          ]
+        },
+        {
+          "card": "video-from-text",
+          "model": "happywan",
+          "user_job_type": "happywan_video_generation",
+          "fields": {
+            "model": "model",
+            "duration": "duration",
+            "outputResolution": "resolution",
+            "ratio": "aspect_ratio",
+            "nativeAudio": "native_audio",
+            "removeBackground": "remove_background"
+          },
+          "price_inputs": [
+            "duration",
+            "images",
+            "ingredientTrims",
+            "model",
+            "resolution",
+            "video"
+          ]
+        },
+        {
+          "card": "video-from-text",
+          "model": "happywan-prime",
+          "user_job_type": "happywan_video_generation",
+          "fields": {
+            "model": "model",
+            "duration": "duration",
+            "outputResolution": "resolution",
+            "ratio": "aspect_ratio",
+            "nativeAudio": "native_audio",
+            "removeBackground": "remove_background"
+          },
+          "price_inputs": [
+            "duration",
+            "images",
+            "ingredientTrims",
+            "model",
+            "resolution",
+            "video"
           ]
         },
         {
@@ -7287,6 +8532,13 @@
         }
       ],
       "outputs": {
+        "motion-graphics": {
+          "produces": "video",
+          "container_types": [
+            "SpreadsheetCell",
+            "VideoLayer"
+          ]
+        },
         "video-motion-control": {
           "produces": "video",
           "container_types": [
@@ -11467,6 +12719,107 @@
       ],
       "limits": [
         {
+          "card": "motion-graphics",
+          "model": "claude-opus-5-5",
+          "prompt_max_utf16": 3000,
+          "max_reference_images": 10,
+          "max_reference_videos": null,
+          "max_reference_audio": null,
+          "max_reference_audio_seconds": null,
+          "required": [
+            "model",
+            "prompt",
+            "ratio",
+            "duration"
+          ],
+          "fields": [
+            "model",
+            "prompt",
+            "ratio",
+            "duration",
+            "images",
+            "enhance_prompt",
+            "transparent_background",
+            "autoGenerate",
+            "syncOutputAspectRatio"
+          ],
+          "bounds": {
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 3000
+            },
+            "ratio": {
+              "type": "string",
+              "enum": [
+                "1:1",
+                "9:16",
+                "16:9"
+              ],
+              "default": "9:16"
+            },
+            "duration": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 5
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "text",
+                      "image",
+                      "video",
+                      "audio",
+                      "var"
+                    ]
+                  },
+                  "value": {},
+                  "name": {
+                    "type": "string"
+                  },
+                  "thumbnailUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbnail_error": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image"
+                    ]
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "library_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "references": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "syncOutputAspectRatio": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        {
           "card": "video-motion-control",
           "model": "seedance-2.5-real-face",
           "prompt_max_utf16": 4000,
@@ -11705,6 +13058,192 @@
           "prompt_attachment_variables": true
         },
         {
+          "card": "video-edit",
+          "model": "happywan",
+          "prompt_max_utf16": 3000,
+          "max_reference_images": 50,
+          "max_reference_videos": 10,
+          "max_reference_audio": 10,
+          "max_reference_audio_seconds": 45,
+          "required": [
+            "model",
+            "prompt",
+            "duration"
+          ],
+          "fields": [
+            "model",
+            "video",
+            "images",
+            "prompt",
+            "duration",
+            "autoGenerate",
+            "ingredientTrims"
+          ],
+          "bounds": {
+            "images": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "text",
+                      "image",
+                      "video",
+                      "audio",
+                      "var"
+                    ]
+                  },
+                  "value": {},
+                  "name": {
+                    "type": "string"
+                  },
+                  "thumbnailUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbnail_error": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video",
+                      "audio"
+                    ]
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "library_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "references": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 3000
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 45,
+              "default": 5
+            },
+            "ingredientTrims": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "card": "video-edit",
+          "model": "happywan-prime",
+          "prompt_max_utf16": 3000,
+          "max_reference_images": 50,
+          "max_reference_videos": 10,
+          "max_reference_audio": 10,
+          "max_reference_audio_seconds": 45,
+          "required": [
+            "model",
+            "prompt",
+            "duration"
+          ],
+          "fields": [
+            "model",
+            "video",
+            "images",
+            "prompt",
+            "duration",
+            "autoGenerate",
+            "ingredientTrims"
+          ],
+          "bounds": {
+            "images": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "text",
+                      "image",
+                      "video",
+                      "audio",
+                      "var"
+                    ]
+                  },
+                  "value": {},
+                  "name": {
+                    "type": "string"
+                  },
+                  "thumbnailUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbnail_error": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video",
+                      "audio"
+                    ]
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "library_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "references": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 3000
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 45,
+              "default": 5
+            },
+            "ingredientTrims": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
           "card": "text",
           "model": "gemini",
           "prompt_max_utf16": 3000,
@@ -11835,6 +13374,96 @@
           "model": "gemini_2_lite",
           "prompt_max_utf16": 10000,
           "max_reference_images": 10,
+          "max_reference_videos": null,
+          "max_reference_audio": null,
+          "max_reference_audio_seconds": null,
+          "required": [
+            "model",
+            "prompt"
+          ],
+          "fields": [
+            "prompt",
+            "ratio",
+            "autoGenerate",
+            "syncOutputAspectRatio",
+            "images",
+            "model"
+          ],
+          "bounds": {
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 10000
+            },
+            "ratio": {
+              "type": "string",
+              "enum": [
+                "1:1",
+                "9:16",
+                "16:9"
+              ],
+              "default": "9:16"
+            },
+            "syncOutputAspectRatio": {
+              "type": "boolean",
+              "default": true
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "text",
+                      "image",
+                      "video",
+                      "audio",
+                      "var"
+                    ]
+                  },
+                  "value": {},
+                  "name": {
+                    "type": "string"
+                  },
+                  "thumbnailUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbnail_error": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image"
+                    ]
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "library_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "references": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "card": "image-from-text",
+          "model": "gemini_3",
+          "prompt_max_utf16": 10000,
+          "max_reference_images": 14,
           "max_reference_videos": null,
           "max_reference_audio": null,
           "max_reference_audio_seconds": null,
@@ -12853,6 +14482,148 @@
         },
         {
           "card": "video-from-text",
+          "model": "happywan",
+          "prompt_max_utf16": 3000,
+          "max_reference_images": 50,
+          "max_reference_videos": 10,
+          "max_reference_audio": 10,
+          "max_reference_audio_seconds": 45,
+          "required": [
+            "model",
+            "prompt",
+            "duration"
+          ],
+          "fields": [
+            "prompt",
+            "duration",
+            "outputResolution",
+            "ratio",
+            "nativeAudio",
+            "removeBackground",
+            "autoGenerate",
+            "syncOutputAspectRatio",
+            "model"
+          ],
+          "bounds": {
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 3000
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 45,
+              "default": 5
+            },
+            "outputResolution": {
+              "type": "string",
+              "enum": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "default": "720p"
+            },
+            "ratio": {
+              "type": "string",
+              "enum": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3",
+                "3:4",
+                "21:9",
+                "adaptive"
+              ],
+              "default": "9:16"
+            },
+            "nativeAudio": {
+              "type": "boolean",
+              "default": true
+            },
+            "removeBackground": {
+              "type": "boolean",
+              "default": false
+            },
+            "syncOutputAspectRatio": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        {
+          "card": "video-from-text",
+          "model": "happywan-prime",
+          "prompt_max_utf16": 3000,
+          "max_reference_images": 50,
+          "max_reference_videos": 10,
+          "max_reference_audio": 10,
+          "max_reference_audio_seconds": 45,
+          "required": [
+            "model",
+            "prompt",
+            "duration"
+          ],
+          "fields": [
+            "prompt",
+            "duration",
+            "outputResolution",
+            "ratio",
+            "nativeAudio",
+            "removeBackground",
+            "autoGenerate",
+            "syncOutputAspectRatio",
+            "model"
+          ],
+          "bounds": {
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 3000
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 45,
+              "default": 5
+            },
+            "outputResolution": {
+              "type": "string",
+              "enum": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "default": "720p"
+            },
+            "ratio": {
+              "type": "string",
+              "enum": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3",
+                "3:4",
+                "21:9",
+                "adaptive"
+              ],
+              "default": "9:16"
+            },
+            "nativeAudio": {
+              "type": "boolean",
+              "default": true
+            },
+            "removeBackground": {
+              "type": "boolean",
+              "default": false
+            },
+            "syncOutputAspectRatio": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        },
+        {
+          "card": "video-from-text",
           "model": "gemini-omni-1.2-flash",
           "prompt_max_utf16": 4000,
           "max_reference_images": 6,
@@ -13511,6 +15282,260 @@
             }
           },
           "prompt_attachment_variables": true
+        },
+        {
+          "card": "video-from-image",
+          "model": "happywan",
+          "prompt_max_utf16": 3000,
+          "max_reference_images": 50,
+          "max_reference_videos": 10,
+          "max_reference_audio": 10,
+          "max_reference_audio_seconds": 45,
+          "required": [
+            "model",
+            "prompt",
+            "duration",
+            "image"
+          ],
+          "fields": [
+            "image",
+            "imageTail",
+            "prompt",
+            "duration",
+            "outputResolution",
+            "ratio",
+            "nativeAudio",
+            "removeBackground",
+            "autoGenerate",
+            "syncOutputAspectRatio",
+            "images",
+            "model"
+          ],
+          "bounds": {
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 3000
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 45,
+              "default": 5
+            },
+            "outputResolution": {
+              "type": "string",
+              "enum": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "default": "720p"
+            },
+            "ratio": {
+              "type": "string",
+              "enum": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3",
+                "3:4",
+                "21:9",
+                "adaptive"
+              ],
+              "default": "9:16"
+            },
+            "nativeAudio": {
+              "type": "boolean",
+              "default": true
+            },
+            "removeBackground": {
+              "type": "boolean",
+              "default": false
+            },
+            "syncOutputAspectRatio": {
+              "type": "boolean",
+              "default": true
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "text",
+                      "image",
+                      "video",
+                      "audio",
+                      "var"
+                    ]
+                  },
+                  "value": {},
+                  "name": {
+                    "type": "string"
+                  },
+                  "thumbnailUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbnail_error": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video",
+                      "audio"
+                    ]
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "library_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "references": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "card": "video-from-image",
+          "model": "happywan-prime",
+          "prompt_max_utf16": 3000,
+          "max_reference_images": 50,
+          "max_reference_videos": 10,
+          "max_reference_audio": 10,
+          "max_reference_audio_seconds": 45,
+          "required": [
+            "model",
+            "prompt",
+            "duration",
+            "image"
+          ],
+          "fields": [
+            "image",
+            "imageTail",
+            "prompt",
+            "duration",
+            "outputResolution",
+            "ratio",
+            "nativeAudio",
+            "removeBackground",
+            "autoGenerate",
+            "syncOutputAspectRatio",
+            "images",
+            "model"
+          ],
+          "bounds": {
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 3000
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 45,
+              "default": 5
+            },
+            "outputResolution": {
+              "type": "string",
+              "enum": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "default": "720p"
+            },
+            "ratio": {
+              "type": "string",
+              "enum": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3",
+                "3:4",
+                "21:9",
+                "adaptive"
+              ],
+              "default": "9:16"
+            },
+            "nativeAudio": {
+              "type": "boolean",
+              "default": true
+            },
+            "removeBackground": {
+              "type": "boolean",
+              "default": false
+            },
+            "syncOutputAspectRatio": {
+              "type": "boolean",
+              "default": true
+            },
+            "images": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "text",
+                      "image",
+                      "video",
+                      "audio",
+                      "var"
+                    ]
+                  },
+                  "value": {},
+                  "name": {
+                    "type": "string"
+                  },
+                  "thumbnailUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbnail_error": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video",
+                      "audio"
+                    ]
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "library_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "references": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
         },
         {
           "card": "video-from-image",
@@ -14742,6 +16767,272 @@
             }
           },
           "prompt_attachment_variables": true
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan",
+          "prompt_max_utf16": 3000,
+          "max_reference_images": 50,
+          "max_reference_videos": 10,
+          "max_reference_audio": 10,
+          "max_reference_audio_seconds": 45,
+          "required": [
+            "model",
+            "prompt",
+            "duration",
+            "images"
+          ],
+          "fields": [
+            "prompt",
+            "duration",
+            "outputResolution",
+            "ratio",
+            "nativeAudio",
+            "removeBackground",
+            "autoGenerate",
+            "ingredientTrims",
+            "syncOutputAspectRatio",
+            "images",
+            "model"
+          ],
+          "bounds": {
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 3000
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 45,
+              "default": 5
+            },
+            "outputResolution": {
+              "type": "string",
+              "enum": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "default": "720p"
+            },
+            "ratio": {
+              "type": "string",
+              "enum": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3",
+                "3:4",
+                "21:9",
+                "adaptive"
+              ],
+              "default": "9:16"
+            },
+            "nativeAudio": {
+              "type": "boolean",
+              "default": true
+            },
+            "removeBackground": {
+              "type": "boolean",
+              "default": false
+            },
+            "ingredientTrims": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "syncOutputAspectRatio": {
+              "type": "boolean",
+              "default": true
+            },
+            "images": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "text",
+                      "image",
+                      "video",
+                      "audio",
+                      "var"
+                    ]
+                  },
+                  "value": {},
+                  "name": {
+                    "type": "string"
+                  },
+                  "thumbnailUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbnail_error": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video",
+                      "audio"
+                    ]
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "library_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "references": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan-prime",
+          "prompt_max_utf16": 3000,
+          "max_reference_images": 50,
+          "max_reference_videos": 10,
+          "max_reference_audio": 10,
+          "max_reference_audio_seconds": 45,
+          "required": [
+            "model",
+            "prompt",
+            "duration",
+            "images"
+          ],
+          "fields": [
+            "prompt",
+            "duration",
+            "outputResolution",
+            "ratio",
+            "nativeAudio",
+            "removeBackground",
+            "autoGenerate",
+            "ingredientTrims",
+            "syncOutputAspectRatio",
+            "images",
+            "model"
+          ],
+          "bounds": {
+            "prompt": {
+              "type": "object",
+              "x-gen-maxLengthUtf16": 3000
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 45,
+              "default": 5
+            },
+            "outputResolution": {
+              "type": "string",
+              "enum": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "default": "720p"
+            },
+            "ratio": {
+              "type": "string",
+              "enum": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3",
+                "3:4",
+                "21:9",
+                "adaptive"
+              ],
+              "default": "9:16"
+            },
+            "nativeAudio": {
+              "type": "boolean",
+              "default": true
+            },
+            "removeBackground": {
+              "type": "boolean",
+              "default": false
+            },
+            "ingredientTrims": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "syncOutputAspectRatio": {
+              "type": "boolean",
+              "default": true
+            },
+            "images": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "text",
+                      "image",
+                      "video",
+                      "audio",
+                      "var"
+                    ]
+                  },
+                  "value": {},
+                  "name": {
+                    "type": "string"
+                  },
+                  "thumbnailUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "thumbnail_error": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video",
+                      "audio"
+                    ]
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "library_reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "references": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
         },
         {
           "card": "video-from-ingredients",
@@ -16183,7 +18474,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16229,7 +18522,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16411,7 +18706,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16511,7 +18808,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "lipSyncModel": {
@@ -16925,7 +19224,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "removeBackground": {
@@ -17090,7 +19391,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 },
                 "removeBackground": {
@@ -17536,7 +19839,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 }
               }
@@ -17565,7 +19870,9 @@
                   "type": "string",
                   "enum": [
                     "qwen3_voice_design",
-                    "voxcpm2"
+                    "voxcpm2",
+                    "qwen_audio_3_1_tts_plus",
+                    "qwen_audio_3_1_tts_flash"
                   ]
                 }
               }
@@ -17870,6 +20177,17 @@
       ],
       "rules": [
         {
+          "card": "motion-graphics",
+          "model": "claude-opus-5-5",
+          "field": "ratio",
+          "default": "9:16",
+          "allowed": [
+            "1:1",
+            "9:16",
+            "16:9"
+          ]
+        },
+        {
           "card": "video-motion-control",
           "model": "seedance-2.5-real-face",
           "field": "ratio",
@@ -18085,6 +20403,110 @@
           "default_rule": "source_length_after_trim_floor_capped_at_model_max"
         },
         {
+          "card": "video-edit",
+          "model": "happywan",
+          "field": "duration",
+          "default": 5,
+          "allowed": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        {
+          "card": "video-edit",
+          "model": "happywan-prime",
+          "field": "duration",
+          "default": 5,
+          "allowed": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        {
           "card": "image-from-text",
           "model": "gemini_2",
           "field": "ratio",
@@ -18098,6 +20520,17 @@
         {
           "card": "image-from-text",
           "model": "gemini_2_lite",
+          "field": "ratio",
+          "default": "9:16",
+          "allowed": [
+            "1:1",
+            "9:16",
+            "16:9"
+          ]
+        },
+        {
+          "card": "image-from-text",
+          "model": "gemini_3",
           "field": "ratio",
           "default": "9:16",
           "allowed": [
@@ -18314,6 +20747,162 @@
             13,
             14,
             15
+          ]
+        },
+        {
+          "card": "video-from-text",
+          "model": "happywan",
+          "field": "ratio",
+          "default": "9:16",
+          "allowed": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9",
+            "adaptive"
+          ]
+        },
+        {
+          "card": "video-from-text",
+          "model": "happywan",
+          "field": "duration",
+          "default": 5,
+          "allowed": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        {
+          "card": "video-from-text",
+          "model": "happywan",
+          "field": "outputResolution",
+          "default": "720p",
+          "allowed": [
+            "480p",
+            "720p",
+            "1080p"
+          ]
+        },
+        {
+          "card": "video-from-text",
+          "model": "happywan-prime",
+          "field": "ratio",
+          "default": "9:16",
+          "allowed": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9",
+            "adaptive"
+          ]
+        },
+        {
+          "card": "video-from-text",
+          "model": "happywan-prime",
+          "field": "duration",
+          "default": 5,
+          "allowed": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        {
+          "card": "video-from-text",
+          "model": "happywan-prime",
+          "field": "outputResolution",
+          "default": "720p",
+          "allowed": [
+            "480p",
+            "720p",
+            "1080p"
           ]
         },
         {
@@ -18699,6 +21288,162 @@
         },
         {
           "card": "video-from-image",
+          "model": "happywan",
+          "field": "ratio",
+          "default": "9:16",
+          "allowed": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9",
+            "adaptive"
+          ]
+        },
+        {
+          "card": "video-from-image",
+          "model": "happywan",
+          "field": "duration",
+          "default": 5,
+          "allowed": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        {
+          "card": "video-from-image",
+          "model": "happywan",
+          "field": "outputResolution",
+          "default": "720p",
+          "allowed": [
+            "480p",
+            "720p",
+            "1080p"
+          ]
+        },
+        {
+          "card": "video-from-image",
+          "model": "happywan-prime",
+          "field": "ratio",
+          "default": "9:16",
+          "allowed": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9",
+            "adaptive"
+          ]
+        },
+        {
+          "card": "video-from-image",
+          "model": "happywan-prime",
+          "field": "duration",
+          "default": 5,
+          "allowed": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        {
+          "card": "video-from-image",
+          "model": "happywan-prime",
+          "field": "outputResolution",
+          "default": "720p",
+          "allowed": [
+            "480p",
+            "720p",
+            "1080p"
+          ]
+        },
+        {
+          "card": "video-from-image",
           "model": "kling-v2-6",
           "field": "duration",
           "default": 5,
@@ -19077,6 +21822,162 @@
             13,
             14,
             15
+          ]
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan",
+          "field": "ratio",
+          "default": "9:16",
+          "allowed": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9",
+            "adaptive"
+          ]
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan",
+          "field": "duration",
+          "default": 5,
+          "allowed": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan",
+          "field": "outputResolution",
+          "default": "720p",
+          "allowed": [
+            "480p",
+            "720p",
+            "1080p"
+          ]
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan-prime",
+          "field": "ratio",
+          "default": "9:16",
+          "allowed": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9",
+            "adaptive"
+          ]
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan-prime",
+          "field": "duration",
+          "default": 5,
+          "allowed": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan-prime",
+          "field": "outputResolution",
+          "default": "720p",
+          "allowed": [
+            "480p",
+            "720p",
+            "1080p"
           ]
         },
         {
@@ -19535,6 +22436,13 @@
           ]
         },
         {
+          "card": "motion-graphics",
+          "model": "claude-opus-5-5",
+          "field": "duration",
+          "default": 5,
+          "allowed": []
+        },
+        {
           "card": "video-motion-control",
           "model": "seedance-2.5-real-face",
           "field": "prompt",
@@ -19546,6 +22454,48 @@
           "model": "h3-akatz-v1.5",
           "field": "prompt",
           "default": "Replace the selected person in {{video_1}} with the reference character shown in the reference images, in every frame from the very first frame to the last. Replace the whole head and face, not only the clothing. Every reference image shows the same person: use them for identity only (face, head, hair, body and clothing), never for expression. Copy the mouth, lips, jaw and facial expression of the person in {{video_1}} in every frame: open, close and shape the mouth exactly when they do, so the lips stay in sync with the original audio. In every frame, face exactly the same direction as the person in {{video_1}}: front view when they face the camera, profile when they turn sideways, back view when they face away. Never change the direction they are facing. Preserve source performance, scene and audio timing.",
+          "allowed": []
+        },
+        {
+          "card": "video-from-text",
+          "model": "happywan",
+          "field": "nativeAudio",
+          "default": true,
+          "allowed": []
+        },
+        {
+          "card": "video-from-text",
+          "model": "happywan-prime",
+          "field": "nativeAudio",
+          "default": true,
+          "allowed": []
+        },
+        {
+          "card": "video-from-image",
+          "model": "happywan",
+          "field": "nativeAudio",
+          "default": true,
+          "allowed": []
+        },
+        {
+          "card": "video-from-image",
+          "model": "happywan-prime",
+          "field": "nativeAudio",
+          "default": true,
+          "allowed": []
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan",
+          "field": "nativeAudio",
+          "default": true,
+          "allowed": []
+        },
+        {
+          "card": "video-from-ingredients",
+          "model": "happywan-prime",
+          "field": "nativeAudio",
+          "default": true,
           "allowed": []
         },
         {
@@ -19658,6 +22608,7 @@
               "models": [
                 "gemini_2",
                 "gemini_2_lite",
+                "gemini_3",
                 "gemini_pro",
                 "gpt-image-2",
                 "gpt-image-2.5-flare",
@@ -19688,6 +22639,19 @@
       ]
     },
     "models": [
+      {
+        "card": "motion-graphics",
+        "model": "claude-opus-5-5",
+        "label": "Claude Opus 5.5",
+        "status": "active",
+        "ratio": [
+          "1:1",
+          "9:16",
+          "16:9"
+        ],
+        "duration": [],
+        "outputResolution": []
+      },
       {
         "card": "video-motion-control",
         "model": "seedance-2.5-real-face",
@@ -19892,6 +22856,114 @@
         "outputResolution": []
       },
       {
+        "card": "video-edit",
+        "model": "happywan",
+        "label": "HappyWan",
+        "status": "active",
+        "ratio": [],
+        "duration": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ],
+        "outputResolution": []
+      },
+      {
+        "card": "video-edit",
+        "model": "happywan-prime",
+        "label": "HappyWan Prime",
+        "status": "active",
+        "ratio": [],
+        "duration": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ],
+        "outputResolution": []
+      },
+      {
         "card": "text",
         "model": "gemini",
         "label": "Gemini",
@@ -19926,6 +22998,19 @@
         "card": "image-from-text",
         "model": "gemini_2_lite",
         "label": "Nano Banana 2 Lite",
+        "status": "active",
+        "ratio": [
+          "1:1",
+          "9:16",
+          "16:9"
+        ],
+        "duration": [],
+        "outputResolution": []
+      },
+      {
+        "card": "image-from-text",
+        "model": "gemini_3",
+        "label": "Nano Banana 3",
         "status": "active",
         "ratio": [
           "1:1",
@@ -20095,6 +23180,138 @@
         ],
         "duration": [],
         "outputResolution": []
+      },
+      {
+        "card": "video-from-text",
+        "model": "happywan",
+        "label": "HappyWan",
+        "status": "active",
+        "ratio": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9",
+          "adaptive"
+        ],
+        "duration": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ],
+        "outputResolution": [
+          "480p",
+          "720p",
+          "1080p"
+        ]
+      },
+      {
+        "card": "video-from-text",
+        "model": "happywan-prime",
+        "label": "HappyWan Prime",
+        "status": "active",
+        "ratio": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9",
+          "adaptive"
+        ],
+        "duration": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ],
+        "outputResolution": [
+          "480p",
+          "720p",
+          "1080p"
+        ]
       },
       {
         "card": "video-from-text",
@@ -20383,6 +23600,138 @@
           28,
           29,
           30
+        ],
+        "outputResolution": [
+          "480p",
+          "720p",
+          "1080p"
+        ]
+      },
+      {
+        "card": "video-from-image",
+        "model": "happywan",
+        "label": "HappyWan",
+        "status": "active",
+        "ratio": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9",
+          "adaptive"
+        ],
+        "duration": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ],
+        "outputResolution": [
+          "480p",
+          "720p",
+          "1080p"
+        ]
+      },
+      {
+        "card": "video-from-image",
+        "model": "happywan-prime",
+        "label": "HappyWan Prime",
+        "status": "active",
+        "ratio": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9",
+          "adaptive"
+        ],
+        "duration": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
         ],
         "outputResolution": [
           "480p",
@@ -20687,6 +24036,138 @@
           28,
           29,
           30
+        ],
+        "outputResolution": [
+          "480p",
+          "720p",
+          "1080p"
+        ]
+      },
+      {
+        "card": "video-from-ingredients",
+        "model": "happywan",
+        "label": "HappyWan",
+        "status": "active",
+        "ratio": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9",
+          "adaptive"
+        ],
+        "duration": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ],
+        "outputResolution": [
+          "480p",
+          "720p",
+          "1080p"
+        ]
+      },
+      {
+        "card": "video-from-ingredients",
+        "model": "happywan-prime",
+        "label": "HappyWan Prime",
+        "status": "active",
+        "ratio": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9",
+          "adaptive"
+        ],
+        "duration": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
         ],
         "outputResolution": [
           "480p",
@@ -21370,6 +24851,7 @@
         "aspect_ratio",
         "number_of_images",
         "images",
+        "remove_background",
         "avatar_data"
       ],
       "model": {
@@ -21379,6 +24861,7 @@
           "gemini_pro",
           "gemini_2",
           "gemini_2_lite",
+          "gemini_3",
           "imagen"
         ],
         "default": "gemini"
@@ -21389,7 +24872,8 @@
           "nano-banana",
           "nano-banana-pro",
           "nano-banana-2",
-          "nano-banana-2-lite"
+          "nano-banana-2-lite",
+          "nano-banana-3"
         ],
         "default": "nano-banana-2"
       }
@@ -21593,6 +25077,45 @@
         "default": 5
       }
     },
+    "happywan_video_generation": {
+      "required": [
+        "model",
+        "prompt",
+        "duration"
+      ],
+      "one_of_required": [],
+      "properties": [
+        "model",
+        "prompt",
+        "prompt_var",
+        "image",
+        "image_tail",
+        "video",
+        "images",
+        "duration",
+        "resolution",
+        "aspect_ratio",
+        "native_audio",
+        "remove_background",
+        "input_video_duration",
+        "ingredientTrims",
+        "metadata"
+      ],
+      "model": {
+        "type": "string",
+        "enum": [
+          "happywan",
+          "happywan-prime"
+        ],
+        "default": "happywan"
+      },
+      "duration": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 45,
+        "default": 5
+      }
+    },
     "image_caption_generation": {
       "required": [],
       "one_of_required": [],
@@ -21755,6 +25278,39 @@
         ],
         "minimum": 5,
         "maximum": 15,
+        "default": 5
+      }
+    },
+    "motion_graphics": {
+      "required": [
+        "prompt",
+        "duration",
+        "aspect_ratio",
+        "model"
+      ],
+      "one_of_required": [],
+      "properties": [
+        "prompt",
+        "duration",
+        "aspect_ratio",
+        "model",
+        "transparent_background",
+        "enhance_prompt",
+        "images",
+        "media_attachments",
+        "prompt_var"
+      ],
+      "model": {
+        "type": "string",
+        "enum": [
+          "claude-opus-5-5"
+        ],
+        "default": "claude-opus-5-5"
+      },
+      "duration": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 30,
         "default": 5
       }
     },
@@ -22520,7 +26076,12 @@
                       "vidsheet_url": {
                         "type": "string",
                         "format": "uri",
+                        "pattern": "^https?://[^/]+/(video|vidsheet)/[^/]+/[^/]+$",
                         "description": "The canonical editable video-workspace URL."
+                      },
+                      "video_opens_simple": {
+                        "type": "boolean",
+                        "description": "Whether the video route opens simple mode without an explicit row selection."
                       },
                       "deleted": {
                         "type": "boolean",
@@ -22611,6 +26172,11 @@
                           "additionalProperties": false
                         }
                       }
+                    },
+                    "dependencies": {
+                      "vidsheet_url": [
+                        "video_opens_simple"
+                      ]
                     },
                     "additionalProperties": true
                   }
@@ -23403,6 +26969,9 @@
                     "last_accessed_at": {
                       "x-params-wrapper-discarded": true
                     },
+                    "opens_simple": {
+                      "x-params-wrapper-discarded": true
+                    },
                     "parent_project_id": {
                       "x-params-wrapper-discarded": true
                     },
@@ -23544,6 +27113,9 @@
                       "x-params-wrapper-discarded": true
                     },
                     "last_accessed_at": {
+                      "x-params-wrapper-discarded": true
+                    },
+                    "opens_simple": {
                       "x-params-wrapper-discarded": true
                     },
                     "parent_project_id": {
