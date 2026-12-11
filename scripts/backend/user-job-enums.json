@@ -315,6 +315,7 @@
         "aspect_ratio",
         "number_of_images",
         "images",
+        "remove_background",
         "avatar_data"
       ],
       "model": {
@@ -324,6 +325,7 @@
           "gemini_pro",
           "gemini_2",
           "gemini_2_lite",
+          "gemini_3",
           "imagen"
         ],
         "default": "gemini"
@@ -334,7 +336,8 @@
           "nano-banana",
           "nano-banana-pro",
           "nano-banana-2",
-          "nano-banana-2-lite"
+          "nano-banana-2-lite",
+          "nano-banana-3"
         ],
         "default": "nano-banana-2"
       }
@@ -700,6 +703,39 @@
         ],
         "minimum": 5,
         "maximum": 15,
+        "default": 5
+      }
+    },
+    "motion_graphics": {
+      "required": [
+        "prompt",
+        "duration",
+        "aspect_ratio",
+        "model"
+      ],
+      "one_of_required": [],
+      "properties": [
+        "prompt",
+        "duration",
+        "aspect_ratio",
+        "model",
+        "transparent_background",
+        "enhance_prompt",
+        "images",
+        "media_attachments",
+        "prompt_var"
+      ],
+      "model": {
+        "type": "string",
+        "enum": [
+          "claude-opus-5-5"
+        ],
+        "default": "claude-opus-5-5"
+      },
+      "duration": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 30,
         "default": 5
       }
     },
