@@ -7451,7 +7451,8 @@
             "content_resource_ids",
             "images",
             "model",
-            "prompt"
+            "prompt",
+            "resolution"
           ]
         },
         {
@@ -7466,7 +7467,8 @@
             "content_resource_ids",
             "images",
             "model",
-            "prompt"
+            "prompt",
+            "resolution"
           ]
         },
         {
@@ -7481,7 +7483,8 @@
             "content_resource_ids",
             "images",
             "model",
-            "prompt"
+            "prompt",
+            "resolution"
           ]
         },
         {
@@ -7496,7 +7499,8 @@
             "content_resource_ids",
             "images",
             "model",
-            "prompt"
+            "prompt",
+            "resolution"
           ]
         },
         {
@@ -25520,6 +25524,7 @@
         "prompt_var",
         "model",
         "aspect_ratio",
+        "resolution",
         "images",
         "content_resource_ids",
         "avatar_data"
