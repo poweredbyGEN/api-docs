@@ -701,11 +701,19 @@
       ],
       "one_of_required": [],
       "properties": [
+        "model",
         "prompt",
         "prompt_var",
         "aspect_ratio",
         "avatar_data"
-      ]
+      ],
+      "model": {
+        "type": "string",
+        "enum": [
+          "midjourney"
+        ],
+        "default": "midjourney"
+      }
     },
     "minimax_h3_max_video_generation": {
       "required": [
@@ -984,6 +992,7 @@
         "prompt_var",
         "model",
         "aspect_ratio",
+        "resolution",
         "images",
         "content_resource_ids",
         "avatar_data"
