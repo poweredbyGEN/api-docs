@@ -12502,7 +12502,7 @@ components:
     # ── Publishing (schedule) schemas ─────────────────────────
     PublishPlatform:
       type: string
-      enum: [tiktok, instagram, facebook, youtube, x, linkedin]
+      enum: [tiktok, instagram, facebook, youtube, x, linkedin, linkedin_company, linkedin_personal]
 
     PublishPlatformRule:
       type: object
