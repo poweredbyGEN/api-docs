@@ -392,7 +392,7 @@ def test_operation_schemas_cite_backend_sources():
     incomplete = sorted(
         key
         for key, entry in schemas.items()
-        if not any(field in entry for field in ("requestBody", "response", "noContent", "noRequestBody"))
+        if not any(field in entry for field in ("requestBody", "response", "noContent", "noRequestBody", "parameters"))
     )
     assert incomplete == [], f"operation-schemas.json entries with no contract field: {incomplete}"
 

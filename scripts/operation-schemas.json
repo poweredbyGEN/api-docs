@@ -2611,411 +2611,31 @@
     },
     "source": [
       "gen-agentic:src/gen/ideas/memory_api.py#directions"
-    ]
-  },
-  "POST /ideas/generate": {
-    "requestBody": {
-      "properties": {
-        "agent_id": {
-          "type": "string",
-          "minLength": 1
+    ],
+    "parameters": [
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "maximum": 100,
+          "minimum": 1,
+          "default": 20
         },
-        "brief": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "count": {
-          "anyOf": [
-            {
-              "type": "integer",
-              "maximum": 50.0,
-              "minimum": 1.0
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "video_type": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "requirements": {
-          "anyOf": [
-            {
-              "items": {
-                "type": "string"
-              },
-              "type": "array",
-              "maxItems": 20
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "sheet_rows": {
-          "items": {
-            "properties": {
-              "row_id": {},
-              "cells": {
-                "items": {
-                  "properties": {
-                    "column_title": {
-                      "type": "string",
-                      "title": "Column Title",
-                      "default": ""
-                    },
-                    "value": {
-                      "title": "Value"
-                    }
-                  },
-                  "type": "object",
-                  "title": "ContentIdeasSheetCell"
-                },
-                "type": "array"
-              }
-            },
-            "type": "object"
-          },
-          "type": "array",
-          "maxItems": 1000
-        },
-        "source_content_resource_id": {
-          "anyOf": [
-            {
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "attachments": {
-          "items": {
-            "properties": {
-              "signed_id": {
-                "type": "string",
-                "default": ""
-              },
-              "filename": {
-                "type": "string",
-                "default": "attachment"
-              },
-              "content_type": {
-                "type": "string",
-                "default": ""
-              },
-              "byte_size": {
-                "anyOf": [
-                  {
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "url": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "thumbnail_url": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "content_resource_id": {
-                "anyOf": [
-                  {
-                    "type": "integer",
-                    "minimum": 1.0
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "origin_type": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "enrichment": {
-                "anyOf": [
-                  {
-                    "additionalProperties": true,
-                    "type": "object"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "ref": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "kind": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "enum": [
-                      "image",
-                      "video",
-                      "audio",
-                      "document"
-                    ]
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "role": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "note": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "use": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              }
-            },
-            "type": "object"
-          },
-          "type": "array",
-          "maxItems": 10
-        },
-        "prompt": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "content_idea": {
-          "anyOf": [
-            {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "style": {
-          "anyOf": [
-            {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "content": {
-          "anyOf": [
-            {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "reference_video": {
-          "anyOf": [
-            {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "format": {
-          "anyOf": [
-            {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "cast": {
-          "anyOf": [
-            {
-              "items": {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "conversation_id": {
-          "anyOf": [
-            {
-              "type": "string",
-              "format": "uuid"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "conversation_context": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "target_duration_seconds": {
-          "anyOf": [
-            {
-              "type": "integer",
-              "maximum": 180.0,
-              "minimum": 3.0
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "from_ideas": {
-          "items": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "type": "array",
-          "maxItems": 50
-        },
-        "feedback": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "proposal_id": {
-          "anyOf": [
-            {
-              "type": "string",
-              "format": "uuid"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "confirm": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "idempotency_key": {
-          "anyOf": [
-            {
-              "type": "string",
-              "maxLength": 200
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
+        "description": "How many to return."
       },
-      "type": "object",
-      "required": [
-        "agent_id"
-      ]
-    },
-    "source": [
-      "gen-agentic:src/gen/server.py#generate_ideas",
-      "gen-agentic:src/gen/ideas/contracts.py#IdeaGenerateRequest"
+      {
+        "name": "offset",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "description": "How many to skip."
+      }
     ]
   },
   "POST /ideas/preferences": {
@@ -3116,127 +2736,6 @@
       "gen-agentic:src/gen/ideas/memory_api.py#PreferenceRequest"
     ]
   },
-  "POST /ideas/recreate": {
-    "requestBody": {
-      "properties": {
-        "agent_id": {
-          "type": "string",
-          "minLength": 1
-        },
-        "content_resource_id": {
-          "anyOf": [
-            {
-              "type": "integer",
-              "minimum": 1.0
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "video_url": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "idempotency_key": {
-          "anyOf": [
-            {
-              "type": "string",
-              "maxLength": 200
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "type": "object",
-      "required": [
-        "agent_id"
-      ]
-    },
-    "source": [
-      "gen-agentic:src/gen/server.py#recreate_video_idea",
-      "gen-agentic:src/gen/ideas/contracts.py#RecreateVideoRequest"
-    ]
-  },
-  "POST /ideas/reimagine": {
-    "requestBody": {
-      "properties": {
-        "agent_id": {
-          "type": "string",
-          "minLength": 1
-        },
-        "content_resource_id": {
-          "anyOf": [
-            {
-              "type": "integer",
-              "minimum": 1.0
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "video_url": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "idempotency_key": {
-          "anyOf": [
-            {
-              "type": "string",
-              "maxLength": 200
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "idea_id": {
-          "anyOf": [
-            {
-              "type": "string",
-              "format": "uuid"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "count": {
-          "type": "integer",
-          "maximum": 5.0,
-          "minimum": 1.0,
-          "default": 3
-        },
-        "direction": {
-          "type": "string",
-          "default": ""
-        }
-      },
-      "type": "object",
-      "required": [
-        "agent_id"
-      ]
-    },
-    "source": [
-      "gen-agentic:src/gen/server.py#reimagine_video_ideas",
-      "gen-agentic:src/gen/ideas/contracts.py#SourceVideoIdeasRequest"
-    ]
-  },
   "POST /agents/{agent_id}/core/complete-profile": {
     "requestBody": {
       "properties": {
@@ -3305,6 +2804,13 @@
               "type": "null"
             }
           ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What the brand or creator does, in your own words. At least 3 characters. Send this, linked accounts, or both."
         }
       },
       "additionalProperties": false,
@@ -3313,7 +2819,56 @@
     "source": [
       "agent-core:app/routers/agent_core.py#complete_agent_profile",
       "agent-core:app/schemas/agent_core.py#CompleteProfileRequest"
-    ]
+    ],
+    "response": {
+      "type": "object",
+      "required": [
+        "status",
+        "agent_id"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "analyzing",
+            "profile_complete"
+          ],
+          "description": "`analyzing` when linked accounts are being studied in the background; `profile_complete` when the profile was written from the description."
+        },
+        "agent_id": {
+          "type": "string"
+        },
+        "brand_analysis_run_id": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "description": "The analysis run. Present only when `status` is `analyzing`."
+        },
+        "skipped_links": {
+          "type": "array",
+          "description": "Linked accounts that could not be used. Present only when at least one was skipped.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "platform": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "unresolvable_profile_url",
+                  "no_account_label"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
   },
   "POST /agents/{agent_id}/core/linked-accounts": {
     "requestBody": {
@@ -3915,49 +3470,6 @@
       "gen-agentic:src/gen/server.py#get_analyze_job"
     ]
   },
-  "GET /ideas/jobs/{job_id}": {
-    "response": {
-      "type": "object",
-      "properties": {
-        "job_id": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "run_id": {
-          "type": "string"
-        },
-        "error": {
-          "type": "string"
-        },
-        "ideas": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": true
-          }
-        },
-        "idea_id": {
-          "type": "string"
-        },
-        "sheet_rows_used": {
-          "type": "integer"
-        },
-        "sheet_rows_truncated": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "job_id",
-        "status",
-        "run_id"
-      ]
-    },
-    "source": [
-      "gen-agentic:src/gen/server.py#get_idea_generation_job"
-    ]
-  },
   "PUT /agent/ideas/{id}/status/{status}": {
     "response": {
       "type": "object",
@@ -4084,40 +3596,6 @@
       "gen-backend-v2:app/controllers/v1/video_layers_controller.rb#destroy"
     ]
   },
-  "POST /vidsheet/{sheet_id}/cells/{cell_id}/render": {
-    "requestBody": {
-      "type": "object",
-      "description": "JSON request body.",
-      "properties": {
-        "generation_type": {
-          "type": "string",
-          "description": "Canonical generation type for the render; resolved through `VidsheetSchema::CanonicalGenerationType`."
-        },
-        "data": {
-          "type": "object",
-          "additionalProperties": true,
-          "description": "Card inputs; accepted as an object or a JSON-encoded string."
-        }
-      }
-    },
-    "response": {
-      "type": "object",
-      "description": "`pre_charge_and_enqueue`.",
-      "required": [
-        "generation_id",
-        "status"
-      ],
-      "properties": {
-        "generation_id": {},
-        "status": {}
-      }
-    },
-    "source": [
-      "gen-backend-v2:app/controllers/v1/generations_controller.rb#create",
-      "gen-backend-v2:app/controllers/v1/generations_controller.rb#generation_params",
-      "gen-backend-v2:app/controllers/v1/generations_controller.rb#pre_charge_and_enqueue"
-    ]
-  },
   "DELETE /organizations/{organization_id}": {
     "noContent": true,
     "source": [
@@ -4146,6 +3624,43 @@
     "noContent": true,
     "source": [
       "gen-backend-v2:app/controllers/v1/user_voice_resources_controller.rb#destroy"
+    ]
+  },
+  "GET /agent/ideas": {
+    "source": [
+      "gen-agentic:/openapi.json"
+    ],
+    "parameters": [
+      {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": "How many to return."
+      },
+      {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "maximum": 10000,
+          "minimum": 1,
+          "default": 1
+        },
+        "description": "Which page to return."
+      }
     ]
   }
 }

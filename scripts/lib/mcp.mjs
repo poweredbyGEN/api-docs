@@ -30,6 +30,29 @@ const hash = (value) => createHash("sha256").update(JSON.stringify(value)).diges
 
 const branchesOf = (key, domain) => discover(key, { domain, view: "actions" });
 
+// Every branch the public MCP advertises, by tool. Branches it answers to but never lists (old names, staff and
+// phone automation) are private, so only a listed one makes an API call public. gen_vidsheet_action lists card
+// actions instead of branches; gen_discover lists domains and views in its input schema.
+export async function publicBranches(key) {
+  const { tools } = await rpc(key, "tools/list", {});
+  const domains = tools.map(({ name }) => name.match(/^gen_(?!vidsheet|upload|discover)(\w+?)(_action)?$/)).filter((match) => match && (match[2] || ["characters", "generate", "analyze", "ask"].includes(match[1])));
+  const listed = Object.fromEntries(await Promise.all(domains.map(async ([tool, domain]) => [tool, (await branchesOf(key, domain)).branches.map((branch) => branch.action).sort()])));
+  const discover = tools.find(({ name }) => name === "gen_discover")?.inputSchema?.properties;
+  return { tools: tools.map(({ name }) => name), listed, domains: discover?.domain?.enum, views: discover?.view?.enum };
+}
+
+/** Is any MCP owner of this operation still advertised? */
+export function advertised({ mcp_owners: owners }, { tools, listed, domains, views }) {
+  if (!owners) return true;
+  return owners.some(({ tool, branch }) => {
+    if (!tools.includes(tool)) return false;
+    if (tool === "gen_discover" && domains && views) return branch.split("|").some((view) => { const [domain, name] = view.trim().split("."); return domains.includes(domain) && (!name || views.includes(name)); });
+    if (!listed[tool]) return true;
+    // "schedule_post_<platform>" stands for one branch per platform.
+    return (branch.match(/[a-z][a-z0-9_]+/g) ?? []).some((name) => listed[tool].some((live) => live === name || (name.endsWith("_") && live.startsWith(name))));
+  });
+}
+
 /** Changes whenever the MCP adds, removes, re-specifies or re-describes a function. */
 export async function functionsVersion(key) {
   const { tools } = await rpc(key, "tools/list", {});
@@ -37,7 +60,8 @@ export async function functionsVersion(key) {
   if (served.length !== DOMAINS.length) throw new Error("DOCS_MCP_TOOLS_MISSING");
   const listed = await Promise.all(DOMAINS.map((domain) => branchesOf(key, domain)));
   const actions = listed.flatMap(({ tool, branches }) => branches.map((b) => JSON.stringify([tool, b.action, b.summary, b.lifecycle?.spends_credits ?? null])));
-  return hash([served.map(({ name, description, inputSchema }) => [name, description, inputSchema]).sort(), actions.sort()]);
+  const { listed: branches } = await publicBranches(key);
+  return hash([branches, served.map(({ name, description, inputSchema }) => [name, description, inputSchema]).sort(), actions.sort()]);
 }
 
 export async function readFunctions(key) {

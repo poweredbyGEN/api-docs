@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseYaml } from "../check-openapi-completeness.mjs";
+import { advertised } from "../lib/mcp.mjs";
+import { serviceEntry } from "../lib/services.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUTPUTS = ["public/openapi.yaml", "public/.well-known/openapi.yaml"];
@@ -34,7 +36,7 @@ function contract() {
 async function fixture(t) {
   const dir = mkdtempSync(path.join(tmpdir(), "openapi-live-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  for (const file of ["scripts/sync-from-backend.mjs", "scripts/sync_mcp_surface.py", "scripts/operation-titles.json", "scripts/lib"]) {
+  for (const file of ["scripts/sync-from-backend.mjs", "scripts/sync_mcp_surface.py", "scripts/operation-titles.json", "scripts/lib", "scripts/check-openapi-completeness.mjs"]) {
     mkdirSync(path.dirname(path.join(dir, file)), { recursive: true }); cpSync(path.join(ROOT, file), path.join(dir, file), { recursive: true });
   }
   const spec = "openapi: 3.1.0\ninfo:\n  title: Fixture\n  version: '1'\npaths:\n  # gen:mcp-surface-paths:start\n  # gen:mcp-surface-paths:end\ncomponents:\n  schemas:\n    # gen:backend-creation-card-schemas:start\n    # gen:backend-creation-card-schemas:end\n  responses:\n";
@@ -62,6 +64,10 @@ async function fixture(t) {
       let body = ""; for await (const chunk of req) body += chunk;
       res.writeHead(f.mcpStatus ?? 200, { "Content-Type": "application/json" });
       return res.end(JSON.stringify({ result: mcp(JSON.parse(body)) }));
+    }
+    if (!req.headers.authorization) { // the public-route question: no key sent
+      const [status, body] = f.route ?? [401, { error_code: "unauthorized" }];
+      res.writeHead(status, { "Content-Type": "application/json" }); return res.end(JSON.stringify(body));
     }
     f.requests.push({ path: req.url, auth: req.headers.authorization });
     res.writeHead(f.status, { "Content-Type": "application/json", ETag: '"fixture-etag"' });
@@ -171,4 +177,39 @@ caseTest("T7 functions and theme come live from the MCP and gen-ui", async t => 
   const before = f.before(); f.parts.public_contract.catalog.models[0].model = "next-model"; f.parts.public_contract.catalog.matrix.models[0].model = "next-model";
   f.mcpStatus = 503; const down = await f.run(); assert.equal(down.status, 1); assert.match(down.stderr, /DOCS_MCP_UNREADABLE/); assert.deepEqual(f.before(), before);
   f.mcpStatus = 200; const bare = await f.run([], { GEN_UI_DIR: "", GITEA_NPM_TOKEN: "" }); assert.equal(bare.status, 1); assert.match(bare.stderr, /GITEA_NPM_TOKEN is required/); assert.deepEqual(f.before(), before);
+});
+
+// intent: a call is documented only while customers can make it with their own key.
+test("a private or retired route leaves the docs; a login or a missing record keeps it", async t => {
+  const has = f => read(f.dir, OUTPUTS[0]).includes(`${ROUTE}:`);
+  const f = await fixture(t);
+  assert.equal((await f.run()).status, 0); assert.ok(has(f));
+  f.route = [404, { error_code: "project_not_found" }]; assert.equal((await f.run()).status, 0); assert.ok(has(f));
+  for (const [route, why] of [[[401, { error_code: "internal_secret_key_required" }], "private"], [[404, {}], "gone"], [[410, {}], "gone"]]) {
+    f.route = route; const r = await f.run();
+    assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, new RegExp(`\\(${why}\\)`)); assert.ok(!has(f), why);
+  }
+});
+
+test("a call is public only through a branch the MCP advertises", () => {
+  const mcp = { tools: ["gen_task_action", "gen_publish_action", "gen_discover"], listed: { gen_task_action: ["pause"], gen_publish_action: ["schedule_post_x"] }, domains: ["agent"], views: ["list"] };
+  const via = (tool, branch) => advertised({ mcp_owners: [{ tool, branch }] }, mcp);
+  assert.ok(via("gen_task_action", "resume | pause") && via("gen_publish_action", "schedule_post_<platform>") && via("gen_discover", "agent.list"));
+  assert.ok(!via("gen_task_action", "deliver_result") && !via("gen_gone_action", "pause") && !via("gen_discover", "aura.list"));
+});
+
+test("a service schema is inlined, keeps property names and loses engineering notes", () => {
+  const spec = { components: { schemas: { Out: { title: "Out", type: "object", properties: { title: { type: "string", title: "Title" }, note: { anyOf: [{ type: "string" }, { type: "null" }], description: "Shown to viewers. Added for GEN-123." }, next: { $ref: "#/components/schemas/Out" } } } } } };
+  const operation = { parameters: [{ name: "name", in: "query", required: true, schema: { type: "string" } }], responses: { 202: { content: { "application/json": { schema: { $ref: "#/components/schemas/Out" } } } } } };
+  const entry = serviceEntry(operation, spec);
+  assert.equal(entry.responseStatus, "202"); assert.equal(entry.noRequestBody, true); assert.equal(entry.parameters[0].name, "name");
+  assert.deepEqual(entry.response, { type: "object", properties: { title: { type: "string" }, note: { type: ["string", "null"], description: "Shown to viewers." }, next: { type: "object" } } });
+  assert.equal(serviceEntry({ responses: { 204: {} } }, spec).noContent, true);
+  // intent: a public call can take fields meant for our own services; those are held back, not published.
+  const live = { type: "object", required: ["message"], properties: { message: { type: "string" }, billing_exempt: { type: "boolean" }, run_group: { type: "string", description: "Key; Rails owns it." }, webhook_url: { type: "string", description: "Where to send the result." }, tone: { type: "string", maxLength: 9 } } };
+  const taken = serviceEntry({ requestBody: { content: { "application/json": { schema: live } } }, responses: { 200: {} } }, spec, { requestBody: { type: "object", properties: { tone: { type: "string", description: "Our words." }, gone: { type: "string" } } } });
+  assert.deepEqual(Object.keys(taken.requestBody.properties).sort(), ["message", "tone", "webhook_url"]);
+  assert.deepEqual(taken.requestBody.properties.tone, { type: "string", description: "Our words.", maxLength: 9 });
+  assert.deepEqual(taken.held, ["billing_exempt", "run_group"]);
+  assert.equal(serviceEntry({ responses: { 410: {} } }, spec), null);
 });

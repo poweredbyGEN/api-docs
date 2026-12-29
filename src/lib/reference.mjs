@@ -479,7 +479,7 @@ export const capabilities = [
 	{ id: 'voices', label: 'Voices and speech', items: [...single('speech-from-text', 'Speech from text'), folder('Clone and design voices', tagged('Agent Voice'))] },
 	{ id: 'music', label: 'Music', items: [...card('song'), ...fn('music'), ...tagged('Song Mixes', /match|recommended|librar/i)] },
 	{ id: 'captions', label: 'Captions, transcripts and dubbing', items: [...single('captions', 'Captions'), ...tagged('Generations', /^Transcribe/), ...fn('captions')] },
-	{ id: 'edit', label: 'Edit video', items: [{ label: 'Video editor', link: '/step-4-edit/anatomy/' }, ...single('motion-graphics', 'Motion graphics'), ...single('text-overlay', 'Text overlay'), ...single('media', 'Your own media'), ...single('video-from-image-from-text', 'Image, then video'), folder('Text', card('text')), ...fn('edit'), ...tagged('Generations', /^Render/), folder('Templates', tagged('Templates'))] },
+	{ id: 'edit', label: 'Edit video', items: [{ label: 'Video editor', link: '/step-4-edit/anatomy/' }, ...single('motion-graphics', 'Motion graphics'), ...single('text-overlay', 'Text overlay'), ...single('media', 'Your own media'), ...single('video-from-image-from-text', 'Image, then video'), folder('Text', card('text')), ...fn('edit'), folder('Templates', tagged('Templates'))] },
 	{ id: 'research', label: 'Social data and research', items: fn('research') },
 	{ id: 'publish', label: 'Publish and automate', items: [folder('Publishing', tagged('Publishing')), folder('Content ideas and agent chat', tagged('Agent Chat')), folder('Recurring jobs', tagged('Recurring Jobs')), folder('Watchlists', tagged('Watchlists'))] },
 ];

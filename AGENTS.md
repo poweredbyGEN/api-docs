@@ -16,6 +16,23 @@ Never hand-write an endpoint, model, option or limit in a guide; link to the gen
 Still hand-kept until Rails declares them: `scripts/openapi-operations.json` and
 `scripts/operation-schemas.json`. Shrink them, never grow them.
 
+## Which operations are public (mav 2026-12-29)
+
+`scripts/lib/services.mjs` enforces this on every build. An operation is documented only when all hold:
+
+1. The public MCP calls it (`scripts/mcp-surface.json`) through a branch it advertises. A branch it answers to
+   but never lists (old names, staff tools, phone automation) is private: never name one in a page.
+2. The live service still serves it. A 404 or 410 route drops out by itself; more than 3 at once fails the build.
+3. It accepts a customer's own API key. A route that asks for the internal secret is private, whoever calls it.
+
+A public call can still take private fields. A request field is published only when the docs already cover
+it, the call requires it, or the service describes it for callers without naming internals (tickets, Rails,
+workers). Everything else is held back and listed in the build output. To publish one, describe it in the
+service; until then, in `scripts/operation-schemas.json`.
+
+Schemas for agent, agent-core and python come from each service's live `/openapi.json`; the committed
+`public/openapi.yaml` is rendered offline and may still mark some as missing. The published one may not.
+
 Agent discovery is canonical at `https://gen.pro/llms.txt`. api.gen.pro does not publish its own
 `llms.txt`; the retired `/llms.txt` and `/llms-full.txt` paths 301 to the canonical file at the
 `gen-api-docs-router` Cloudflare Worker, and api.gen.pro keeps `openapi.yaml` for developers.
@@ -47,4 +64,5 @@ republished; current docs ping Uptime Kuma, which alerts when the pings stop. No
 - Functions come from the live public MCP (`scripts/lib/mcp.mjs`). `scripts/function-copy.json` only words or hides them; a new function appears without an edit.
 - Say "video editor", never "Vidsheet", in prose. `src/lib/wording.mjs` applies it; paths and field names keep their real spelling.
 - Colours come only from gen-ui (`scripts/lib/theme.mjs`). Local build: `GEN_UI_DIR=<gen-ui checkout> npm run build`; CI uses `GITEA_NPM_TOKEN`.
+- Light or dark is gen.pro's own choice: the shared `gen-theme` cookie, dark until someone picks (`src/lib/head.js`).
 - `scripts/check-dist.mjs` fails the build on a broken link, missing search files or old wording.

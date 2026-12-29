@@ -473,7 +473,7 @@ paths:
     put:
       operationId: putAgentsByAgentId
       x-phase: ideas
-      summary: "Update agent"
+      summary: "Create, update, or remove assistants and their profiles — set name"
       tags: [Agent Chat]
       parameters:
       - name: agent_id
@@ -522,7 +522,7 @@ paths:
                 properties:
                   agent:
                     type: "object"
-                    description: "The returned record."
+                    description: "`app/resources/agent_resource.rb` (extends `agent_for_index_resource.rb`)."
                     properties:
                       id: {}
                       name: {}
@@ -853,7 +853,14 @@ paths:
         Returns a sheet with all columns, rows, cells, layers, and global variables.
         Pass `with_execution_cost=true` to include credit cost per cell/row.
       tags: [Sheets]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - name: with_execution_cost
+          in: query
+          schema:
+            type: boolean
+          description: Include execution cost for each cell and row.
       responses:
         '200':
           description: Sheet with full data
@@ -877,6 +884,9 @@ paths:
       summary: Clone a sheet
       description: Creates a deep copy of the sheet, optionally into a different agent.
       tags: [Sheets]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
       requestBody:
         content:
           application/json:
@@ -886,7 +896,6 @@ paths:
                 target_agent_id:
                   type: string
                   description: Agent to clone into. Defaults to the same agent.
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}]
       responses:
         '201':
           description: Cloned sheet
@@ -908,7 +917,9 @@ paths:
       x-phase: edit
       summary: List rows
       tags: [Rows]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
       responses:
         '200':
           description: List of rows with cells
@@ -930,8 +941,21 @@ paths:
       x-phase: edit
       summary: Create a row
       tags: [Rows]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"description": "Replays the original created resource for 24 hours within the same project and endpoint.", "in": "header", "name": "Idempotency-Key", "required": false, "schema": {"maxLength": 255, "type": "string"}}]
-      requestBody: {"content": {"application/json": {"schema": {"anyOf": [{"additionalProperties": false, "properties": {"agent_id": {}, "id": {}, "include_user_jobs": {}, "include_video_layers": {}, "spreadsheet_id": {}, "spreadsheet_row": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-allowed-new-keys": ["rowHeight", "cloned_from_spreadsheet_row_id", "airtable_record_id", "just_cloned"], "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "position": {"type": "integer", "x-ordering-axis": true}, "spreadsheet_cells_attributes": {"items": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "spreadsheet_column_id": {"type": "integer"}, "value": {"type": ["string", "null"]}}, "type": "object"}, "type": "array"}}, "type": "object"}, "spreadsheet_rows": {}, "with_execution_cost": {}}, "type": "object"}, {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-allowed-new-keys": ["rowHeight", "cloned_from_spreadsheet_row_id", "airtable_record_id", "just_cloned"], "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "agent_id": {}, "created_at": {"x-params-wrapper-discarded": true}, "id": {}, "include_user_jobs": {}, "include_video_layers": {}, "position": {"type": "integer", "x-ordering-axis": true}, "project_id": {"x-params-wrapper-discarded": true}, "spreadsheet_cells_attributes": {"items": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "spreadsheet_column_id": {"type": "integer"}, "value": {"type": ["string", "null"]}}, "type": "object"}, "type": "array"}, "spreadsheet_id": {}, "spreadsheet_rows": {}, "updated_at": {"x-params-wrapper-discarded": true}, "with_execution_cost": {}}, "type": "object", "x-params-wrapper-fallback": true}], "x-params-wrapper": "spreadsheet_row"}}}, "required": true}
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                spreadsheet_row:
+                  type: object
+                  properties:
+                    position:
+                      type: integer
+                      description: Position index for ordering.
       responses:
         '201':
           description: Row created
@@ -952,7 +976,10 @@ paths:
       x-phase: edit
       summary: Get a row
       tags: [Rows]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "row_id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - $ref: '#/components/parameters/RowId'
       responses:
         '200':
           description: Row with cells
@@ -976,6 +1003,10 @@ paths:
       summary: Duplicate a row
       description: Creates a deep copy of the row including all cells and layers.
       tags: [Rows]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - $ref: '#/components/parameters/RowId'
       requestBody:
         required: true
         content:
@@ -986,10 +1017,9 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
               required:
                 - "agent_id"
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "row_id", "required": true, "schema": {"type": "string"}}, {"description": "Replays the original created resource for 24 hours within the same project and endpoint.", "in": "header", "name": "Idempotency-Key", "required": false, "schema": {"maxLength": 255, "type": "string"}}]
       responses:
         '201':
           description: Duplicated row
@@ -1010,6 +1040,9 @@ paths:
       x-phase: edit
       summary: Reorder rows
       tags: [Rows]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
       requestBody:
         required: true
         content:
@@ -1028,7 +1061,6 @@ paths:
                         type: string
                       position:
                         type: integer
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}]
       responses:
         '200':
           description: Updated rows
@@ -1051,7 +1083,9 @@ paths:
       x-phase: edit
       summary: List columns
       tags: [Columns]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
       responses:
         '200':
           description: List of columns
@@ -1073,8 +1107,26 @@ paths:
       x-phase: edit
       summary: Create a column
       tags: [Columns]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"description": "Replays the original created resource for 24 hours within the same project and endpoint.", "in": "header", "name": "Idempotency-Key", "required": false, "schema": {"maxLength": 255, "type": "string"}}]
-      requestBody: {"content": {"application/json": {"schema": {"anyOf": [{"additionalProperties": false, "properties": {"agent_id": {}, "id": {}, "spreadsheet_column": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-allowed-new-keys": ["cloned_from_spreadsheet_column_id", "airtable_record_id", "just_cloned"], "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "description": {"type": ["string", "null"]}, "position": {"type": "integer", "x-ordering-axis": true}, "spreadsheet_cells_attributes": {"items": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "spreadsheet_row_id": {"type": "integer"}, "value": {"type": ["string", "null"]}}, "type": "object"}, "type": "array"}, "temp_title": {"type": ["string", "null"]}, "title": {"type": "string", "x-unique": true, "x-unique-scope": ["project_id"]}, "type": {"enum": ["text", "image", "video", "audio", "media", "stats"], "type": "string"}}, "type": "object"}, "spreadsheet_columns": {}, "spreadsheet_id": {}}, "type": "object"}, {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-allowed-new-keys": ["cloned_from_spreadsheet_column_id", "airtable_record_id", "just_cloned"], "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "agent_id": {}, "column_role": {"x-params-wrapper-discarded": true}, "created_at": {"x-params-wrapper-discarded": true}, "description": {"type": ["string", "null"]}, "id": {}, "position": {"type": "integer", "x-ordering-axis": true}, "project_id": {"x-params-wrapper-discarded": true}, "spreadsheet_cells_attributes": {"items": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "spreadsheet_row_id": {"type": "integer"}, "value": {"type": ["string", "null"]}}, "type": "object"}, "type": "array"}, "spreadsheet_columns": {}, "spreadsheet_id": {}, "temp_title": {"type": ["string", "null"]}, "title": {"type": "string", "x-unique": true, "x-unique-scope": ["project_id"]}, "type": {"enum": ["text", "image", "video", "audio", "media", "stats"], "type": "string"}, "updated_at": {"x-params-wrapper-discarded": true}}, "type": "object", "x-params-wrapper-fallback": true}], "x-params-wrapper": "spreadsheet_column"}}}, "required": true}
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                spreadsheet_column:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      example: "Video Script"
+                    type:
+                      type: string
+                      example: "text"
+                    position:
+                      type: integer
       responses:
         '201':
           description: Column created
@@ -1095,6 +1147,14 @@ paths:
       x-phase: edit
       summary: Duplicate a column
       tags: [Columns]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - name: column_id
+          in: path
+          required: true
+          schema:
+            type: string
       requestBody:
         required: true
         content:
@@ -1105,11 +1165,10 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
                 with_cells:
                   description: "Also duplicate the column's cells (default true)."
                   type: "boolean"
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "column_id", "required": true, "schema": {"type": "string"}}]
       responses:
         '201':
           description: Duplicated column
@@ -1130,6 +1189,9 @@ paths:
       x-phase: edit
       summary: Reorder columns
       tags: [Columns]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
       requestBody:
         required: true
         content:
@@ -1143,7 +1205,6 @@ paths:
                   type: "object"
                   additionalProperties:
                     type: "integer"
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}]
       responses:
         '200':
           description: Updated columns
@@ -1160,7 +1221,10 @@ paths:
       x-phase: edit
       summary: Get a cell
       tags: [Cells]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "cell_id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - $ref: '#/components/parameters/CellId'
       responses:
         '200':
           description: Cell with layers and job history
@@ -1181,8 +1245,23 @@ paths:
       summary: Update a cell
       description: Update the value or attributes of a cell.
       tags: [Cells]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "cell_id", "required": true, "schema": {"type": "string"}}]
-      requestBody: {"content": {"application/json": {"schema": {"anyOf": [{"additionalProperties": false, "properties": {"agent_id": {}, "spreadsheet_cell": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "default_user_job_attributes": {"additionalProperties": false, "properties": {"data": {"additionalProperties": true, "type": "object", "x-unbounded": true}}, "type": "object"}, "default_user_job_id": {"type": ["integer", "null"]}, "value": {"type": ["string", "null"]}, "video_layers_attributes": {"items": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "default_user_job_attributes": {"additionalProperties": false, "properties": {"data": {"additionalProperties": true, "type": "object", "x-unbounded": true}}, "type": "object"}, "id": {"type": "integer"}, "name": {"type": ["string", "null"]}, "position": {"type": "integer", "x-ordering-axis": true}}, "type": "object"}, "type": "array"}}, "type": "object"}, "spreadsheet_cells": {}, "spreadsheet_id": {}}, "type": "object"}, {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "agent_id": {}, "cell_role": {"x-params-wrapper-discarded": true}, "created_at": {"x-params-wrapper-discarded": true}, "default_user_job_attributes": {"additionalProperties": false, "properties": {"data": {"additionalProperties": true, "type": "object", "x-unbounded": true}}, "type": "object"}, "default_user_job_id": {"type": ["integer", "null"]}, "default_user_job_type": {"x-params-wrapper-discarded": true}, "execution_cost": {"x-params-wrapper-discarded": true}, "id": {"x-params-wrapper-discarded": true}, "project_id": {"x-params-wrapper-discarded": true}, "spreadsheet_cells": {}, "spreadsheet_column_id": {"x-params-wrapper-discarded": true}, "spreadsheet_id": {}, "spreadsheet_row_id": {"x-params-wrapper-discarded": true}, "timeline_magnetic": {"x-params-wrapper-discarded": true}, "updated_at": {"x-params-wrapper-discarded": true}, "user_job_history": {"x-params-wrapper-discarded": true}, "value": {"type": ["string", "null"]}, "video_layers_attributes": {"items": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "default_user_job_attributes": {"additionalProperties": false, "properties": {"data": {"additionalProperties": true, "type": "object", "x-unbounded": true}}, "type": "object"}, "id": {"type": "integer"}, "name": {"type": ["string", "null"]}, "position": {"type": "integer", "x-ordering-axis": true}}, "type": "object"}, "type": "array"}}, "type": "object", "x-params-wrapper-fallback": true}], "x-params-wrapper": "spreadsheet_cell"}}}, "required": true}
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - $ref: '#/components/parameters/CellId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                spreadsheet_cell:
+                  type: object
+                  properties:
+                    value:
+                      type: string
+                      description: The cell's text content.
+                      example: "A day in the life of a content creator..."
       responses:
         '200':
           description: Updated cell
@@ -1204,8 +1283,29 @@ paths:
       summary: Set default generation for a cell
       description: Pin a specific generation result as the active/visible one for this cell.
       tags: [Cells]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "cell_id", "required": true, "schema": {"type": "string"}}]
-      requestBody: {"content": {"application/json": {"schema": {"additionalProperties": false, "properties": {"agent_id": {}, "default_user_job": {"additionalProperties": false, "properties": {"is_user_job": {}, "user_job_id": {}}, "type": "object"}, "spreadsheet_id": {}}, "type": "object"}}}, "required": true}
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - $ref: '#/components/parameters/CellId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "JSON request body."
+              required:
+                - "default_user_job"
+              properties:
+                default_user_job:
+                  type: "object"
+                  properties:
+                    user_job_id:
+                      type: "string"
+                      description: "The generation (UserJob) id to pin as the cell's default."
+                    is_user_job:
+                      type: "boolean"
+                      description: "true (default) pins a `UserJob`; false pins a legacy `Job`."
       responses:
         '200':
           description: Updated cell
@@ -1213,7 +1313,7 @@ paths:
             application/json:
               schema:
                 type: "object"
-                description: "The returned record."
+                description: "`app/resources/spreadsheet_cell_resource.rb`."
                 properties:
                   id: {}
                   value: {}
@@ -1228,7 +1328,7 @@ paths:
                     type: "array"
                     items:
                       type: "object"
-                      description: "The returned record."
+                      description: "`app/resources/video_layer_resource.rb`."
                       properties:
                         id: {}
                         name: {}
@@ -1264,8 +1364,28 @@ paths:
       summary: Create a layer
       description: Add a new video layer (text, sound, clip, etc.) to a cell.
       tags: [Layers]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "cell_id", "required": true, "schema": {"type": "string"}}]
-      requestBody: {"content": {"application/json": {"schema": {"anyOf": [{"additionalProperties": false, "properties": {"additional_attributes": {}, "agent_id": {}, "spreadsheet_id": {}, "video_layer": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "name": {"type": ["string", "null"]}, "new_track": {}, "position": {"type": "integer", "x-ordering-axis": true}, "type": {"enum": ["sound", "text", "clip", null], "type": ["string", "null"]}}, "required": ["position"], "type": "object"}}, "type": "object"}, {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "agent_id": {}, "created_at": {"x-params-wrapper-discarded": true}, "default_user_job_id": {"x-params-wrapper-discarded": true}, "default_user_job_type": {"x-params-wrapper-discarded": true}, "id": {"x-params-wrapper-discarded": true}, "name": {"type": ["string", "null"]}, "new_track": {}, "owner_id": {"x-params-wrapper-discarded": true}, "owner_type": {"x-params-wrapper-discarded": true}, "position": {"type": "integer", "x-ordering-axis": true}, "spreadsheet_id": {}, "type": {"enum": ["sound", "text", "clip", null], "type": ["string", "null"]}, "updated_at": {"x-params-wrapper-discarded": true}, "user_job_history": {"x-params-wrapper-discarded": true}, "user_job_id": {"x-params-wrapper-discarded": true}}, "required": ["position"], "type": "object", "x-params-wrapper-fallback": true}], "x-params-wrapper": "video_layer"}}}, "required": true}
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - $ref: '#/components/parameters/CellId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                video_layer:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      example: "Background Music"
+                    type:
+                      type: string
+                      example: "sound"
+                    position:
+                      type: integer
       responses:
         '201':
           description: Layer created
@@ -1286,7 +1406,11 @@ paths:
       x-phase: edit
       summary: Get a layer
       tags: [Layers]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "cell_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "layer_id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - $ref: '#/components/parameters/CellId'
+        - $ref: '#/components/parameters/LayerId'
       responses:
         '200':
           description: Layer detail
@@ -1306,8 +1430,24 @@ paths:
       x-phase: edit
       summary: Update a layer
       tags: [Layers]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "cell_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "layer_id", "required": true, "schema": {"type": "string"}}]
-      requestBody: {"content": {"application/json": {"schema": {"anyOf": [{"additionalProperties": false, "properties": {"additional_attributes": {}, "agent_id": {}, "spreadsheet_id": {}, "video_layer": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "default_user_job_id": {"type": ["integer", "null"]}, "default_user_job_type": {"type": ["string", "null"]}, "name": {"type": ["string", "null"]}, "new_track": {}, "type": {"enum": ["sound", "text", "clip", null], "type": ["string", "null"]}}, "type": "object"}}, "type": "object"}, {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "agent_id": {}, "created_at": {"x-params-wrapper-discarded": true}, "default_user_job_id": {"type": ["integer", "null"]}, "default_user_job_type": {"type": ["string", "null"]}, "id": {"x-params-wrapper-discarded": true}, "name": {"type": ["string", "null"]}, "new_track": {}, "owner_id": {"x-params-wrapper-discarded": true}, "owner_type": {"x-params-wrapper-discarded": true}, "position": {"x-params-wrapper-discarded": true}, "spreadsheet_id": {}, "type": {"enum": ["sound", "text", "clip", null], "type": ["string", "null"]}, "updated_at": {"x-params-wrapper-discarded": true}, "user_job_history": {"x-params-wrapper-discarded": true}, "user_job_id": {"x-params-wrapper-discarded": true}}, "type": "object", "x-params-wrapper-fallback": true}], "x-params-wrapper": "video_layer"}}}, "required": true}
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - $ref: '#/components/parameters/CellId'
+        - $ref: '#/components/parameters/LayerId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                video_layer:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    additional_attributes:
+                      type: object
       responses:
         '200':
           description: Updated layer
@@ -1327,7 +1467,11 @@ paths:
       x-phase: edit
       summary: Delete a layer
       tags: [Layers]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "cell_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "layer_id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - $ref: '#/components/parameters/CellId'
+        - $ref: '#/components/parameters/LayerId'
       responses:
         '204':
           description: Layer deleted
@@ -1344,8 +1488,24 @@ paths:
       x-phase: edit
       summary: Duplicate a layer
       tags: [Layers]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "cell_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "layer_id", "required": true, "schema": {"type": "string"}}]
-      requestBody: {"content": {"application/json": {"schema": {"additionalProperties": false, "properties": {"additional_attributes": {"additionalProperties": true, "propertyNames": {"pattern": "^[A-Za-z0-9_.\\-]{1,64}$"}, "type": "object", "x-bounded-by": "VidsheetAdditionalAttributesGate", "x-max-nesting-depth": 16, "x-max-serialized-bytes": 2097152}, "agent_id": {}, "name": {}, "spreadsheet_id": {}}, "type": "object"}}}, "required": false}
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - $ref: '#/components/parameters/CellId'
+        - $ref: '#/components/parameters/LayerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "JSON request body."
+              properties:
+                agent_id:
+                  type: "string"
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
+                name: {}
+                additional_attributes: {}
       responses:
         '201':
           description: Duplicated layer
@@ -1366,6 +1526,10 @@ paths:
       x-phase: edit
       summary: Reorder layers
       tags: [Layers]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
+        - $ref: '#/components/parameters/CellId'
       requestBody:
         required: true
         content:
@@ -1379,7 +1543,6 @@ paths:
                   type: "object"
                   additionalProperties:
                     type: "integer"
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "cell_id", "required": true, "schema": {"type": "string"}}]
       responses:
         '200':
           description: Updated layers
@@ -1541,6 +1704,7 @@ paths:
       description: Check the status and result of an AI generation job.
       tags: [Generations]
       parameters:
+        - $ref: '#/components/parameters/AgentId'
         - name: generation_id
           in: path
           required: true
@@ -1583,7 +1747,7 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
               required:
                 - "agent_id"
       responses:
@@ -1625,12 +1789,12 @@ paths:
           application/json:
             schema:
               type: "object"
-              description: "JSON request body."
+              description: "JSON request body. Every field other than the routing keys is forwarded verbatim to `UserJobs::Continue`."
               additionalProperties: true
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
               required:
                 - "agent_id"
       responses:
@@ -1705,61 +1869,6 @@ paths:
                 $ref: '#/components/schemas/Error'
 
   # ── Render ────────────────────────────────────────────────
-  /vidsheet/{sheet_id}/cells/{cell_id}/render:
-    post:
-      operationId: renderVideo
-      x-mcp-tool: gen_vidsheet_action
-      x-mcp-branch: "generate (cell, creation_card_type=final-video)"
-      x-phase: export
-      summary: Render final video
-      description: |
-        Composites all layers (video, audio, captions, text overlays) into a final video.
-        The result appears in the final_video column cell.
-        Returns a generation_id — poll `GET /v1/generations/{id}` until status is "completed".
-        Credits are pre-charged and refunded on failure.
-      tags: [Generations]
-      parameters:
-        - $ref: '#/components/parameters/AgentId'
-        - $ref: '#/components/parameters/SheetId'
-        - $ref: '#/components/parameters/CellId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: "object"
-              description: "JSON request body."
-              properties:
-                generation_type:
-                  type: "string"
-                  description: "Canonical generation type for the render."
-                data:
-                  type: "object"
-                  additionalProperties: true
-                  description: "Card inputs; accepted as an object or a JSON-encoded string."
-      responses:
-        '201':
-          description: Render started
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  generation_id:
-                    type: string
-                  status:
-                    type: string
-                    example: "pending"
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          description: Insufficient credits
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  # ── Variables ──────────────────────────────────────────────
   /vidsheet/{sheet_id}/global_variables:
     get:
       operationId: getGlobalVariables
@@ -1769,7 +1878,9 @@ paths:
       summary: Get global variables
       description: Returns the global variables sheet associated with this sheet.
       tags: [Variables]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
+        - $ref: '#/components/parameters/SheetId'
       responses:
         '200':
           description: Global variables sheet
@@ -1858,8 +1969,10 @@ paths:
     get:
       operationId: getUserJobs
       x-phase: setup
-      summary: "List jobs"
+      summary: "Schedule, publish, or remove posts — publish content"
       tags: [Generations]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
       responses:
         '200':
           description: Success.
@@ -1869,7 +1982,7 @@ paths:
                 type: "array"
                 items:
                   type: "object"
-                  description: "A generation job."
+                  description: "A UserJob (`app/resources/user_job_resource.rb`)."
                   properties:
                     id: {}
                     status: {}
@@ -2420,7 +2533,7 @@ paths:
       servers:
         - url: https://python.gen.pro
       x-phase: export
-      summary: "Delete published post"
+      summary: "Schedule, publish, or remove posts — delete published post"
       tags: [Publishing]
       parameters:
       - name: post_id
@@ -3764,41 +3877,6 @@ paths:
         '422':
           $ref: '#/components/responses/AgentValidationError'
 
-  /ideas/{idea_id}/expand:
-    post:
-      operationId: expandIdea
-      servers:
-        - url: https://agent.gen.pro/v1
-      x-mcp-tool: gen_content_action
-      x-mcp-branch: "expand_idea"
-      x-schema-status: missing
-      x-phase: ideas
-      summary: Expand an idea into a project manifest
-      description: |
-        Expands a single content idea into a full `project_manifest` (the
-        structured layer/scene plan a vidsheet is built from). Use before
-        cloning an idea into a vidsheet when it was generated without a
-        manifest. Idempotent — returns the cached manifest if already expanded.
-        Note: the path has no `/agent/` segment.
-
-        **Base URL:** `https://agent.gen.pro/v1`
-      tags: [Agent Chat]
-      parameters:
-        - name: idea_id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Idea expanded (project_manifest in the response)
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '401':
-          $ref: '#/components/responses/AgentUnauthorized'
-        '422':
-          $ref: '#/components/responses/AgentValidationError'
-
   /agent/ideas:
     get:
       operationId: listIdeas
@@ -3821,6 +3899,25 @@ paths:
             type: string
             enum: [generated, approve_to_create, ready_for_review, change_idea, change_video, rejected, approved_to_post, posted]
           description: Filter by idea status.
+        - name: "limit"
+          in: "query"
+          required: false
+          schema:
+            anyOf:
+              - type: "integer"
+                maximum: 50
+                minimum: 1
+              - type: "null"
+          description: "How many to return."
+        - name: "page"
+          in: "query"
+          required: false
+          schema:
+            type: "integer"
+            maximum: 10000
+            minimum: 1
+            default: 1
+          description: "Which page to return."
       responses:
         '200':
           description: List of ideas
@@ -3980,7 +4077,7 @@ paths:
       servers:
         - url: https://agent-core.gen.pro/v1
       x-phase: ideas
-      summary: "Reset agent setup"
+      summary: "Create, update, or remove assistants and their profiles — reset agent profile"
       tags: [Agent Chat]
       parameters:
       - name: agent_id
@@ -4413,7 +4510,7 @@ paths:
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Update recurring job"
+      summary: "Manage recurring jobs and monitoring tasks — update recurring job"
       tags: [Agent Chat]
       parameters:
       - name: agent_id
@@ -4604,7 +4701,7 @@ paths:
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Delete recurring job"
+      summary: "Manage recurring jobs and monitoring tasks — delete recurring job"
       tags: [Agent Chat]
       parameters:
       - name: agent_id
@@ -4789,7 +4886,7 @@ paths:
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Get content idea"
+      summary: "Discover — idea"
       tags: [Agent Chat]
       parameters:
       - name: idea_id
@@ -4815,7 +4912,7 @@ paths:
       servers:
         - url: https://agent-core.gen.pro/v1
       x-phase: ideas
-      summary: "Complete agent profile"
+      summary: "Create, update, or remove assistants and their profiles — complete profile"
       tags: [Agent Chat]
       parameters:
       - name: agent_id
@@ -4862,11 +4959,52 @@ paths:
                           - "other"
                       type: "array"
                     - type: "null"
+                description:
+                  type:
+                    - "string"
+                    - "null"
+                  description: "What the brand or creator does, in your own words. At least 3 characters. Send this, linked accounts, or both."
               additionalProperties: false
               type: "object"
       responses:
         '200':
           description: Success.
+          content:
+            application/json:
+              schema:
+                type: "object"
+                required:
+                  - "status"
+                  - "agent_id"
+                properties:
+                  status:
+                    type: "string"
+                    enum:
+                      - "analyzing"
+                      - "profile_complete"
+                    description: "`analyzing` when linked accounts are being studied in the background; `profile_complete` when the profile was written from the description."
+                  agent_id:
+                    type: "string"
+                  brand_analysis_run_id:
+                    type:
+                      - "string"
+                      - "integer"
+                    description: "The analysis run. Present only when `status` is `analyzing`."
+                  skipped_links:
+                    type: "array"
+                    description: "Linked accounts that could not be used. Present only when at least one was skipped."
+                    items:
+                      type: "object"
+                      properties:
+                        url:
+                          type: "string"
+                        platform:
+                          type: "string"
+                        reason:
+                          type: "string"
+                          enum:
+                            - "unresolvable_profile_url"
+                            - "no_account_label"
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -4875,14 +5013,13 @@ paths:
           $ref: '#/components/responses/AgentCoreValidationError'
       x-mcp-tool: gen_agent_action
       x-mcp-branch: "complete_profile"
-      x-schema-status: missing
   /agents/{agent_id}/core/linked-accounts:
     post:
       operationId: postAgentsByAgentIdCoreLinkedAccounts
       servers:
         - url: https://agent-core.gen.pro/v1
       x-phase: ideas
-      summary: "Add linked account"
+      summary: "Create, update, or remove assistants and their profiles — add agent account"
       tags: [Agent Chat]
       parameters:
       - name: agent_id
@@ -4944,7 +5081,7 @@ paths:
       servers:
         - url: https://agent-core.gen.pro/v1
       x-phase: ideas
-      summary: "Remove linked account"
+      summary: "Create, update, or remove assistants and their profiles — remove linked account"
       tags: [Agent Chat]
       parameters:
       - name: agent_id
@@ -4975,7 +5112,7 @@ paths:
       servers:
         - url: https://agent-core.gen.pro/v1
       x-phase: ideas
-      summary: "Add reference image"
+      summary: "Create, update, or remove assistants and their profiles — add agent look"
       tags: [Agent Chat]
       parameters:
       - name: agent_id
@@ -5061,7 +5198,7 @@ paths:
       servers:
         - url: https://agent-core.gen.pro/v1
       x-phase: ideas
-      summary: "Remove reference image"
+      summary: "Create, update, or remove assistants and their profiles — add agent look"
       tags: [Agent Chat]
       parameters:
       - name: agent_id
@@ -5119,39 +5256,13 @@ paths:
           $ref: '#/components/responses/AgentCoreValidationError'
       x-mcp-tool: gen_agent_action
       x-mcp-branch: "add_agent_look"
-  /agents/{agent_id}/monitoring/effective:
-    get:
-      operationId: getAgentsByAgentIdMonitoringEffective
-      servers:
-        - url: https://agent-core.gen.pro/v1
-      x-phase: ideas
-      summary: "Get active monitoring"
-      tags: [Agent Chat]
-      parameters:
-      - name: agent_id
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/AgentCoreValidationError'
-      x-mcp-tool: gen_discover
-      x-mcp-branch: "agent.monitoring"
-      x-schema-status: missing
   /agents/{agent_id}/recurring-jobs/{job_id}/duplicate:
     post:
       operationId: postAgentsByAgentIdRecurringJobsByJobIdDuplicate
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Duplicate recurring job"
+      summary: "Manage recurring jobs and monitoring tasks — duplicate recurring job"
       tags: [Agent Chat]
       parameters:
       - name: agent_id
@@ -5209,7 +5320,7 @@ paths:
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Run recurring job now"
+      summary: "Manage recurring jobs and monitoring tasks — run recurring job now"
       tags: [Agent Chat]
       parameters:
       - name: agent_id
@@ -5245,7 +5356,7 @@ paths:
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Find clip moments"
+      summary: "Analyze social trends, comments, hooks, and creators — clip moments"
       tags: [Agent Chat]
       requestBody:
         required: true
@@ -5340,7 +5451,7 @@ paths:
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Get analysis job"
+      summary: "Analyze social trends, comments, hooks, and creators — comment mining"
       tags: [Agent Chat]
       parameters:
       - name: job_id
@@ -5390,7 +5501,7 @@ paths:
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Run research"
+      summary: "Analyze social trends, comments, hooks, and creators — comment mining"
       tags: [Agent Chat]
       requestBody:
         required: true
@@ -5473,7 +5584,7 @@ paths:
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Synthesize findings"
+      summary: "Analyze social trends, comments, hooks, and creators — comment mining"
       tags: [Agent Chat]
       requestBody:
         required: true
@@ -5563,7 +5674,7 @@ paths:
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Analyze trends"
+      summary: "Analyze social trends, comments, hooks, and creators — comment mining"
       tags: [Agent Chat]
       requestBody:
         required: true
@@ -5596,7 +5707,7 @@ paths:
                 target:
                   anyOf:
                     - type: "string"
-                    - items:
+                    - items: {}
                       type: "array"
                     - type: "null"
                 creator:
@@ -5615,7 +5726,7 @@ paths:
                     - type: "null"
                 filters:
                   anyOf:
-                    - additionalProperties: True
+                    - additionalProperties: true
                       type: "object"
                     - type: "null"
                 relevance_query:
@@ -5661,7 +5772,7 @@ paths:
     post:
       operationId: postAudioMatchingJobs
       x-phase: ideas
-      summary: "Match audio to a video"
+      summary: "Vidsheet action — <flat ops>"
       tags: [Song Mixes]
       requestBody:
         required: true
@@ -5676,7 +5787,7 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
                 user_job:
                   type: "object"
                   properties:
@@ -5703,7 +5814,7 @@ paths:
     get:
       operationId: getAuraProxyLocationsCities
       x-phase: setup
-      summary: "List cities"
+      summary: "Discover — cities"
       tags: [Agent Profile]
       responses:
         '200':
@@ -5733,7 +5844,7 @@ paths:
     get:
       operationId: getAuraProxyLocationsCountries
       x-phase: setup
-      summary: "List countries"
+      summary: "Discover — countries"
       tags: [Agent Profile]
       responses:
         '200':
@@ -5761,13 +5872,13 @@ paths:
     get:
       operationId: getCharacters
       x-phase: setup
-      summary: "List characters"
+      summary: "Manage characters, looks, and talking characters — list"
       description: "GET /v1/avatars is the deprecated name of this route. It still works and answers with avatar field names; use this /v1/characters route."
       tags: [Characters]
       parameters:
       - name: "agent_id"
         in: "query"
-        required: True
+        required: true
         description: "The agent whose characters these are."
         schema:
           type: "integer"
@@ -5943,7 +6054,7 @@ paths:
                     primary_voice:
                       oneOf:
                         - type: "null"
-                        - additionalProperties: False
+                        - additionalProperties: false
                           properties:
                             description:
                               minLength: 1
@@ -5957,7 +6068,7 @@ paths:
                             - "source"
                             - "description"
                           type: "object"
-                        - additionalProperties: False
+                        - additionalProperties: false
                           properties:
                             billing_source:
                               type:
@@ -6061,7 +6172,7 @@ paths:
     post:
       operationId: postCharacters
       x-phase: setup
-      summary: "Create character"
+      summary: "Manage characters, looks, and talking characters — create"
       description: "POST /v1/avatars is the deprecated name of this route. It still works and answers with avatar field names; use this /v1/characters route."
       tags: [Characters]
       requestBody:
@@ -6085,7 +6196,7 @@ paths:
                   description: "Character name. Defaults to the file name, else \"New character\"."
                   type: "string"
                 profile:
-                  description: "What the character's cover image shows, read by planners choosing a character: a one-line description, its tags and the prompt that made the image (when it was generated); and who the character is: personality, look_description and inspirations. Sent keys replace saved ones. null or an empty value clears personality, look_description or inspirations."
+                  description: "What the character's cover image shows, read by planners choosing a character: a one-line description, its tags and the prompt that made the image (when it was generated). Sent keys replace saved ones."
                   properties:
                     age:
                       type:
@@ -6104,44 +6215,6 @@ paths:
                         - "string"
                         - "null"
                     gender:
-                      type:
-                        - "string"
-                        - "null"
-                    inspirations:
-                      description: "Accounts, hashtags and keywords that inspire the character."
-                      items:
-                        additionalProperties: false
-                        properties:
-                          handle:
-                            minLength: 1
-                            pattern: "\\S"
-                            type: "string"
-                          item_type:
-                            enum:
-                              - "account"
-                              - "hashtag"
-                              - "keyword"
-                            type: "string"
-                          platform:
-                            type: "string"
-                          url:
-                            type: "string"
-                        required:
-                          - "handle"
-                          - "item_type"
-                        type: "object"
-                      type:
-                        - "array"
-                        - "null"
-                    look_description:
-                      description: "How the character looks, in words."
-                      maxLength: 12000
-                      type:
-                        - "string"
-                        - "null"
-                    personality:
-                      description: "How the character thinks, speaks and behaves."
-                      maxLength: 20000
                       type:
                         - "string"
                         - "null"
@@ -6466,7 +6539,7 @@ paths:
                   primary_voice:
                     oneOf:
                       - type: "null"
-                      - additionalProperties: False
+                      - additionalProperties: false
                         properties:
                           description:
                             minLength: 1
@@ -6480,7 +6553,7 @@ paths:
                           - "source"
                           - "description"
                         type: "object"
-                      - additionalProperties: False
+                      - additionalProperties: false
                         properties:
                           billing_source:
                             type:
@@ -6522,7 +6595,7 @@ paths:
                         type: "object"
                   profile:
                     additionalProperties: false
-                    description: "What the cover image shows (description and tags) and the prompt that made it; {} until described. The agent's own characters also carry personality, look_description and inspirations when set."
+                    description: "What the cover image shows (description and tags) and the prompt that made it; {} until described."
                     properties:
                       age:
                         type: "string"
@@ -6533,38 +6606,6 @@ paths:
                       ethnicity:
                         type: "string"
                       gender:
-                        type: "string"
-                      inspirations:
-                        description: "Accounts, hashtags and keywords that inspire the character."
-                        items:
-                          additionalProperties: false
-                          properties:
-                            handle:
-                              minLength: 1
-                              pattern: "\\S"
-                              type: "string"
-                            item_type:
-                              enum:
-                                - "account"
-                                - "hashtag"
-                                - "keyword"
-                              type: "string"
-                            platform:
-                              type: "string"
-                            url:
-                              type: "string"
-                          required:
-                            - "handle"
-                            - "item_type"
-                          type: "object"
-                        type: "array"
-                      look_description:
-                        description: "How the character looks, in words."
-                        maxLength: 12000
-                        type: "string"
-                      personality:
-                        description: "How the character thinks, speaks and behaves."
-                        maxLength: 20000
                         type: "string"
                       realism:
                         type: "string"
@@ -6715,7 +6756,7 @@ paths:
     post:
       operationId: postCharactersByCharacterIdLooks
       x-phase: setup
-      summary: "Upload character look"
+      summary: "Manage characters, looks, and talking characters — upload look"
       description: "POST /v1/avatars/{avatar_id}/looks is the deprecated name of this route. It still works and answers with avatar field names; use this /v1/characters route."
       tags: [Characters]
       parameters:
@@ -6737,7 +6778,7 @@ paths:
                   description: "An uploaded image of the person."
                   type: "integer"
                 expected_primary_look_id:
-                  maximum: 9223372036854776000
+                  maximum: 9223372036854775807
                   minimum: 1
                   type: "integer"
                 name:
@@ -6749,7 +6790,7 @@ paths:
                   type: "string"
                 select_primary:
                   enum:
-                    - True
+                    - true
                   type: "boolean"
                 visual_style:
                   minLength: 1
@@ -6891,7 +6932,7 @@ paths:
     post:
       operationId: postCharactersByCharacterIdTalkingCharacters
       x-phase: setup
-      summary: "Upload talking character"
+      summary: "Manage characters, looks, and talking characters — upload talking character"
       description: "POST /v1/avatars/{avatar_id}/talking_loops is the deprecated name of this route. It still works and answers with avatar field names; use this /v1/characters route."
       tags: [Characters]
       parameters:
@@ -7051,7 +7092,7 @@ paths:
     get:
       operationId: getCharactersByCharacterIdTalkingCharactersById
       x-phase: setup
-      summary: "Get talking character"
+      summary: "Manage characters, looks, and talking characters — get talking character"
       description: "GET /v1/avatars/{avatar_id}/talking_loops/{id} is the deprecated name of this route. It still works and answers with avatar field names; use this /v1/characters route."
       tags: [Characters]
       parameters:
@@ -7067,7 +7108,7 @@ paths:
           type: string
       - name: "agent_id"
         in: "query"
-        required: True
+        required: true
         description: "The agent whose characters these are."
         schema:
           type: "integer"
@@ -7152,7 +7193,7 @@ paths:
     get:
       operationId: getCharactersById
       x-phase: setup
-      summary: "Get character"
+      summary: "Manage characters, looks, and talking characters — get"
       description: "GET /v1/avatars/{id} is the deprecated name of this route. It still works and answers with avatar field names; use this /v1/characters route."
       tags: [Characters]
       parameters:
@@ -7163,7 +7204,7 @@ paths:
           type: string
       - name: "agent_id"
         in: "query"
-        required: True
+        required: true
         description: "The agent whose characters these are."
         schema:
           type: "integer"
@@ -7439,7 +7480,7 @@ paths:
                   primary_voice:
                     oneOf:
                       - type: "null"
-                      - additionalProperties: False
+                      - additionalProperties: false
                         properties:
                           description:
                             minLength: 1
@@ -7453,7 +7494,7 @@ paths:
                           - "source"
                           - "description"
                         type: "object"
-                      - additionalProperties: False
+                      - additionalProperties: false
                         properties:
                           billing_source:
                             type:
@@ -7495,7 +7536,7 @@ paths:
                         type: "object"
                   profile:
                     additionalProperties: false
-                    description: "What the cover image shows (description and tags) and the prompt that made it; {} until described. The agent's own characters also carry personality, look_description and inspirations when set."
+                    description: "What the cover image shows (description and tags) and the prompt that made it; {} until described."
                     properties:
                       age:
                         type: "string"
@@ -7506,38 +7547,6 @@ paths:
                       ethnicity:
                         type: "string"
                       gender:
-                        type: "string"
-                      inspirations:
-                        description: "Accounts, hashtags and keywords that inspire the character."
-                        items:
-                          additionalProperties: false
-                          properties:
-                            handle:
-                              minLength: 1
-                              pattern: "\\S"
-                              type: "string"
-                            item_type:
-                              enum:
-                                - "account"
-                                - "hashtag"
-                                - "keyword"
-                              type: "string"
-                            platform:
-                              type: "string"
-                            url:
-                              type: "string"
-                          required:
-                            - "handle"
-                            - "item_type"
-                          type: "object"
-                        type: "array"
-                      look_description:
-                        description: "How the character looks, in words."
-                        maxLength: 12000
-                        type: "string"
-                      personality:
-                        description: "How the character thinks, speaks and behaves."
-                        maxLength: 20000
                         type: "string"
                       realism:
                         type: "string"
@@ -7660,7 +7669,7 @@ paths:
     patch:
       operationId: patchCharactersById
       x-phase: setup
-      summary: "Rename character"
+      summary: "Manage characters, looks, and talking characters — rename"
       description: "PATCH /v1/avatars/{id} is the deprecated name of this route. It still works and answers with avatar field names; use this /v1/characters route."
       tags: [Characters]
       parameters:
@@ -7685,7 +7694,7 @@ paths:
                   description: "Sets the character's primary voice: either an audio voice (one of the agent's voices or a library voice, as listed by the voices endpoints), a typed prompt voice ({source: \"prompt\", description: \"...\"}), or null/{} to clear it."
                   oneOf:
                     - type: "null"
-                    - additionalProperties: False
+                    - additionalProperties: false
                       properties:
                         description:
                           minLength: 1
@@ -7699,7 +7708,7 @@ paths:
                         - "source"
                         - "description"
                       type: "object"
-                    - additionalProperties: False
+                    - additionalProperties: false
                       properties:
                         billing_source:
                           type:
@@ -7727,7 +7736,7 @@ paths:
                             - "integer"
                       type: "object"
                 profile:
-                  description: "What the character's cover image shows, read by planners choosing a character: a one-line description, its tags and the prompt that made the image (when it was generated); and who the character is: personality, look_description and inspirations. Sent keys replace saved ones. null or an empty value clears personality, look_description or inspirations."
+                  description: "What the character's cover image shows, read by planners choosing a character: a one-line description, its tags and the prompt that made the image (when it was generated). Sent keys replace saved ones."
                   properties:
                     age:
                       type:
@@ -7746,44 +7755,6 @@ paths:
                         - "string"
                         - "null"
                     gender:
-                      type:
-                        - "string"
-                        - "null"
-                    inspirations:
-                      description: "Accounts, hashtags and keywords that inspire the character."
-                      items:
-                        additionalProperties: false
-                        properties:
-                          handle:
-                            minLength: 1
-                            pattern: "\\S"
-                            type: "string"
-                          item_type:
-                            enum:
-                              - "account"
-                              - "hashtag"
-                              - "keyword"
-                            type: "string"
-                          platform:
-                            type: "string"
-                          url:
-                            type: "string"
-                        required:
-                          - "handle"
-                          - "item_type"
-                        type: "object"
-                      type:
-                        - "array"
-                        - "null"
-                    look_description:
-                      description: "How the character looks, in words."
-                      maxLength: 12000
-                      type:
-                        - "string"
-                        - "null"
-                    personality:
-                      description: "How the character thinks, speaks and behaves."
-                      maxLength: 20000
                       type:
                         - "string"
                         - "null"
@@ -8075,7 +8046,7 @@ paths:
                   primary_voice:
                     oneOf:
                       - type: "null"
-                      - additionalProperties: False
+                      - additionalProperties: false
                         properties:
                           description:
                             minLength: 1
@@ -8089,7 +8060,7 @@ paths:
                           - "source"
                           - "description"
                         type: "object"
-                      - additionalProperties: False
+                      - additionalProperties: false
                         properties:
                           billing_source:
                             type:
@@ -8131,7 +8102,7 @@ paths:
                         type: "object"
                   profile:
                     additionalProperties: false
-                    description: "What the cover image shows (description and tags) and the prompt that made it; {} until described. The agent's own characters also carry personality, look_description and inspirations when set."
+                    description: "What the cover image shows (description and tags) and the prompt that made it; {} until described."
                     properties:
                       age:
                         type: "string"
@@ -8142,38 +8113,6 @@ paths:
                       ethnicity:
                         type: "string"
                       gender:
-                        type: "string"
-                      inspirations:
-                        description: "Accounts, hashtags and keywords that inspire the character."
-                        items:
-                          additionalProperties: false
-                          properties:
-                            handle:
-                              minLength: 1
-                              pattern: "\\S"
-                              type: "string"
-                            item_type:
-                              enum:
-                                - "account"
-                                - "hashtag"
-                                - "keyword"
-                              type: "string"
-                            platform:
-                              type: "string"
-                            url:
-                              type: "string"
-                          required:
-                            - "handle"
-                            - "item_type"
-                          type: "object"
-                        type: "array"
-                      look_description:
-                        description: "How the character looks, in words."
-                        maxLength: 12000
-                        type: "string"
-                      personality:
-                        description: "How the character thinks, speaks and behaves."
-                        maxLength: 20000
                         type: "string"
                       realism:
                         type: "string"
@@ -8296,7 +8235,7 @@ paths:
     delete:
       operationId: deleteCharactersById
       x-phase: setup
-      summary: "Delete character"
+      summary: "Manage characters, looks, and talking characters — delete character"
       description: "DELETE /v1/avatars/{id} is the deprecated name of this route. It still works and answers with avatar field names; use this /v1/characters route."
       tags: [Characters]
       parameters:
@@ -8307,7 +8246,7 @@ paths:
           type: string
       - name: "agent_id"
         in: "query"
-        required: True
+        required: true
         description: "The agent whose characters these are."
         schema:
           type: "integer"
@@ -8331,7 +8270,7 @@ paths:
     post:
       operationId: postCharactersByIdCopy
       x-phase: setup
-      summary: "Copy character"
+      summary: "Manage characters, looks, and talking characters — copy to mine"
       description: "POST /v1/avatars/{id}/copy is the deprecated name of this route. It still works and answers with avatar field names; use this /v1/characters route."
       tags: [Characters]
       parameters:
@@ -8624,7 +8563,7 @@ paths:
                   primary_voice:
                     oneOf:
                       - type: "null"
-                      - additionalProperties: False
+                      - additionalProperties: false
                         properties:
                           description:
                             minLength: 1
@@ -8638,7 +8577,7 @@ paths:
                           - "source"
                           - "description"
                         type: "object"
-                      - additionalProperties: False
+                      - additionalProperties: false
                         properties:
                           billing_source:
                             type:
@@ -8680,7 +8619,7 @@ paths:
                         type: "object"
                   profile:
                     additionalProperties: false
-                    description: "What the cover image shows (description and tags) and the prompt that made it; {} until described. The agent's own characters also carry personality, look_description and inspirations when set."
+                    description: "What the cover image shows (description and tags) and the prompt that made it; {} until described."
                     properties:
                       age:
                         type: "string"
@@ -8691,38 +8630,6 @@ paths:
                       ethnicity:
                         type: "string"
                       gender:
-                        type: "string"
-                      inspirations:
-                        description: "Accounts, hashtags and keywords that inspire the character."
-                        items:
-                          additionalProperties: false
-                          properties:
-                            handle:
-                              minLength: 1
-                              pattern: "\\S"
-                              type: "string"
-                            item_type:
-                              enum:
-                                - "account"
-                                - "hashtag"
-                                - "keyword"
-                              type: "string"
-                            platform:
-                              type: "string"
-                            url:
-                              type: "string"
-                          required:
-                            - "handle"
-                            - "item_type"
-                          type: "object"
-                        type: "array"
-                      look_description:
-                        description: "How the character looks, in words."
-                        maxLength: 12000
-                        type: "string"
-                      personality:
-                        description: "How the character thinks, speaks and behaves."
-                        maxLength: 20000
                         type: "string"
                       realism:
                         type: "string"
@@ -8846,7 +8753,7 @@ paths:
     post:
       operationId: postContentResourcesFromUrl
       x-phase: setup
-      summary: "Import asset from URL"
+      summary: "Analyze, upload, import, and delete assets — import asset from url"
       tags: [Content Resources]
       requestBody:
         required: true
@@ -8861,7 +8768,7 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
                 url:
                   description: "YouTube / TikTok / Instagram URL to download."
                 dw_job_id:
@@ -8878,7 +8785,7 @@ paths:
             application/json:
               schema:
                 type: "object"
-                description: "The returned record."
+                description: "`app/resources/content_resource_resource.rb`."
                 properties:
                   content_resource:
                     type: "object"
@@ -8909,8 +8816,10 @@ paths:
     get:
       operationId: getCreditBalance
       x-phase: setup
-      summary: "Get credit balance"
+      summary: "Discover — capabilities"
       tags: [Billing]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
       responses:
         '200':
           description: Success.
@@ -8926,7 +8835,7 @@ paths:
                   paid_media_access:
                     type: "boolean"
                   generation_access:
-                    description: "Whether generation can start now."
+                    description: "`UserJobs::GenerationGate.summary`."
         '401':
           $ref: '#/components/responses/Unauthorized'
         '422':
@@ -8937,7 +8846,7 @@ paths:
     get:
       operationId: getCreditPlans
       x-phase: setup
-      summary: "List credit plans"
+      summary: "Discover — plans"
       tags: [Billing]
       responses:
         '200':
@@ -8948,7 +8857,7 @@ paths:
                 type: "array"
                 items:
                   type: "object"
-                  description: "The returned record."
+                  description: "`app/resources/credit_plan_resource.rb`."
                   properties:
                     id: {}
                     name: {}
@@ -8967,7 +8876,7 @@ paths:
     get:
       operationId: getCreditTransactions
       x-phase: setup
-      summary: "List credit transactions"
+      summary: "Discover — usage"
       tags: [Billing]
       responses:
         '200':
@@ -8978,7 +8887,7 @@ paths:
                 type: "array"
                 items:
                   type: "object"
-                  description: "The returned record."
+                  description: "`app/resources/credit_transaction_resource.rb`."
                   properties:
                     id: {}
                     amount: {}
@@ -8999,7 +8908,7 @@ paths:
     post:
       operationId: postElevenLabsJob
       x-phase: setup
-      summary: "Preview voice"
+      summary: "Clone, design, preview, and delete voices — preview voice"
       tags: [Agent Voice]
       requestBody:
         required: true
@@ -9014,7 +8923,7 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
                 user_job:
                   type: "object"
                   properties:
@@ -9040,7 +8949,7 @@ paths:
     post:
       operationId: postGenerateVoiceDescription
       x-phase: setup
-      summary: "Generate voice description"
+      summary: "Clone, design, preview, and delete voices — generate voice description"
       tags: [Agent Voice]
       requestBody:
         required: true
@@ -9055,9 +8964,9 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
                 gender:
-                  description: "Required."
+                  description: "Required; the controller refuses a blank gender."
                 voice_description: {}
                 language: {}
                 script: {}
@@ -9080,7 +8989,7 @@ paths:
     post:
       operationId: postGenerateVoiceSample
       x-phase: setup
-      summary: "Generate voice script"
+      summary: "Clone, design, preview, and delete voices — generate voice script"
       tags: [Agent Voice]
       requestBody:
         required: true
@@ -9094,7 +9003,7 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
                 language: {}
       responses:
         '200':
@@ -9116,7 +9025,7 @@ paths:
     post:
       operationId: postHumeAiSample
       x-phase: setup
-      summary: "Generate voice samples"
+      summary: "Clone, design, preview, and delete voices — generate voice samples"
       tags: [Agent Voice]
       requestBody:
         required: true
@@ -9131,7 +9040,7 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
                 text:
                   description: "Script the sample should speak."
                 text_var:
@@ -9167,8 +9076,10 @@ paths:
     get:
       operationId: getHumeAiSampleStatus
       x-phase: setup
-      summary: "Get voice sample status"
+      summary: "Discover — sample status"
       tags: [Agent Voice]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
       responses:
         '200':
           description: Success.
@@ -9201,8 +9112,27 @@ paths:
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "List idea directions"
+      summary: "Discover — directions"
       tags: [Agent Chat]
+      parameters:
+      - $ref: '#/components/parameters/AgentId'
+      - name: "limit"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          maximum: 100
+          minimum: 1
+          default: 20
+        description: "How many to return."
+      - name: "offset"
+        in: "query"
+        required: false
+        schema:
+          type: "integer"
+          minimum: 0
+          default: 0
+        description: "How many to skip."
       responses:
         '200':
           description: Success.
@@ -9217,279 +9147,13 @@ paths:
           $ref: '#/components/responses/AgentValidationError'
       x-mcp-tool: gen_discover
       x-mcp-branch: "content.directions"
-  /ideas/generate:
-    post:
-      operationId: postIdeasGenerate
-      servers:
-        - url: https://python.gen.pro
-      x-phase: ideas
-      summary: "Generate ideas"
-      tags: [Agent Chat]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              properties:
-                agent_id:
-                  type: "string"
-                  minLength: 1
-                brief:
-                  anyOf:
-                    - type: "string"
-                    - type: "null"
-                count:
-                  anyOf:
-                    - type: "integer"
-                      maximum: 50.0
-                      minimum: 1.0
-                    - type: "null"
-                video_type:
-                  anyOf:
-                    - type: "string"
-                    - type: "integer"
-                    - type: "null"
-                requirements:
-                  anyOf:
-                    - items:
-                        type: "string"
-                      type: "array"
-                      maxItems: 20
-                    - type: "null"
-                sheet_rows:
-                  items:
-                    properties:
-                      row_id: {}
-                      cells:
-                        items:
-                          properties:
-                            column_title:
-                              type: "string"
-                              default: ""
-                            value:
-                          type: "object"
-                        type: "array"
-                    type: "object"
-                  type: "array"
-                  maxItems: 1000
-                source_content_resource_id:
-                  anyOf:
-                    - type: "integer"
-                    - type: "null"
-                attachments:
-                  items:
-                    properties:
-                      signed_id:
-                        type: "string"
-                        default: ""
-                      filename:
-                        type: "string"
-                        default: "attachment"
-                      content_type:
-                        type: "string"
-                        default: ""
-                      byte_size:
-                        anyOf:
-                          - type: "integer"
-                          - type: "null"
-                      url:
-                        anyOf:
-                          - type: "string"
-                          - type: "null"
-                      thumbnail_url:
-                        anyOf:
-                          - type: "string"
-                          - type: "null"
-                      content_resource_id:
-                        anyOf:
-                          - type: "integer"
-                            minimum: 1.0
-                          - type: "null"
-                      origin_type:
-                        anyOf:
-                          - type: "string"
-                          - type: "null"
-                      enrichment:
-                        anyOf:
-                          - additionalProperties: True
-                            type: "object"
-                          - type: "null"
-                      ref:
-                        anyOf:
-                          - type: "string"
-                          - type: "null"
-                      kind:
-                        anyOf:
-                          - type: "string"
-                            enum:
-                              - "image"
-                              - "video"
-                              - "audio"
-                              - "document"
-                          - type: "null"
-                      role:
-                        anyOf:
-                          - type: "string"
-                          - type: "null"
-                      note:
-                        anyOf:
-                          - type: "string"
-                          - type: "null"
-                      use:
-                        anyOf:
-                          - type: "string"
-                          - type: "null"
-                    type: "object"
-                  type: "array"
-                  maxItems: 10
-                prompt:
-                  anyOf:
-                    - type: "string"
-                    - type: "null"
-                content_idea:
-                  anyOf:
-                    - additionalProperties: True
-                      type: "object"
-                    - type: "null"
-                style:
-                  anyOf:
-                    - additionalProperties: True
-                      type: "object"
-                    - type: "null"
-                content:
-                  anyOf:
-                    - additionalProperties: True
-                      type: "object"
-                    - type: "null"
-                reference_video:
-                  anyOf:
-                    - additionalProperties: True
-                      type: "object"
-                    - type: "null"
-                format:
-                  anyOf:
-                    - additionalProperties: True
-                      type: "object"
-                    - type: "null"
-                cast:
-                  anyOf:
-                    - items:
-                        additionalProperties: true
-                        type: "object"
-                      type: "array"
-                    - type: "null"
-                conversation_id:
-                  anyOf:
-                    - type: "string"
-                      format: "uuid"
-                    - type: "null"
-                conversation_context:
-                  anyOf:
-                    - type: "string"
-                    - type: "null"
-                target_duration_seconds:
-                  anyOf:
-                    - type: "integer"
-                      maximum: 180.0
-                      minimum: 3.0
-                    - type: "null"
-                from_ideas:
-                  items:
-                    type: "string"
-                    format: "uuid"
-                  type: "array"
-                  maxItems: 50
-                feedback:
-                  anyOf:
-                    - type: "string"
-                    - type: "null"
-                proposal_id:
-                  anyOf:
-                    - type: "string"
-                      format: "uuid"
-                    - type: "null"
-                confirm:
-                  anyOf:
-                    - type: "boolean"
-                    - type: "null"
-                idempotency_key:
-                  anyOf:
-                    - type: "string"
-                      maxLength: 200
-                    - type: "null"
-              type: "object"
-              required:
-                - "agent_id"
-      responses:
-        '200':
-          description: Success.
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/PythonValidationError'
-      x-mcp-tool: gen_content_action
-      x-mcp-branch: "generate_ideas"
-      x-schema-status: missing
-  /ideas/jobs/{job_id}:
-    get:
-      operationId: getIdeasJobsByJobId
-      servers:
-        - url: https://agent.gen.pro/v1
-      x-phase: ideas
-      summary: "Get idea job"
-      tags: [Agent Chat]
-      parameters:
-      - name: job_id
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: "object"
-                properties:
-                  job_id:
-                    type: "string"
-                  status:
-                    type: "string"
-                  run_id:
-                    type: "string"
-                  error:
-                    type: "string"
-                  ideas:
-                    type: "array"
-                    items:
-                      type: "object"
-                      additionalProperties: true
-                  idea_id:
-                    type: "string"
-                  sheet_rows_used:
-                    type: "integer"
-                  sheet_rows_truncated:
-                    type: "boolean"
-                required:
-                  - "job_id"
-                  - "status"
-                  - "run_id"
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/AgentValidationError'
-      x-mcp-tool: gen_discover
-      x-mcp-branch: "content.idea_job"
   /ideas/preferences:
     post:
       operationId: postIdeasPreferences
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Set content preference"
+      summary: "Manage content resources and content ideas — set content preference"
       tags: [Agent Chat]
       requestBody:
         required: true
@@ -9540,7 +9204,7 @@ paths:
       servers:
         - url: https://agent.gen.pro/v1
       x-phase: ideas
-      summary: "Remove content preference"
+      summary: "Manage content resources and content ideas — remove content preference"
       tags: [Agent Chat]
       requestBody:
         required: true
@@ -9586,134 +9250,11 @@ paths:
           $ref: '#/components/responses/AgentValidationError'
       x-mcp-tool: gen_content_action
       x-mcp-branch: "remove_content_preference"
-  /ideas/recreate:
-    post:
-      operationId: postIdeasRecreate
-      x-phase: ideas
-      summary: "Recreate a video"
-      tags: [Agent Chat]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              properties:
-                agent_id:
-                  type: "string"
-                  minLength: 1
-                content_resource_id:
-                  anyOf:
-                    - type: "integer"
-                      minimum: 1.0
-                    - type: "null"
-                video_url:
-                  anyOf:
-                    - type: "string"
-                    - type: "null"
-                idempotency_key:
-                  anyOf:
-                    - type: "string"
-                      maxLength: 200
-                    - type: "null"
-              type: "object"
-              required:
-                - "agent_id"
-      responses:
-        '200':
-          description: Success.
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/ApiValidationError'
-      x-mcp-tool: gen_content_action
-      x-mcp-branch: "recreate_video"
-      x-schema-status: missing
-  /ideas/reimagine:
-    post:
-      operationId: postIdeasReimagine
-      x-phase: ideas
-      summary: "Reimagine a video"
-      tags: [Agent Chat]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              properties:
-                agent_id:
-                  type: "string"
-                  minLength: 1
-                content_resource_id:
-                  anyOf:
-                    - type: "integer"
-                      minimum: 1.0
-                    - type: "null"
-                video_url:
-                  anyOf:
-                    - type: "string"
-                    - type: "null"
-                idempotency_key:
-                  anyOf:
-                    - type: "string"
-                      maxLength: 200
-                    - type: "null"
-                idea_id:
-                  anyOf:
-                    - type: "string"
-                      format: "uuid"
-                    - type: "null"
-                count:
-                  type: "integer"
-                  maximum: 5.0
-                  minimum: 1.0
-                  default: 3
-                direction:
-                  type: "string"
-                  default: ""
-              type: "object"
-              required:
-                - "agent_id"
-      responses:
-        '200':
-          description: Success.
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/ApiValidationError'
-      x-mcp-tool: gen_content_action
-      x-mcp-branch: "reimagine_video"
-      x-schema-status: missing
-  /ideas/{idea_id}/create-video:
-    post:
-      operationId: postIdeasByIdeaIdCreateVideo
-      servers:
-        - url: https://agent.gen.pro/v1
-      x-phase: ideas
-      summary: "Create video from idea"
-      tags: [Agent Chat]
-      parameters:
-      - name: idea_id
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/AgentValidationError'
-      x-mcp-tool: gen_content_action
-      x-mcp-branch: "create_video_from_idea"
-      x-schema-status: missing
   /organizations/{organization_id}/user_organizations:
     get:
       operationId: getOrganizationsByOrganizationIdUserOrganizations
       x-phase: setup
-      summary: "List workspace members"
+      summary: "Discover — members"
       tags: [Organizations]
       parameters:
       - name: organization_id
@@ -9746,7 +9287,7 @@ paths:
     post:
       operationId: postOrganizationsByOrganizationIdUserOrganizations
       x-phase: setup
-      summary: "Invite member"
+      summary: "Manage workspaces, API keys, preferences, and backups — invite member"
       tags: [Organizations]
       parameters:
       - name: organization_id
@@ -9783,7 +9324,7 @@ paths:
     delete:
       operationId: deleteOrganizationsByOrganizationIdUserOrganizationsById
       x-phase: setup
-      summary: "Remove member"
+      summary: "Manage workspaces, API keys, preferences, and backups — leave workspace"
       tags: [Organizations]
       parameters:
       - name: organization_id
@@ -9811,7 +9352,7 @@ paths:
     post:
       operationId: postPayment
       x-phase: setup
-      summary: "Buy credits"
+      summary: "Buy credits and manage credit purchases — buy credits"
       tags: [Billing]
       requestBody:
         required: true
@@ -9864,7 +9405,7 @@ paths:
       servers:
         - url: https://python.gen.pro
       x-phase: export
-      summary: "Disconnect social account"
+      summary: "Schedule, publish, or remove posts — disconnect social"
       tags: [Publishing]
       parameters:
       - name: platform
@@ -9909,7 +9450,7 @@ paths:
       servers:
         - url: https://python.gen.pro
       x-phase: export
-      summary: "Get social connect URL"
+      summary: "Discover — connect url"
       tags: [Publishing]
       requestBody:
         required: true
@@ -9948,7 +9489,7 @@ paths:
       servers:
         - url: https://python.gen.pro
       x-phase: export
-      summary: "Get connected social account"
+      summary: "Analyze social trends, comments, hooks, and creators — web asset scrape"
       tags: [Publishing]
       requestBody:
         required: true
@@ -10095,7 +9636,7 @@ paths:
     put:
       operationId: putProjectsByIdSetProjectShare
       x-phase: setup
-      summary: "Set project sharing"
+      summary: "Create, update, or remove assistants and their profiles — set project share"
       tags: [Organizations]
       parameters:
       - name: id
@@ -10120,7 +9661,7 @@ paths:
                     - "private"
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
       responses:
         '200':
           description: Success.
@@ -10144,7 +9685,7 @@ paths:
     get:
       operationId: getRecommendedSounds
       x-phase: ideas
-      summary: "List recommended sounds"
+      summary: "Discover — recommended sounds"
       tags: [Song Mixes]
       responses:
         '200':
@@ -10158,7 +9699,7 @@ paths:
                     type: "array"
                     items:
                       type: "object"
-                      description: "A recommended sound."
+                      description: "`DataWarehouse::RecommendedSoundResource`."
                       properties:
                         id: {}
                         sound_title: {}
@@ -10205,7 +9746,7 @@ paths:
     post:
       operationId: postSeatCheckout
       x-phase: setup
-      summary: "Start seat checkout"
+      summary: "Manage workspaces, API keys, preferences, and backups — start seat checkout"
       tags: [Billing]
       requestBody:
         required: true
@@ -10239,7 +9780,7 @@ paths:
     get:
       operationId: getSoundLibraries
       x-phase: ideas
-      summary: "List sound libraries"
+      summary: "Discover — sound library"
       tags: [Song Mixes]
       responses:
         '200':
@@ -10268,7 +9809,7 @@ paths:
     post:
       operationId: postSubscriptionUpgrade
       x-phase: setup
-      summary: "Upgrade workspace"
+      summary: "Manage workspaces, API keys, preferences, and backups — upgrade workspace"
       tags: [Billing]
       requestBody:
         required: true
@@ -10294,7 +9835,7 @@ paths:
                   payment_url: {}
                   credit_plan:
                     type: "object"
-                    description: "The returned record."
+                    description: "`app/resources/credit_plan_resource.rb`."
                     properties:
                       id: {}
                       name: {}
@@ -10313,7 +9854,7 @@ paths:
     post:
       operationId: postUserJobsEstimate
       x-phase: setup
-      summary: "Estimate job credits"
+      summary: "Create, update, or remove assistants and their profiles — create look"
       tags: [Generations]
       requestBody:
         required: true
@@ -10327,7 +9868,7 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
                 user_job:
                   description: "One job descriptor: `{user_job_type, data}`."
                 user_jobs:
@@ -10359,7 +9900,7 @@ paths:
     post:
       operationId: postUserSharedAgents
       x-phase: setup
-      summary: "Share agent"
+      summary: "Create, update, or remove assistants and their profiles — share agent"
       tags: [Agents]
       requestBody:
         required: true
@@ -10390,7 +9931,7 @@ paths:
     get:
       operationId: getUserSharedAgentsById
       x-phase: setup
-      summary: "Get agent share"
+      summary: "Create, update, or remove assistants and their profiles — revoke agent share"
       tags: [Agents]
       parameters:
       - name: id
@@ -10430,7 +9971,7 @@ paths:
     put:
       operationId: putUserSharedAgentsById
       x-phase: setup
-      summary: "Set agent share role"
+      summary: "Create, update, or remove assistants and their profiles — set agent share role"
       tags: [Agents]
       parameters:
       - name: id
@@ -10467,7 +10008,7 @@ paths:
     delete:
       operationId: deleteUserSharedAgentsById
       x-phase: setup
-      summary: "Revoke agent share"
+      summary: "Create, update, or remove assistants and their profiles — revoke agent share"
       tags: [Agents]
       parameters:
       - name: id
@@ -10490,8 +10031,10 @@ paths:
     get:
       operationId: getUserVoiceResources
       x-phase: setup
-      summary: "List my voices"
+      summary: "Discover — list"
       tags: [Agent Voice]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
       responses:
         '200':
           description: Success.
@@ -10501,7 +10044,7 @@ paths:
                 type: "array"
                 items:
                   type: "object"
-                  description: "The returned record."
+                  description: "`app/resources/user_voice_resource_resource.rb`."
                   properties:
                     id: {}
                     name: {}
@@ -10528,7 +10071,7 @@ paths:
     post:
       operationId: postUserVoiceResources
       x-phase: setup
-      summary: "Clone voice"
+      summary: "Clone, design, preview, and delete voices — clone voice"
       tags: [Agent Voice]
       requestBody:
         required: true
@@ -10543,7 +10086,7 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
                 user_voice_resource:
                   type: "object"
                   required:
@@ -10567,7 +10110,7 @@ paths:
             application/json:
               schema:
                 type: "object"
-                description: "The returned record."
+                description: "`app/resources/user_voice_resource_resource.rb`."
                 properties:
                   id: {}
                   name: {}
@@ -10595,9 +10138,10 @@ paths:
     get:
       operationId: getUserVoiceResourcesByVoiceId
       x-phase: setup
-      summary: "Get my voice"
+      summary: "Discover — resource"
       tags: [Agent Voice]
       parameters:
+      - $ref: '#/components/parameters/AgentId'
       - name: voice_id
         in: path
         required: true
@@ -10610,7 +10154,7 @@ paths:
             application/json:
               schema:
                 type: "object"
-                description: "The returned record."
+                description: "`app/resources/user_voice_resource_resource.rb`."
                 properties:
                   id: {}
                   name: {}
@@ -10639,9 +10183,10 @@ paths:
     delete:
       operationId: deleteUserVoiceResourcesByVoiceId
       x-phase: setup
-      summary: "Delete voice"
+      summary: "Clone, design, preview, and delete voices — delete voice"
       tags: [Agent Voice]
       parameters:
+      - $ref: '#/components/parameters/AgentId'
       - name: voice_id
         in: path
         required: true
@@ -10662,7 +10207,7 @@ paths:
     post:
       operationId: postVideoRecreateJob
       x-phase: setup
-      summary: "Recreate video job"
+      summary: "Vidsheet action — <flat ops>"
       tags: [Discovery]
       requestBody:
         required: true
@@ -10677,12 +10222,12 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
                 user_job:
                   type: "object"
                   properties:
                     data:
-                      description: "JSON object, sent as a string."
+                      description: "JSON object (`JSON.parse`d by the controller)."
                     project_id: {}
                     container_id: {}
                     container_type: {}
@@ -10708,191 +10253,133 @@ paths:
     post:
       operationId: postVidsheetActions
       x-phase: convert
-      summary: "Run Vidsheet actions"
+      summary: "Vidsheet action — <flat ops>"
       tags: [Sheets]
-      parameters: [{"name": "Idempotency-Key", "in": "header", "required": false, "schema": {"type": "string"}, "description": "Required when any action is `generate`. Use a new value per request; a retry with the same value returns the original result instead of generating again."}]
-      requestBody: {"required": true, "content": {"application/json": {"schema": {"properties": {"actions": {"description": "One action, or a compatible batch. Updates, generations (at most 50), variable creates and a video-scene edit group batch as before. A mix of create, update, reorder, duplicate and delete actions applies in array order, so a later action sees the records earlier actions created and may address them by ref; editing a record an earlier action deleted is refused, and deleting a record a create made earlier in the same batch is refused.", "items": {"type": "object"}, "maxItems": 200, "minItems": 1, "type": "array"}, "agent_id": {"description": "The agent that owns the video workspace.", "oneOf": [{"minimum": 1, "type": "integer"}, {"maxLength": 128, "minLength": 1, "pattern": "^[A-Za-z0-9_-]+$", "type": "string"}]}, "auto_regenerate": {"default": true, "description": "Whether the batch runs the automatic dependent-regeneration walk after its writes. False performs the writes and dispatches no dependent jobs; omitted keeps the current behaviour.", "type": "boolean"}, "change_set_id": {"description": "An optional stable edit-group identifier for undo and retry.", "format": "uuid", "type": "string"}, "max_paid_operations": {"description": "Maximum paid media reservations across all workspaces in this authenticated user/run, enforced atomically. Retries reuse their reservation.", "maximum": 2147483647, "minimum": 0, "type": "integer"}, "no_paid": {"default": false, "description": "Refuse paid media generation for this run. Text and LLM work still bills normally.", "type": "boolean"}, "spending_run_id": {"description": "Stable run or conversation identity required with spending controls. The authenticated run owner shares one policy across workspaces.", "maxLength": 128, "minLength": 1, "pattern": "^[A-Za-z0-9_-]{1,128}$", "type": "string"}}, "required": ["agent_id", "actions"], "type": "object"}}}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "agent_id"
+                - "actions"
+              properties:
+                agent_id:
+                  oneOf:
+                    - type: "integer"
+                      minimum: 1
+                    - type: "string"
+                      pattern: "^[A-Za-z0-9_-]+$"
+                      minLength: 1
+                      maxLength: 128
+                  description: "The agent that owns the video workspace."
+                change_set_id:
+                  type: "string"
+                  format: "uuid"
+                  description: "An optional stable edit-group identifier for undo and retry."
+                auto_regenerate:
+                  type: "boolean"
+                  default: true
+                  description: "Whether the batch runs the automatic dependent-regeneration walk after its writes. False performs the writes and dispatches no dependent jobs; omitted keeps the current behaviour."
+                no_paid:
+                  type: "boolean"
+                  default: false
+                  description: "Refuse paid media generation for this run. Text and LLM work still bills normally."
+                max_paid_operations:
+                  type: "integer"
+                  minimum: 0
+                  maximum: 2147483647
+                  description: "Maximum paid media reservations across all workspaces in this authenticated user/run, enforced atomically. Retries reuse their reservation."
+                spending_run_id:
+                  type: "string"
+                  pattern: "^[A-Za-z0-9_-]{1,128}$"
+                  minLength: 1
+                  maxLength: 128
+                  description: "Stable run or conversation identity required with spending controls. The authenticated run owner shares one policy across workspaces."
+                actions:
+                  type: "array"
+                  description: "One action, or a compatible batch. Updates, generations (at most 50), variable creates and a video-scene edit group batch as before. A mix of create, update, reorder, duplicate and delete actions applies in array order, so a later action sees the records earlier actions created and may address them by ref; editing a record an earlier action deleted is refused, and deleting a record a create made earlier in the same batch is refused."
+                  minItems: 1
+                  maxItems: 200
+                  items:
+                    type: "object"
       responses:
         '200':
           description: Action result envelope
           content:
             application/json:
               schema:
+                type: "object"
+                description: "Every success, pending, confirmation, payment, and error envelope returned by the Rails video-action endpoint."
                 anyOf:
-                  - additionalProperties: False
-                    description: "A successful video-editing action response."
+                  - type: "object"
                     properties:
-                      auto_regeneration:
-                        description: "One entry per dependent the batch examined, the string \"skipped\" when the caller sent auto_regenerate false, and absent when no dependent was examined."
-                        oneOf:
-                          - const: "skipped"
-                          - items:
-                              additionalProperties: false
-                              properties:
-                                dependent_cell_id:
-                                  description: "A persisted resource identifier."
-                                  oneOf:
-                                    - minimum: 1
-                                      type: "integer"
-                                    - maxLength: 128
-                                      minLength: 1
-                                      pattern: "^[A-Za-z0-9_-]+$"
-                                      type: "string"
-                                error:
-                                  description: "Why this dependent was not regenerated."
-                                  type:
-                                    - "string"
-                                    - "null"
-                                source_cell_id:
-                                  description: "A persisted resource identifier."
-                                  oneOf:
-                                    - minimum: 1
-                                      type: "integer"
-                                    - maxLength: 128
-                                      minLength: 1
-                                      pattern: "^[A-Za-z0-9_-]+$"
-                                      type: "string"
-                                status:
-                                  description: "The regeneration outcome for this dependent."
-                                  type: "string"
-                                user_job_id:
-                                  description: "The dispatched or replayed job, when one exists."
-                                  type:
-                                    - "integer"
-                                    - "string"
-                                    - "null"
-                              required:
-                                - "dependent_cell_id"
-                                - "source_cell_id"
-                                - "status"
-                              type: "object"
-                            type: "array"
-                      change_set_id:
-                        description: "The undoable edit group, when the actions changed stored video data."
-                        format: "uuid"
-                        type:
-                          - "string"
-                          - "null"
-                      contract_version:
-                        description: "The exact video-action contract revision."
-                        pattern: "^[0-9a-f]{64}$"
-                        type: "string"
-                      refs:
-                        additionalProperties:
-                          oneOf:
-                            - minimum: 1
-                              type: "integer"
-                            - maxLength: 128
-                              minLength: 1
-                              pattern: "^[A-Za-z0-9_-]+$"
-                              type: "string"
-                        description: "The persisted id of every record a create named with a ref."
-                        type: "object"
                       results:
+                        type: "array"
                         description: "Results in the same order as the submitted actions."
                         items:
-                          additionalProperties: false
+                          type: "object"
                           properties:
                             index:
-                              description: "The zero-based action index."
-                              minimum: 0
                               type: "integer"
+                              minimum: 0
+                              description: "The zero-based action index."
                             result:
-                              additionalProperties: true
-                              dependencies:
-                                vidsheet_url:
-                                  - "video_opens_simple"
+                              type: "object"
                               description: "The persisted edit resource, generation job, delete preview result, or undo summary."
                               properties:
-                                agent_id:
-                                  description: "The agent that owns the created or duplicated Vidsheet."
+                                user_job_id:
                                   oneOf:
-                                    - minimum: 1
-                                      type: "integer"
-                                    - maxLength: 128
-                                      minLength: 1
+                                    - type: "integer"
+                                      minimum: 1
+                                    - type: "string"
                                       pattern: "^[A-Za-z0-9_-]+$"
-                                      type: "string"
-                                card_type:
-                                  description: "The generation card that created the job."
+                                      minLength: 1
+                                      maxLength: 128
+                                  description: "A persisted Rails resource identifier."
+                                status:
                                   type: "string"
-                                column_count:
-                                  description: "The number of Vidsheet columns included in the CSV."
-                                  minimum: 0
-                                  type: "integer"
-                                column_id:
-                                  description: "A persisted resource identifier."
-                                  oneOf:
-                                    - minimum: 1
-                                      type: "integer"
-                                    - maxLength: 128
-                                      minLength: 1
-                                      pattern: "^[A-Za-z0-9_-]+$"
-                                      type: "string"
-                                container_id:
-                                  description: "The cell or layer that owns the generated take."
-                                  oneOf:
-                                    - minimum: 1
-                                      type: "integer"
-                                    - maxLength: 128
-                                      minLength: 1
-                                      pattern: "^[A-Za-z0-9_-]+$"
-                                      type: "string"
+                                  description: "The current edit or asynchronous job status."
                                 container_type:
-                                  description: "The owner type for a generated take."
                                   type:
                                     - "string"
                                     - "null"
-                                content_type:
-                                  const: "text/csv"
-                                  description: "The exported file media type."
-                                csv:
-                                  description: "RFC 4180-compatible Vidsheet grid content."
-                                  type: "string"
-                                csv_chars:
-                                  description: "The complete CSV character count."
-                                  minimum: 0
-                                  type: "integer"
-                                deleted:
-                                  description: "Whether the requested resource was deleted."
-                                  type: "boolean"
-                                filename:
-                                  description: "The safe CSV download filename."
-                                  type: "string"
-                                project_id:
-                                  description: "A persisted resource identifier."
+                                  description: "The Rails owner type for a generated take."
+                                container_id:
                                   oneOf:
-                                    - minimum: 1
-                                      type: "integer"
-                                    - maxLength: 128
-                                      minLength: 1
+                                    - type: "integer"
+                                      minimum: 1
+                                    - type: "string"
                                       pattern: "^[A-Za-z0-9_-]+$"
-                                      type: "string"
+                                      minLength: 1
+                                      maxLength: 128
+                                  description: "The cell or layer that owns the generated take."
+                                card_type:
+                                  type: "string"
+                                  description: "The generation card that created the job."
                                 reference_mapping:
+                                  type: "object"
+                                  description: "Provider attachment order grouped by creation-card field; prompt mentions use these stable labels."
                                   additionalProperties:
+                                    type: "array"
                                     items:
-                                      additionalProperties: false
+                                      type: "object"
                                       properties:
+                                        position:
+                                          type: "integer"
+                                          minimum: 1
                                         label:
-                                          pattern: "^(Image|Video|Audio) [1-9][0-9]*$"
                                           type: "string"
+                                          pattern: "^(Image|Video|Audio) [1-9][0-9]*$"
                                         media_type:
                                           enum:
                                             - "image"
                                             - "video"
                                             - "audio"
-                                        position:
-                                          minimum: 1
-                                          type: "integer"
                                         source:
-                                          additionalProperties: false
+                                          type: "object"
                                           properties:
-                                            id:
-                                              oneOf:
-                                                - minimum: 1
-                                                  type: "integer"
-                                                - minLength: 1
-                                                  type: "string"
                                             type:
                                               enum:
                                                 - "content_resource"
@@ -10901,206 +10388,312 @@ paths:
                                                 - "video_layer"
                                                 - "final_video"
                                                 - "audio_library"
+                                            id:
+                                              oneOf:
+                                                - type: "integer"
+                                                  minimum: 1
+                                                - type: "string"
+                                                  minLength: 1
                                           required:
                                             - "type"
                                             - "id"
-                                          type: "object"
+                                          additionalProperties: false
                                       required:
                                         - "position"
                                         - "label"
                                         - "media_type"
                                         - "source"
-                                      type: "object"
-                                    type: "array"
-                                  description: "Provider attachment order grouped by creation-card field; prompt mentions use these stable labels."
-                                  type: "object"
-                                row_count:
-                                  description: "The number of rows included in the CSV."
-                                  minimum: 0
+                                      additionalProperties: false
+                                project_id:
+                                  oneOf:
+                                    - type: "integer"
+                                      minimum: 1
+                                    - type: "string"
+                                      pattern: "^[A-Za-z0-9_-]+$"
+                                      minLength: 1
+                                      maxLength: 128
+                                  description: "A persisted Rails resource identifier."
+                                filename:
+                                  type: "string"
+                                  description: "The safe CSV download filename."
+                                content_type:
+                                  const: "text/csv"
+                                  description: "The exported file media type."
+                                csv:
+                                  type: "string"
+                                  description: "RFC 4180-compatible Vidsheet grid content."
+                                csv_chars:
                                   type: "integer"
+                                  minimum: 0
+                                  description: "The complete CSV character count."
+                                row_count:
+                                  type: "integer"
+                                  minimum: 0
+                                  description: "The number of rows included in the CSV."
+                                column_count:
+                                  type: "integer"
+                                  minimum: 0
+                                  description: "The number of Vidsheet columns included in the CSV."
+                                uuid:
+                                  type:
+                                    - "string"
+                                    - "null"
+                                  format: "uuid"
+                                  description: "The stable UUID of a created or duplicated Vidsheet; non-null in create and duplicate receipts."
+                                agent_id:
+                                  oneOf:
+                                    - type: "integer"
+                                      minimum: 1
+                                    - type: "string"
+                                      pattern: "^[A-Za-z0-9_-]+$"
+                                      minLength: 1
+                                      maxLength: 128
+                                  description: "The agent that owns the created or duplicated Vidsheet."
+                                spreadsheet_id:
+                                  oneOf:
+                                    - type: "integer"
+                                      minimum: 1
+                                    - type: "string"
+                                      pattern: "^[A-Za-z0-9_-]+$"
+                                      minLength: 1
+                                      maxLength: 128
+                                  description: "The persisted numeric Vidsheet identifier."
+                                vidsheet_project_id:
+                                  type: "string"
+                                  format: "uuid"
+                                  description: "The UUID used by the canonical editable Vidsheet route."
+                                vidsheet_url:
+                                  type: "string"
+                                  format: "uri"
+                                  pattern: "^https?://[^/]+/(video|vidsheet)/[^/]+/[^/]+$"
+                                  description: "The canonical editable video-workspace URL."
+                                video_opens_simple:
+                                  type: "boolean"
+                                  description: "Whether the video route opens simple mode without an explicit row selection."
+                                deleted:
+                                  type: "boolean"
+                                  description: "Whether the requested resource was deleted."
+                                column_id:
+                                  oneOf:
+                                    - type: "integer"
+                                      minimum: 1
+                                    - type: "string"
+                                      pattern: "^[A-Za-z0-9_-]+$"
+                                      minLength: 1
+                                      maxLength: 128
+                                  description: "A persisted Rails resource identifier."
+                                total_estimated_credits:
+                                  type: "number"
+                                  minimum: 0
+                                  description: "The summed pre-dispatch credit estimate for a column generate."
                                 rows:
+                                  type: "array"
                                   description: "The per-row dispatch ledger of a column generate."
                                   items:
-                                    additionalProperties: false
+                                    type: "object"
                                     properties:
+                                      row_id:
+                                        oneOf:
+                                          - type: "integer"
+                                            minimum: 1
+                                          - type: "string"
+                                            pattern: "^[A-Za-z0-9_-]+$"
+                                            minLength: 1
+                                            maxLength: 128
+                                        description: "A persisted Rails resource identifier."
                                       cell_id:
-                                        description: "The row's cell in the generated column; null when the row has no cell in it."
-                                        minimum: 1
                                         type:
                                           - "integer"
                                           - "null"
-                                      error:
-                                        description: "Why this row did not dispatch."
-                                        type: "string"
-                                      row_id:
-                                        description: "A persisted resource identifier."
-                                        oneOf:
-                                          - minimum: 1
-                                            type: "integer"
-                                          - maxLength: 128
-                                            minLength: 1
-                                            pattern: "^[A-Za-z0-9_-]+$"
-                                            type: "string"
+                                        minimum: 1
+                                        description: "The row's cell in the generated column; null when the row has no cell in it."
                                       status:
-                                        description: "Whether this row dispatched a job, would dispatch it on a preview, was refused, or held no card to run."
                                         enum:
                                           - "dispatched"
                                           - "would_dispatch"
                                           - "failed"
                                           - "skipped"
+                                        description: "Whether this row dispatched a job, would dispatch it on a preview, was refused, or held no card to run."
                                       user_job_id:
-                                        description: "A persisted resource identifier."
                                         oneOf:
-                                          - minimum: 1
-                                            type: "integer"
-                                          - maxLength: 128
-                                            minLength: 1
+                                          - type: "integer"
+                                            minimum: 1
+                                          - type: "string"
                                             pattern: "^[A-Za-z0-9_-]+$"
-                                            type: "string"
+                                            minLength: 1
+                                            maxLength: 128
+                                        description: "A persisted Rails resource identifier."
+                                      error:
+                                        type: "string"
+                                        description: "Why this row did not dispatch."
                                     required:
                                       - "row_id"
                                       - "status"
-                                    type: "object"
-                                  type: "array"
-                                spreadsheet_id:
-                                  description: "The persisted numeric Vidsheet identifier."
-                                  oneOf:
-                                    - minimum: 1
-                                      type: "integer"
-                                    - maxLength: 128
-                                      minLength: 1
-                                      pattern: "^[A-Za-z0-9_-]+$"
-                                      type: "string"
-                                status:
-                                  description: "The current edit or asynchronous job status."
-                                  type: "string"
-                                total_estimated_credits:
-                                  description: "The summed pre-dispatch credit estimate for a column generate."
-                                  minimum: 0
-                                  type: "number"
-                                user_job_id:
-                                  description: "A persisted resource identifier."
-                                  oneOf:
-                                    - minimum: 1
-                                      type: "integer"
-                                    - maxLength: 128
-                                      minLength: 1
-                                      pattern: "^[A-Za-z0-9_-]+$"
-                                      type: "string"
-                                uuid:
-                                  description: "The stable UUID of a created or duplicated Vidsheet; non-null in create and duplicate receipts."
-                                  format: "uuid"
-                                  type:
-                                    - "string"
-                                    - "null"
-                                video_opens_simple:
-                                  description: "Whether the video route opens simple mode without an explicit row selection."
-                                  type: "boolean"
-                                vidsheet_project_id:
-                                  description: "The UUID used by the canonical editable Vidsheet route."
-                                  format: "uuid"
-                                  type: "string"
+                                    additionalProperties: false
+                              dependencies:
                                 vidsheet_url:
-                                  description: "The canonical editable video-workspace URL."
-                                  format: "uri"
-                                  pattern: "^https?://[^/]+/(video|vidsheet)/[^/]+/[^/]+$"
-                                  type: "string"
-                              type: "object"
+                                  - "video_opens_simple"
+                              additionalProperties: true
                           required:
                             - "index"
                             - "result"
-                          type: "object"
-                        type: "array"
+                          additionalProperties: false
+                      change_set_id:
+                        type:
+                          - "string"
+                          - "null"
+                        format: "uuid"
+                        description: "The undoable edit group, when the actions changed stored video data."
+                      refs:
+                        type: "object"
+                        description: "The persisted id of every record a create named with a ref."
+                        additionalProperties:
+                          oneOf:
+                            - type: "integer"
+                              minimum: 1
+                            - type: "string"
+                              pattern: "^[A-Za-z0-9_-]+$"
+                              minLength: 1
+                              maxLength: 128
+                      auto_regeneration:
+                        description: "One entry per dependent the batch examined, the string \"skipped\" when the caller sent auto_regenerate false, and absent when no dependent was examined."
+                        oneOf:
+                          - const: "skipped"
+                          - type: "array"
+                            items:
+                              type: "object"
+                              properties:
+                                dependent_cell_id:
+                                  oneOf:
+                                    - type: "integer"
+                                      minimum: 1
+                                    - type: "string"
+                                      pattern: "^[A-Za-z0-9_-]+$"
+                                      minLength: 1
+                                      maxLength: 128
+                                  description: "A persisted Rails resource identifier."
+                                source_cell_id:
+                                  oneOf:
+                                    - type: "integer"
+                                      minimum: 1
+                                    - type: "string"
+                                      pattern: "^[A-Za-z0-9_-]+$"
+                                      minLength: 1
+                                      maxLength: 128
+                                  description: "A persisted Rails resource identifier."
+                                status:
+                                  type: "string"
+                                  description: "The regeneration outcome for this dependent."
+                                user_job_id:
+                                  type:
+                                    - "integer"
+                                    - "string"
+                                    - "null"
+                                  description: "The dispatched or replayed job, when one exists."
+                                error:
+                                  type:
+                                    - "string"
+                                    - "null"
+                                  description: "Why this dependent was not regenerated."
+                              required:
+                                - "dependent_cell_id"
+                                - "source_cell_id"
+                                - "status"
+                              additionalProperties: false
+                      contract_version:
+                        type: "string"
+                        pattern: "^[0-9a-f]{64}$"
+                        description: "The exact Rails video-action contract revision."
                     required:
                       - "results"
                       - "change_set_id"
                       - "contract_version"
-                    type: "object"
-                  - additionalProperties: False
-                    description: "An accepted generation that needs an identical retry."
+                    additionalProperties: false
+                    description: "A successful video-editing action response."
+                  - type: "object"
                     properties:
+                      status:
+                        enum:
+                          - "queued"
+                          - "generating"
+                        description: "The prerequisite or source is not ready yet."
                       code:
                         enum:
                           - "SOURCE_NOT_READY"
                           - "GENERATION_PENDING"
-                      dispatched_job_ids:
-                        description: "Final jobs earlier actions of the same generate batch already dispatched; present only when there are any, including when the pending action is a preview."
-                        items:
-                          description: "A persisted resource identifier."
-                          oneOf:
-                            - minimum: 1
-                              type: "integer"
-                            - maxLength: 128
-                              minLength: 1
-                              pattern: "^[A-Za-z0-9_-]+$"
-                              type: "string"
-                        type: "array"
                       error_code:
-                        description: "The machine-readable pending reason."
                         enum:
                           - "source_not_ready"
                           - "generation_pending"
-                      job_ids:
-                        description: "The running prerequisite jobs a generation_pending caller follows or resumes; absent on a source wait and on a preview."
-                        items:
-                          description: "A persisted resource identifier."
-                          oneOf:
-                            - minimum: 1
-                              type: "integer"
-                            - maxLength: 128
-                              minLength: 1
-                              pattern: "^[A-Za-z0-9_-]+$"
-                              type: "string"
-                        type: "array"
-                      message:
-                        description: "Human-readable pending detail."
-                        type: "string"
-                      retry_after_seconds:
-                        description: "Minimum retry delay."
-                        minimum: 0
-                        type: "integer"
+                        description: "The machine-readable pending reason."
                       retryable:
                         const: true
                         description: "Retry the identical request and idempotency key."
-                      status:
-                        description: "The prerequisite or source is not ready yet."
-                        enum:
-                          - "queued"
-                          - "generating"
+                      retry_after_seconds:
+                        type: "integer"
+                        minimum: 0
+                        description: "Minimum retry delay."
+                      message:
+                        type: "string"
+                        description: "Human-readable pending detail."
+                      job_ids:
+                        type: "array"
+                        description: "The running prerequisite jobs a generation_pending caller follows or resumes; absent on a source wait and on a preview."
+                        items:
+                          oneOf:
+                            - type: "integer"
+                              minimum: 1
+                            - type: "string"
+                              pattern: "^[A-Za-z0-9_-]+$"
+                              minLength: 1
+                              maxLength: 128
+                          description: "A persisted Rails resource identifier."
+                      dispatched_job_ids:
+                        type: "array"
+                        description: "Final jobs earlier actions of the same generate batch already dispatched; present only when there are any, including when the pending action is a preview."
+                        items:
+                          oneOf:
+                            - type: "integer"
+                              minimum: 1
+                            - type: "string"
+                              pattern: "^[A-Za-z0-9_-]+$"
+                              minLength: 1
+                              maxLength: 128
+                          description: "A persisted Rails resource identifier."
                     required:
                       - "status"
                       - "error_code"
                       - "retryable"
                       - "message"
-                    type: "object"
-                  - additionalProperties: False
-                    description: "A destructive-action confirmation response."
+                    additionalProperties: false
+                    description: "An accepted generation that needs an identical retry."
+                  - type: "object"
                     properties:
+                      error:
+                        type: "string"
+                        description: "Human-readable confirmation instructions."
                       code:
                         const: "CONFIRMATION_REQUIRED"
-                      confirm_token:
-                        description: "A short-lived, single-use confirmation token."
-                        minLength: 1
-                        type: "string"
-                      error:
-                        description: "Human-readable confirmation instructions."
-                        type: "string"
                       error_code:
                         const: "confirmation_required"
                         description: "The destructive action needs explicit confirmation."
-                      expires_in:
-                        description: "Token lifetime in seconds."
-                        minimum: 1
-                        type: "integer"
                       operation:
+                        type: "string"
                         description: "The destructive operation being confirmed."
-                        type: "string"
-                      token_rejected:
-                        description: "Why a supplied token did not authorize this preview."
-                        type: "string"
                       would_destroy:
-                        description: "The authoritative preview bound to the token."
                         type: "object"
+                        description: "The authoritative Rails preview bound to the token."
+                      confirm_token:
+                        type: "string"
+                        minLength: 1
+                        description: "A short-lived, single-use confirmation token."
+                      expires_in:
+                        type: "integer"
+                        minimum: 1
+                        description: "Token lifetime in seconds."
+                      token_rejected:
+                        type: "string"
+                        description: "Why a supplied token did not authorize this preview."
                     required:
                       - "error"
                       - "error_code"
@@ -11108,104 +10701,90 @@ paths:
                       - "would_destroy"
                       - "confirm_token"
                       - "expires_in"
-                    type: "object"
-                  - additionalProperties: True
-                    description: "A validation, conflict, credit, or payment response from the action boundary."
+                    additionalProperties: false
+                    description: "A destructive-action confirmation response."
+                  - type: "object"
+                    description: "A validation, conflict, credit, or payment response from the Rails action boundary."
+                    required:
+                      - "error_code"
                     properties:
-                      code:
-                        minLength: 1
-                        type: "string"
                       error:
+                        type: "string"
                         description: "Human-readable failure detail."
+                      code:
                         type: "string"
-                      error_code:
-                        description: "The stable machine-readable failure code."
                         minLength: 1
+                      error_code:
                         type: "string"
+                        minLength: 1
+                        description: "The stable machine-readable failure code."
                       errors:
+                        type: "array"
                         description: "Field-level action validation failures."
                         items:
-                          additionalProperties: false
+                          type: "object"
                           properties:
-                            code:
-                              description: "The field failure code."
-                              type: "string"
-                            failed_attribute:
-                              description: "The JSON Schema keyword that rejected the value."
-                              type: "string"
-                            fragment:
-                              description: "The JSON Pointer to the rejected request value."
-                              type: "string"
-                            message:
-                              description: "The field failure detail."
-                              type: "string"
-                            model_id:
-                              description: "Retired model identifier on retired-model protocol issues."
-                              type: "string"
                             path:
-                              description: "The invalid request path."
                               type:
                                 - "string"
                                 - "array"
+                              description: "The invalid request path."
                             pointer:
+                              type: "string"
                               description: "RFC 6901 card location for form issues; absent for protocol and action-envelope issues."
+                            code:
                               type: "string"
-                            replacement_id:
-                              description: "Successor model identifier on retired-model protocol issues, or null."
-                              type:
-                                - "string"
-                                - "null"
-                            retires_at:
-                              description: "ISO 8601 retirement timestamp when scheduled."
-                              type:
-                                - "string"
-                                - "null"
+                              description: "The field failure code."
+                            message:
+                              type: "string"
+                              description: "The field failure detail."
                             schema:
-                              description: "The generated schema revision that rejected the request."
                               type: "string"
+                              description: "The generated schema revision that rejected the request."
+                            fragment:
+                              type: "string"
+                              description: "The JSON Pointer to the rejected request value."
+                            failed_attribute:
+                              type: "string"
+                              description: "The JSON Schema keyword that rejected the value."
                           required: []
-                          type: "object"
-                        type: "array"
-                      funding_error_kind:
-                        description: "The credit or payment failure category."
-                        type: "string"
-                      new_change_set_required:
-                        description: "Whether the caller must begin a new edit group."
-                        type: "boolean"
+                          additionalProperties: false
                       retryable:
-                        description: "Whether retrying can succeed without changing the action."
                         type: "boolean"
+                        description: "Whether retrying can succeed without changing the action."
+                      new_change_set_required:
+                        type: "boolean"
+                        description: "Whether the caller must begin a new edit group."
+                      funding_error_kind:
+                        type: "string"
+                        description: "The credit or payment failure category."
                       x402_credit_purchase:
-                        additionalProperties: true
+                        type: "object"
                         description: "A typed x402 quote or credit-plan requirement."
                         properties:
+                          status:
+                            enum:
+                              - "credit_plan_required"
+                              - "payment_required"
+                          checkout_session_id:
+                            oneOf:
+                              - type: "integer"
+                                minimum: 1
+                              - type: "string"
+                                pattern: "^[A-Za-z0-9_-]+$"
+                                minLength: 1
+                                maxLength: 128
+                            description: "A persisted Rails resource identifier."
                           amount_usd:
                             type: "string"
-                          checkout_session_id:
-                            description: "A persisted resource identifier."
-                            oneOf:
-                              - minimum: 1
-                                type: "integer"
-                              - maxLength: 128
-                                minLength: 1
-                                pattern: "^[A-Za-z0-9_-]+$"
-                                type: "string"
                           credits:
                             type: "string"
                           payment_methods:
                             type: "array"
                           retry:
                             type: "object"
-                          status:
-                            enum:
-                              - "credit_plan_required"
-                              - "payment_required"
-                        type: "object"
-                    required:
-                      - "error_code"
-                    type: "object"
-                description: "Every success, pending, confirmation, payment, and error envelope returned by the video-action endpoint."
-                type: "object"
+                        additionalProperties: true
+                    additionalProperties: true
         '401':
           $ref: '#/components/responses/Unauthorized'
         '422':
@@ -11216,9 +10795,14 @@ paths:
     get:
       operationId: getVidsheetByIdGenerations
       x-phase: convert
-      summary: "List running generations"
+      summary: "Discover — running generations"
       tags: [Sheets]
-      parameters: [{"in": "path", "name": "id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: Success.
@@ -11251,9 +10835,20 @@ paths:
     get:
       operationId: getVidsheetBySheetIdCellsByCellIdAvailableVariables
       x-phase: setup
-      summary: "List available variables"
+      summary: "Discover — available variables"
       tags: [Cells]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}, {"in": "path", "name": "cell_id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+      - $ref: '#/components/parameters/AgentId'
+      - name: sheet_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: cell_id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: Success.
@@ -11301,9 +10896,15 @@ paths:
     get:
       operationId: getVidsheetBySheetIdOperations
       x-phase: convert
-      summary: "List edit history"
+      summary: "Discover — operations"
       tags: [Sheets]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+      - $ref: '#/components/parameters/AgentId'
+      - name: sheet_id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: Success.
@@ -11316,7 +10917,7 @@ paths:
                     type: "array"
                     items:
                       type: "object"
-                      description: "A summary of the edit."
+                      description: "`Vidsheets::ChangeSetSummary#as_json`."
                       properties:
                         change_set_id: {}
                         description: {}
@@ -11345,9 +10946,15 @@ paths:
     get:
       operationId: getVidsheetBySheetIdOperationsLast
       x-phase: convert
-      summary: "Get last edit"
+      summary: "Discover — last operation"
       tags: [Sheets]
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}]
+      parameters:
+      - $ref: '#/components/parameters/AgentId'
+      - name: sheet_id
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: Success.
@@ -11357,7 +10964,7 @@ paths:
                 type: "object"
                 properties:
                   change_set:
-                    description: "A summary of the edit."
+                    description: "`Vidsheets::ChangeSetSummary#as_json`."
                     type: "object"
                     properties:
                       change_set_id: {}
@@ -11387,8 +10994,14 @@ paths:
     post:
       operationId: postVidsheetBySheetIdValidateVideoLayout
       x-phase: convert
-      summary: "Validate video layout"
+      summary: "Discover — layout validation"
       tags: [Sheets]
+      parameters:
+      - name: sheet_id
+        in: path
+        required: true
+        schema:
+          type: string
       requestBody:
         required: true
         content:
@@ -11399,10 +11012,9 @@ paths:
               properties:
                 agent_id:
                   type: "string"
-                  description: "The agent this request acts on."
+                  description: "Agent context; the controller reads params[:agent_id] (`require_agent!`)."
               required:
                 - "agent_id"
-      parameters: [{"in": "path", "name": "sheet_id", "required": true, "schema": {"type": "string"}}]
       responses:
         '200':
           description: Success.
@@ -11410,7 +11022,7 @@ paths:
             application/json:
               schema:
                 type: "object"
-                description: "The Vidsheet, with `layout_valid` and `warnings`."
+                description: "`Spreadsheets::VidsheetRouteContract#payload` merged with `{layout_valid, warnings}`."
                 properties:
                   spreadsheet_id: {}
                   vidsheet_project_id: {}
@@ -11432,8 +11044,10 @@ paths:
     get:
       operationId: getVoiceResources
       x-phase: setup
-      summary: "List voice library"
+      summary: "Discover — list"
       tags: [Agent Voice]
+      parameters:
+        - $ref: '#/components/parameters/AgentId'
       responses:
         '200':
           description: Success.
@@ -11443,7 +11057,7 @@ paths:
                 type: "array"
                 items:
                   type: "object"
-                  description: "The returned record."
+                  description: "`app/resources/voice_resource_resource.rb`."
                   properties:
                     id: {}
                     name: {}
@@ -11462,9 +11076,10 @@ paths:
     get:
       operationId: getVoiceResourcesByVoiceId
       x-phase: setup
-      summary: "Get library voice"
+      summary: "Discover — resource"
       tags: [Agent Voice]
       parameters:
+      - $ref: '#/components/parameters/AgentId'
       - name: voice_id
         in: path
         required: true
@@ -11477,7 +11092,7 @@ paths:
             application/json:
               schema:
                 type: "object"
-                description: "The returned record."
+                description: "`app/resources/voice_resource_resource.rb`."
                 properties:
                   id: {}
                   name: {}
@@ -11498,7 +11113,7 @@ paths:
     post:
       operationId: postX402CreditPurchaseSettle
       x-phase: setup
-      summary: "Settle x402 credit purchase"
+      summary: "Buy credits and manage credit purchases — settle x402 credit purchase"
       tags: [Organizations]
       requestBody:
         required: true

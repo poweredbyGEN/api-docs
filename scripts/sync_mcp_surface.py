@@ -1039,6 +1039,11 @@ def merge_operation_schema(lines, schema_entry):
     if not schema_entry:
         return list(lines)
     out = list(lines)
+    if schema_entry.get("live"):
+        # The service names its own success status; the seed's 200 was a placeholder.
+        at = next((i for i, line in enumerate(out) if re.match(r"^        '2\d\d':", line)), None)
+        if at is not None:
+            out[at] = re.sub(r"'2\d\d'", f"'{schema_entry['responseStatus']}'", out[at], count=1)
     query = schema_entry.get("parameters")
     if query:
         existing = next((i for i, line in enumerate(out) if line.startswith("      parameters:")), None)
@@ -1047,7 +1052,11 @@ def merge_operation_schema(lines, schema_entry):
             out[at:at] = ["      parameters:"]
             existing = at
         end = next((j for j in range(existing + 1, len(out)) if re.match(r"^      \S", out[j]) and not out[j].startswith("      -")), len(out))
-        out[end:end] = yaml_block(query, 6)
+        # Seeded lists sit two spaces deeper than generated ones; one list keeps one indent.
+        first = next((line for line in out[existing + 1:end] if line.lstrip().startswith("- ")), "      - ")
+        while end > existing + 1 and not out[end - 1].strip():
+            end -= 1
+        out[end:end] = yaml_block(query, len(first) - len(first.lstrip()))
     schema = schema_entry.get("requestBody")
     if schema is not None:
         existing = next((i for i, line in enumerate(out) if line.startswith("      requestBody:")), None)
@@ -1277,13 +1286,13 @@ def yaml_block(value, indent):
             if isinstance(item, dict):
                 first = True
                 for key, sub in item.items():
-                    if isinstance(sub, (dict, list)):
+                    if isinstance(sub, (dict, list)) and sub:
                         prefix = f"{pad}- {key}:" if first else f"{pad}  {key}:"
                         lines.append(prefix)
                         lines.extend(yaml_block(sub, indent + 4 if first else indent + 4))
                     else:
                         prefix = f"{pad}- {key}:" if first else f"{pad}  {key}:"
-                        rendered = yaml_scalar(sub) if isinstance(sub, str) else sub
+                        rendered = yaml_scalar(sub)
                         lines.append(f"{prefix} {rendered}")
                     first = False
                 if first:
@@ -1292,7 +1301,7 @@ def yaml_block(value, indent):
                 lines.append(f"{pad}-")
                 lines.extend(yaml_block(item, indent + 2))
             else:
-                rendered = yaml_scalar(item) if isinstance(item, str) else item
+                rendered = yaml_scalar(item)
                 lines.append(f"{pad}- {rendered}")
     return lines
 
@@ -1679,11 +1688,23 @@ def assert_invariants(surface, meta):
 def render_live(bundle):
     """Use live Rails parts in the existing renderer; never read vendored Rails inputs."""
     contract = {**bundle["contract"], "vidsheet_operations": public_shape(bundle["contract"]["vidsheet_operations"])}
-    surface = [{**entry, "summary": summary_for(entry["method"], entry["path"])} for entry in read_json(SURFACE_FILE)["operations"]]
+    services = bundle["services"]
+    surface = [
+        {**entry, "summary": summary_for(entry["method"], entry["path"])}
+        for entry in read_json(SURFACE_FILE)["operations"]
+        if f"{entry['method']} {entry['path']}" not in services["keys"]
+    ]
     schemas = read_json(SCHEMAS_FILE)
+    # What a service declares replaces our hand-kept copy field by field; the copy fills only what it leaves out.
+    for key, entry in services["entries"].items():
+        schemas[key] = {**schemas.get(key, {}), **entry}
     known = {f"{entry['method']} {entry['path']}" for entry in surface}
     schemas.update({key: entry for key, entry in character_schema_entries(bundle["characters"]).items() if key in known})
-    body, _meta = render_paths(surface, read_json(SEED_FILE), contract, schemas, live=True)
+    body, meta = render_paths(surface, read_json(SEED_FILE), contract, schemas, live=True)
+    # Published docs never ship a call without its schema; the committed copy may lag, this one may not.
+    bare = sorted(f"{method} {path}" for (method, path), op in meta.items() if op["missing"])
+    if bare:
+        raise SystemExit(f"DOCS_SCHEMA_MISSING {', '.join(bare)}")
     output = render_error_components(render_paths_file(bundle["text"], body))
     # The matrix example retains every published card/model/option/default fact;
     # the enum alone cannot describe conditional card/model contracts.

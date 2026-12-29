@@ -7,8 +7,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { request } from "./lib/fetch.mjs";
-import { readFunctions } from "./lib/mcp.mjs";
+import { publicBranches, readFunctions } from "./lib/mcp.mjs";
+import { readServices } from "./lib/services.mjs";
 import { readTheme } from "./lib/theme.mjs";
+import { parseYaml } from "./check-openapi-completeness.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUTS = ["public/openapi.yaml", "public/.well-known/openapi.yaml"];
@@ -17,6 +19,7 @@ function required(value, name, predicate = value => value !== undefined && value
   if (!predicate(value)) throw new Error(`DOCS_CONTRACT_VALUE_MISSING ${name}`);
   return value;
 }
+const readJson = file => JSON.parse(readFileSync(path.join(ROOT, file), "utf8"));
 const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const text = value => typeof value === "string" && value.trim().length > 0;
 const array = Array.isArray;
@@ -76,7 +79,7 @@ function openapiSchemaRegion(catalog) {
 // One page per card and model comes from the branches Rails enforces, so a model
 // row added, renamed or retired in Rails changes the site with no docs edit.
 // The file is a build input (gitignored), not a vendored copy.
-async function writeModels(base, key, contract, index, theme, functions) {
+async function writeModels(base, key, contract, index, theme, functions, services) {
   const branches = await readPart(base, "creation_card_branches", key);
   required(branches.cards, "creation_card_branches.cards", population);
   const jobs = await readPart(base, "user_job_enums", key);
@@ -91,7 +94,7 @@ async function writeModels(base, key, contract, index, theme, functions) {
   const active = models.filter(model => model.status === "active");
   mkdirSync(path.join(ROOT, ".generated"), { recursive: true });
   const { version, source_sha, catalogue_revision } = index;
-  writeFileSync(path.join(ROOT, ".generated/contract.json"), JSON.stringify({ version, source_sha, catalogue_revision, theme: theme.version, functions: functions.version, built_at: new Date().toISOString() }));
+  writeFileSync(path.join(ROOT, ".generated/contract.json"), JSON.stringify({ version, source_sha, catalogue_revision, theme: theme.version, functions: functions.version, services, built_at: new Date().toISOString() }));
   writeFileSync(path.join(ROOT, ".generated/user-job-enums.json"), JSON.stringify(jobs));
   writeFileSync(path.join(ROOT, ".generated/models.json"), JSON.stringify({
     cards, models: active, rules: matrix.rules, direct, limits,
@@ -122,11 +125,16 @@ async function main() {
   const current = readFileSync(path.join(ROOT, OUTPUTS[0]), "utf8");
   // Reuse the path renderer, passing live values in memory. Render once from the
   // canonical file; .well-known is a byte copy, never another rendering path.
+  const services = await readServices(readJson("scripts/mcp-surface.json").operations, {
+    rails: base.replace(/\/contracts$/, ""), ours: readJson("scripts/operation-schemas.json"), documented: parseYaml(current), mcp: await publicBranches(key),
+  });
+  if (services.dropped.length) process.stdout.write(`Not public any more, left out: ${services.dropped.join(", ")}\n`);
+  if (services.held.length) process.stdout.write(`Fields the services accept but do not describe for callers, not published:\n  ${services.held.join("\n  ")}\n`);
   const next = execFileSync("python3", [path.join(ROOT, "scripts/sync_mcp_surface.py"), "--render-live"], {
-    input: JSON.stringify({ contract, characters, text: current, schemas: openapiSchemaRegion(contract.catalog) }),
+    input: JSON.stringify({ contract, characters, services, text: current, schemas: openapiSchemaRegion(contract.catalog) }),
     encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
   });
-  if (!args.includes("--check")) await writeModels(base, key, contract, index, theme, functions);
+  if (!args.includes("--check")) await writeModels(base, key, contract, index, theme, functions, services.version);
   const changed = OUTPUTS.filter(file => readFileSync(path.join(ROOT, file), "utf8") !== next);
   if (args.includes("--check")) {
     if (changed.length) throw new Error(`DOCS_OUTPUT_STALE ${changed.join(", ")}`);

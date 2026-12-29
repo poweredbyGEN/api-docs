@@ -21,7 +21,7 @@ const SYNC_MCP = path.join(ROOT, "scripts", "sync_mcp_surface.py");
 
 // The new ratchet value after removing the nine retired SMA operations:
 // 25 missing before - 9 SMA operations = 16.
-const EXPECTED_MISSING = 16;
+const EXPECTED_MISSING = 9;
 
 function parseOpenApi() {
   const script = 'import json,sys,yaml\nprint(json.dumps(yaml.safe_load(open(sys.argv[1])), separators=(",",":")))';

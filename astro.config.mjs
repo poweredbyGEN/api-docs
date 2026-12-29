@@ -27,10 +27,6 @@ export default defineConfig({
 			head: [
 				{ tag: 'script', content: readFileSync('./src/lib/head.js', 'utf8') },
 				{
-					tag: 'script',
-					content: `if (!localStorage.getItem('starlight-theme')) { localStorage.setItem('starlight-theme', 'dark'); }`,
-				},
-				{
 					tag: 'link',
 					attrs: { rel: 'alternate', type: 'text/plain', href: 'https://gen.pro/llms.txt', title: 'Agent discovery (canonical)' },
 				},
