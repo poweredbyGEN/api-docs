@@ -14,12 +14,13 @@ const here = [trail(sidebar)?.slice(1).at(-1), entry.data.title].filter((v, i, a
 	<div class="site-pill">
 		<a href="https://gen.pro/" aria-label="GEN home"><img src={logo} alt="GEN" width="52" height="20" /></a>
 		<nav aria-label="GEN">{LINKS.map(([label, href, icon]) => <a href={`https://gen.pro${href}`}><Icon name={icon} />{label}</a>)}</nav>
-		<a class="site-login" href="https://gen.pro/signin">Log in</a>
+		<a class="site-login" href="https://gen.pro/signin" data-auth="out" data-track="docs_login_click">Log in</a>
 	</div>
-	<a class="site-signup" href="https://gen.pro/signin">Sign up for free</a>
+	<a class="site-signup" href="https://gen.pro/signin" data-auth="out" data-track="docs_signup_click">Sign up for free</a>
+	<a class="site-signup" href="https://gen.pro/projects" data-auth="in" data-track="docs_open_app_click">Open app</a>
 	<details class="site-menu">
 		<summary aria-label="Open menu"><Icon name="menu" size={20} /></summary>
-		<nav aria-label="GEN menu">{LINKS.map(([label, href, icon]) => <a href={`https://gen.pro${href}`}><Icon name={icon} />{label}</a>)}<a href="https://gen.pro/signin">Log in</a></nav>
+		<nav aria-label="GEN menu">{LINKS.map(([label, href, icon]) => <a href={`https://gen.pro${href}`}><Icon name={icon} />{label}</a>)}<a href="https://gen.pro/signin" data-auth="out">Log in</a></nav>
 	</details>
 </div>
 <div class="bar">
@@ -30,6 +31,8 @@ const here = [trail(sidebar)?.slice(1).at(-1), entry.data.title].filter((v, i, a
 	</div>
 	<div class="bar-right">
 		<Search />
-		<a class="btn-key" href="https://gen.pro/api"><Icon name="key" size={14} />Get an API key</a>
+		<a class="btn-key" href="https://gen.pro/signin?intent=api" data-auth="out" data-track="docs_get_key_click"><Icon name="key" size={14} />Get an API key</a>
+		<a class="btn-key" href="https://gen.pro/api" data-auth="in" data-track="docs_get_key_click"><Icon name="key" size={14} />Get an API key</a>
 	</div>
 </div>
+<script>import './header.ts';</script>

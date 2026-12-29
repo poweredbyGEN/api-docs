@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import redirects from './src/lib/redirects.json' with { type: 'json' };
 import { BASE, at, rehypeBase } from './src/lib/base.mjs';
+import { readFileSync } from 'node:fs';
 import { rehypeWords } from './src/lib/wording.mjs';
 import { apiSidebar, modelsSidebar } from './src/lib/reference.mjs';
 
@@ -24,6 +25,7 @@ export default defineConfig({
 			title: 'GEN API',
 			favicon: '/favicon.png',
 			head: [
+				{ tag: 'script', content: readFileSync('./src/lib/head.js', 'utf8') },
 				{
 					tag: 'script',
 					content: `if (!localStorage.getItem('starlight-theme')) { localStorage.setItem('starlight-theme', 'dark'); }`,

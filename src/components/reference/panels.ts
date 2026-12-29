@@ -1,3 +1,4 @@
+import { track } from '../../lib/track';
 // Code tabs and copy buttons. The chosen language follows the reader across pages.
 const key = 'gen-docs-lang';
 const select = (panel: Element, label: string) => {
@@ -19,6 +20,7 @@ document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
 			await navigator.clipboard.writeText([...panel.querySelectorAll('[data-tabpanel]:not([hidden]) code')].map((c) => c.textContent).join('\n'));
 			button.setAttribute('aria-label', 'Copied');
 			button.classList.add('done');
+			track('docs_copy_code', { language: panel.querySelector<HTMLElement>('[data-tab][aria-selected="true"]')?.dataset.tab ?? '' });
 			setTimeout(() => { button.setAttribute('aria-label', 'Copy code'); button.classList.remove('done'); }, 1500);
 		}
 	});

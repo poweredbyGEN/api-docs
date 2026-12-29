@@ -48,6 +48,7 @@ const responses = page.responses.map((r) => ({ label: r.status, lang: 'json', co
 	</form>
 </dialog>
 <script>
+	import { track } from '../../lib/track';
 	// The key stays in this page's memory: never stored, never put in a URL.
 	document.querySelectorAll<HTMLDialogElement>('[data-try]').forEach((dialog) => {
 		const { method, url } = JSON.parse(dialog.dataset.config!);
@@ -60,6 +61,7 @@ const responses = page.responses.map((r) => ({ label: r.status, lang: 'json', co
 			const once = form.querySelector<HTMLInputElement>('[name="Idempotency-Key"]');
 			if (once) once.value = crypto.randomUUID();
 			dialog.showModal();
+			track('docs_try_open');
 		});
 		dialog.addEventListener('click', (event) => event.target === dialog && dialog.close());
 		form.addEventListener('submit', (event) => { if ((event.submitter as HTMLButtonElement | null)?.value !== 'close') { event.preventDefault(); send.click(); } });
@@ -99,6 +101,7 @@ const responses = page.responses.map((r) => ({ label: r.status, lang: 'json', co
 					headers: { ...headers, 'X-API-Key': form.querySelector<HTMLInputElement>('[name="key"]')!.value, ...(body ? { 'Content-Type': 'application/json' } : {}) },
 					...(body ? { body } : {}),
 				});
+				track('docs_try_send', { status: response.status });
 				const raw = await response.text();
 				let shown = raw;
 				try { shown = JSON.stringify(JSON.parse(raw), null, 2); } catch {}
