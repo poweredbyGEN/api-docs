@@ -1,12 +1,13 @@
 // Functions come from what the public MCP serves, never from a list kept here.
 import { createHash } from "node:crypto";
+import { request } from "./fetch.mjs";
 
 const URL_ = process.env.GEN_MCP_URL ?? "https://mcp.gen.pro/mcp";
 const DOMAINS = ["generate", "analyze"];
 
 async function rpc(key, method, params) {
-  const response = await fetch(URL_, {
-    method: "POST", signal: AbortSignal.timeout(60000),
+  const response = await request(URL_, {
+    method: "POST", timeout: 60000,
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });

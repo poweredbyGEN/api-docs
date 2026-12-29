@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { request } from "./fetch.mjs";
 
 const REGISTRY = "https://git.gen.pro/api/packages/GEN/npm/@poweredbygen%2Fgen-ui";
 const FILES = ["src/styles/tokens-all.generated.css", "src/styles/theme-light.generated.css"];
@@ -18,7 +19,7 @@ const check = (css) => {
 async function registry(url) {
   const token = process.env.GITEA_NPM_TOKEN;
   if (!token) throw new Error("GITEA_NPM_TOKEN is required (or GEN_UI_DIR, a gen-ui checkout)");
-  const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30000) });
+  const response = await request(url, { headers: { Authorization: `Bearer ${token}` } });
   if (!response.ok) throw new Error(`DOCS_THEME_UNREADABLE HTTP ${response.status}`);
   return response;
 }

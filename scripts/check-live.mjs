@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Is the published site built from what Rails, the MCP and gen-ui serve now?
 // Prints current|stale; any unreadable side fails the run instead of passing.
+import { request } from "./lib/fetch.mjs";
 import { functionsVersion } from "./lib/mcp.mjs";
 import { themeVersion } from "./lib/theme.mjs";
 const site = process.env.DOCS_URL ?? "https://gen.pro/docs/api";
@@ -8,7 +9,7 @@ const contracts = process.env.GEN_CONTRACTS_URL ?? "https://api.gen.pro/v1/contr
 const key = process.env.GEN_API_KEY;
 if (!key) throw new Error("GEN_API_KEY is required");
 const read = async (url, headers = {}) => {
-  const response = await fetch(url, { headers: { ...headers, "Cache-Control": "no-cache" }, signal: AbortSignal.timeout(30000) });
+  const response = await request(url, { headers: { ...headers, "Cache-Control": "no-cache" } });
   if (!response.ok) throw new Error(`${url} HTTP ${response.status}`);
   return response.json();
 };

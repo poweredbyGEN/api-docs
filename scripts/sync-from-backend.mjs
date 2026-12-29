@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { request } from "./lib/fetch.mjs";
 import { readFunctions } from "./lib/mcp.mjs";
 import { readTheme } from "./lib/theme.mjs";
 
@@ -23,9 +24,8 @@ const population = value => array(value) && value.length > 0;
 
 async function readPart(base, name, key) {
   try {
-    const response = await fetch(`${base}/${name}`, {
+    const response = await request(`${base}/${name}`, {
       headers: { Authorization: `Bearer ${key}`, "User-Agent": "gen-openapi-build", "Cache-Control": "no-cache" },
-      signal: AbortSignal.timeout(30000),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const value = await response.json();
