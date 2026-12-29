@@ -19,8 +19,8 @@ Still hand-kept until Rails declares them: `scripts/openapi-operations.json` and
 Agent discovery is canonical at `https://gen.pro/llms.txt`. api.gen.pro does not publish its own
 `llms.txt`; the retired `/llms.txt` and `/llms-full.txt` paths 301 to the canonical file at the
 `gen-api-docs-router` Cloudflare Worker, and api.gen.pro keeps `openapi.yaml` for developers.
-That Worker's tracked source, reviewed settings, acceptance tests and deploy order live in
-`operations/`; `apply-api-worker.py` uploads it.
+That Worker's source and tests live in `operations/`; every publish uploads it
+(`scripts/deploy/router.mjs`). Never edit it in Cloudflare.
 
 `scripts/sync-from-backend.mjs` writes them (the OpenAPI `paths:` body comes from
 `scripts/sync_mcp_surface.py`). Text outside the `gen:<name>:start` / `gen:<name>:end` markers
@@ -30,8 +30,10 @@ or the generator script.
 ## How the site stays current
 
 The site publishes `/contract.json` with the Rails contract version it was built from.
-`.github/workflows/deploy.yml` compares it with Rails every 15 minutes, rebuilds only when they
-differ, and fails if the new version is not live afterwards. No sync bot is involved.
+gen-deployd (target `api-docs`) runs `scripts/deploy/publish.sh` when `main` is green on Gitea: build,
+Cloudflare Pages project `gen-api-docs`, proof on `gen.pro/docs/api`, router. Every 15 minutes
+`api-docs-freshness.timer` on the deploy host runs `scripts/deploy/freshness.sh`: stale docs are
+republished; current docs ping Uptime Kuma, which alerts when the pings stop. No sync bot, no GitHub.
 
 ## Public docs rules
 

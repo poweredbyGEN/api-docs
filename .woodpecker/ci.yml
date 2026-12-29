@@ -1,7 +1,5 @@
 # GEN-6691: the documentation contract gates bind here, on Gitea, the forge
-# that controls merges. The GitHub deploy workflow also runs `npm test`, but on
-# a one-way mirror that lags or freezes, so a pass there proves nothing about
-# main. Both steps are stdlib-only Node: no install step. `push` is scoped to
+# that controls merges. gen-deployd publishes only a commit that is green here. Both steps are stdlib-only Node: no install step. `push` is scoped to
 # main so a PR does not run twice, and no `path:` filter is set because a
 # squash merge can match no filter and then produce no pipeline at all.
 #
@@ -12,7 +10,7 @@
 #   https://gen.pro/llms.txt — no api.gen.pro duplicate and no site-local link,
 #   because the old paths 301 to the canonical file at the edge worker.
 # backend-drift: exercise the live-input build with minimal handwritten fixtures.
-# Publication itself reads deployed Rails in the existing Pages build workflow;
+# Publication itself reads deployed Rails (scripts/deploy/publish.sh);
 # committed YAML can stay unchanged until that Rails part has shipped.
 # publish-platforms (GEN-6715, GEN-7755): every platform the live publishing
 #   rules endpoint serves has a row in the publishing page and a value in the
@@ -31,13 +29,15 @@ when:
     branch: main
 
 steps:
-  # The GitHub Pages publish runs `astro build`; the same build runs here so an
+  # The publish runs `astro build`; the same build runs here so an
   # MDX page the site cannot compile fails the PR instead of the publish.
   site-build:
     image: node:22-slim
     environment:
       GEN_API_KEY:
-        from_secret: gen_api_key
+        from_secret: gen_mcp_pat
+      GITEA_NPM_TOKEN:
+        from_secret: gitea_npm_read_token
     commands:
       - apt-get update
       - apt-get install -y --no-install-recommends git python3

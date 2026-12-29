@@ -3,7 +3,7 @@
 // Prints current|stale; any unreadable side fails the run instead of passing.
 import { functionsVersion } from "./lib/mcp.mjs";
 import { themeVersion } from "./lib/theme.mjs";
-const site = process.env.DOCS_URL ?? "https://api.gen.pro";
+const site = process.env.DOCS_URL ?? "https://gen.pro/docs/api";
 const contracts = process.env.GEN_CONTRACTS_URL ?? "https://api.gen.pro/v1/contracts";
 const key = process.env.GEN_API_KEY;
 if (!key) throw new Error("GEN_API_KEY is required");

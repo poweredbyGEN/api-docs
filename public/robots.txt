@@ -1,5 +1,5 @@
 # GEN Auto Content Engine API Documentation
-# https://api.gen.pro
+# https://gen.pro/docs/api
 
 User-agent: *
 Allow: /
@@ -8,4 +8,4 @@ Allow: /
 # Agent discovery (canonical): https://gen.pro/llms.txt
 # OpenAPI spec: https://api.gen.pro/openapi.yaml
 
-Sitemap: https://api.gen.pro/sitemap-index.xml
+Sitemap: https://gen.pro/docs/api/sitemap-index.xml
