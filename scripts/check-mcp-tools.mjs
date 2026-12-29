@@ -14,8 +14,7 @@
 //
 // Usage: node scripts/check-mcp-tools.mjs [--snapshot <file>] [<doc> ...]
 // Default docs: the MCP-facing pages under src/content/docs (guides/mcp.mdx,
-// guides/vidsheet-actions.mdx, guides/content-ideas.mdx, reference/publishing.mdx,
-// reference/watchlists.mdx).
+// guides/vidsheet-actions.mdx, guides/content-ideas.mdx, reference/publishing.mdx).
 // Pass paths to check others; the retired-name migration table
 // (src/content/docs/changelog/2026-09-22-mcp-catalog-collapse.mdx) is
 // deliberately not a default because it exists to list retired names.
@@ -31,7 +30,6 @@ const DEFAULT_DOCS = [
   "src/content/docs/guides/vidsheet-actions.mdx",
   "src/content/docs/guides/content-ideas.mdx",
   "src/content/docs/reference/publishing.mdx",
-  "src/content/docs/reference/watchlists.mdx",
 ];
 // A PAT is a credential, not a tool: gen_pat_* identifiers are allowed.
 const TOOL_NAME = /(?<![\w])gen_[a-z0-9_]+/g;

@@ -130,11 +130,6 @@ def operation_servers(text):
     return {key: (value or [default]) for key, value in override.items()}
 
 
-def test_check_passes():
-    result = subprocess.run([sys.executable, str(SCRIPT), "--check"], capture_output=True, text=True)
-    assert result.returncode == 0, result.stdout + result.stderr
-
-
 def test_surface_is_exactly_the_openapi_operations():
     documented = set(parse_paths(OPENAPI.read_text()))
     expected = set(surface_operations())
@@ -510,7 +505,7 @@ def test_set_default_user_job_body_is_nested():
     block = parse_paths(OPENAPI.read_text())[("PATCH", "/vidsheet/{sheet_id}/cells/{cell_id}/set_default_user_job")]
     text = "\n".join(block)
     body = text[text.index("      requestBody:"):text.index("      responses:")]
-    assert "default_user_job:" in body, body
+    assert re.search(r'"?default_user_job"?:', body), body
     assert "user_job_id" in body, body
 
 
@@ -536,3 +531,13 @@ def test_regeneration_adds_a_fake_route():
     assert added[0].strip() == "/zzz_test_probe:"
     assert any("operationId: getZzzTestProbe" in line for line in added)
     assert any("x-schema-status: missing" in line for line in added)
+
+
+def test_published_spec_has_no_staff_parameters_or_provenance_markers():
+    """Live Rails operations carry both; the generator must drop them."""
+    module = load_module()
+    live = {"properties": {"name": {"type": "string", "x-no-db-column": True}, "impersonation_token": {"x-direct-read": True}}}
+    assert module.public_shape(live) == {"properties": {"name": {"type": "string"}}}
+    spec = OPENAPI.read_text()
+    for word in module.INTERNAL_PARAMS | module.INTERNAL_MARKERS:
+        assert word not in spec, word

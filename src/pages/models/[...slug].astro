@@ -1,0 +1,6 @@
+---
+import Reference from '../../components/reference/Reference.astro';
+import { models } from '../../lib/reference.mjs';
+export const getStaticPaths = () => models.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+---
+<Reference page={Astro.props.page} />

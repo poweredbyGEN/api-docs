@@ -1,0 +1,20 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { apiSidebar, operations, slugify } from '../../lib/reference.mjs';
+const groups = apiSidebar.map(({ label }) => [label, operations.filter((op) => op.tag === label)] as const);
+---
+<StarlightPage frontmatter={{ title: 'API reference', description: 'Every GEN API endpoint, generated from the OpenAPI spec.', tableOfContents: false, editUrl: false }}>
+	<p>Base URL <code>https://api.gen.pro/v1</code>. Send your key in the <code>X-API-Key</code> header. Prefer a file? Download <a href="/openapi.yaml">openapi.yaml</a>.</p>
+	<div class="not-content">
+		{groups.map(([label, ops]) => (
+			<section class="index-group">
+				<h2 id={slugify(label)}>{label}</h2>
+				<ul class="op-list">
+					{ops.map((op) => (
+						<li><a href={`/api/${op.slug}/`}><span class={`verb verb-${op.method}`}>{op.method === 'delete' ? 'DEL' : op.method.toUpperCase()}</span><span>{op.title}</span><code>{op.route}</code></a></li>
+					))}
+				</ul>
+			</section>
+		))}
+	</div>
+</StarlightPage>

@@ -1,0 +1,100 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { marked } from './markdown.mjs';
+import { normalize } from '../../lib/reference.mjs';
+import CodePanel from './CodePanel.astro';
+import Field from './Field.astro';
+import TryIt from './TryIt.astro';
+const { page } = Astro.props;
+const isModel = page.kind === 'model';
+const params = page.parameters ?? [];
+const groups = [['Path parameters', 'path'], ['Query parameters', 'query'], ['Headers', 'header']]
+	.map(([label, where]) => [label, params.filter((p) => p.in === where)]).filter(([, list]) => list.length);
+const body = isModel ? page.inputSchema : page.bodySchema && normalize(page.bodySchema);
+const ok = page.responses.find((r) => r.status.startsWith('2'));
+const okSchema = ok?.schema && normalize(ok.schema);
+const responseTabs = page.responses.map((r) => ({
+	label: r.status, lang: 'json', code: r.example === undefined ? JSON.stringify({ status: r.description }, null, 2) : JSON.stringify(r.example, null, 2),
+}));
+const summary = page.description?.split('\n\n')[0].replace(/\s+/g, ' ').replace(/[`*]/g, '').slice(0, 180);
+---
+<StarlightPage frontmatter={{ title: page.title, description: summary ?? page.title, tableOfContents: false, editUrl: false, prev: false, next: false }}>
+	<div class="ref not-content">
+		<div class="ref-main">
+			<p class="ref-eyebrow">{isModel ? page.card : page.tag}</p>
+			<h1 id="_top">{page.title}</h1>
+			{page.description && <div class="ref-lede" set:html={await marked(page.description)} />}
+			<div class="endpoint">
+				<span class={`verb verb-${page.method}`}>{page.method.toUpperCase()}</span>
+				<code><span>{page.server}</span>{page.route}</code>
+				<TryIt page={page} />
+			</div>
+			{page.deprecated && <p class="ref-note">This endpoint is deprecated.</p>}
+
+			<section>
+				<h2 id="authorization">Authorization</h2>
+				<Field name="X-API-Key" schema={{ type: 'string' }} where="header" required description="Your GEN API key." />
+			</section>
+
+			{groups.map(([label, list]) => (
+				<section>
+					<h2>{label}</h2>
+					{list.map((p) => <Field name={p.name} schema={p.schema ?? {}} required={p.required} description={p.description} />)}
+				</section>
+			))}
+
+			{body?.properties && (
+				<section>
+					<h2 id="body">{isModel ? 'Inputs' : 'Body'} <span class="h2-aside">{isModel ? 'actions[].card.inputs' : 'application/json'}</span></h2>
+					{Object.entries(body.properties).map(([name, schema]) => (
+						<Field name={name} schema={schema} required={body.required?.includes(name)} conditional={page.conditional?.includes(name)} />
+					))}
+				</section>
+			)}
+
+			{isModel && (
+				<section>
+					<h2 id="result">Get the result</h2>
+					<p>Generation runs in the background. The response returns the job. Poll <a href="/api/generations/get-generation/">Get generation status</a> until it finishes. Generation uses credits.</p>
+				</section>
+			)}
+
+			{!isModel && okSchema && (okSchema.properties || okSchema.items) && (
+				<section>
+					<h2 id="response">Response <span class="h2-aside">{ok.status}</span></h2>
+					{okSchema.properties
+						? Object.entries(okSchema.properties).map(([name, schema]) => <Field name={name} schema={schema} required={false} />)
+						: <Field name="items" schema={okSchema} />}
+				</section>
+			)}
+		</div>
+		<aside class="ref-side" aria-label="Examples">
+			<CodePanel title="Request" group="lang" tabs={page.samples} />
+			<CodePanel title="Response" tabs={responseTabs} />
+		</aside>
+	</div>
+</StarlightPage>
+<script>
+	const key = 'gen-docs-lang';
+	const select = (panel: Element, label: string) => {
+		if (!panel.querySelector(`[data-tab="${CSS.escape(label)}"]`)) return;
+		panel.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String((t as HTMLElement).dataset.tab === label)));
+		panel.querySelectorAll<HTMLElement>('[data-tabpanel]').forEach((p) => (p.hidden = p.dataset.tabpanel !== label));
+	};
+	document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
+		const saved = panel.dataset.group && localStorage.getItem(key);
+		if (saved) select(panel, saved);
+		panel.addEventListener('click', async (event) => {
+			const button = (event.target as HTMLElement).closest('button');
+			if (button?.dataset.tab) {
+				select(panel, button.dataset.tab);
+				if (panel.dataset.group) localStorage.setItem(key, button.dataset.tab);
+			}
+			if (button?.hasAttribute('data-copy')) {
+				await navigator.clipboard.writeText(panel.querySelector('[data-tabpanel]:not([hidden]) code')?.textContent ?? '');
+				button.textContent = 'Copied';
+				setTimeout(() => (button.textContent = 'Copy'), 1500);
+			}
+		});
+	});
+</script>

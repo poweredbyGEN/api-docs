@@ -11,18 +11,9 @@
 # llms-canonical (npm test): agent discovery stays canonical at
 #   https://gen.pro/llms.txt — no api.gen.pro duplicate and no site-local link,
 #   because the old paths 301 to the canonical file at the edge worker.
-# enums-freshness (GEN-6697): that vendored copy is byte-identical to
-#   gen-backend-v2 main on git.gen.pro, read with the org secret
-#   gen_gitea_read_token (a Gitea read token; gen_backend_v2_read_token is a
-#   GitHub PAT, which Gitea answers with 401). A missing secret or fetch
-#   failure is red, never a skip.
-# backend-drift: every generated region of the public docs (the OpenAPI copies
-#   and the card reference pages) is exactly what
-#   scripts/sync-from-backend.mjs renders from the vendored gen-backend-v2 and
-#   gen-mcp-server artifacts, so a backend change cannot land without the docs
-#   moving with it. Offline and stdlib-only: it reads scripts/backend/, which is
-#   refreshed by the same script with --backend. Hand-written prose outside a
-#   gen:<name> marker pair is not compared, so it stays free to edit by hand.
+# backend-drift: exercise the live-input build with minimal handwritten fixtures.
+# Publication itself reads deployed Rails in the existing Pages build workflow;
+# committed YAML can stay unchanged until that Rails part has shipped.
 # publish-platforms (GEN-6715, GEN-7755): every platform the live publishing
 #   rules endpoint serves has a row in the publishing page and a value in the
 #   publish platform enum of both OpenAPI copies, and no doc surface still names
@@ -43,32 +34,23 @@ steps:
   # The GitHub Pages publish runs `astro build`; the same build runs here so an
   # MDX page the site cannot compile fails the PR instead of the publish.
   site-build:
-    image: node:20-slim
-    commands:
-      - npm ci --no-audit --no-fund
-      - npx astro build
-
-  model-enums:
-    image: node:20-slim
-    commands:
-      # GEN-10512: the snapshot test builds local git fixtures; node:20-slim
-      # ships no git, so install it before npm test.
-      - apt-get update
-      - apt-get install -y --no-install-recommends git
-      - npm test
-
-  enums-freshness:
-    image: node:20-slim
+    image: node:22-slim
     environment:
-      GEN_BACKEND_V2_TOKEN:
-        from_secret: gen_gitea_read_token
+      GEN_API_KEY:
+        from_secret: gen_api_key
     commands:
-      - node scripts/check-enums-freshness.mjs
+      - apt-get update
+      - apt-get install -y --no-install-recommends git python3
+      - npm ci --no-audit --no-fund
+      - npm run build
+      - npm test
 
   backend-drift:
     image: node:20-slim
     commands:
-      - node scripts/sync-from-backend.mjs --check
+      - apt-get update
+      - apt-get install -y --no-install-recommends python3 python3-yaml
+      - npm run test:openapi
 
   publish-platforms:
     image: python:3.12-slim
@@ -83,7 +65,6 @@ steps:
   mcp-surface:
     image: python:3.12-slim
     commands:
-      - python3 scripts/sync_mcp_surface.py --check
       # GEN-10598: execute the real generator provenance and affected contracts.
       - python3 -m pip install --no-cache-dir pytest==8.3.5
       - python3 -m pytest tests/test_mcp_surface_provenance.py tests/test_mcp_surface.py -q

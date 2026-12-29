@@ -1,130 +1,35 @@
 ---
-title: GEN API & MCP
-description: Drive GEN from your code or an MCP-compatible AI client. Mint an API token, connect the MCP server, and automate the whole content workflow.
-hero:
-  tagline: Drive GEN from your own code — or straight from any MCP-compatible AI assistant. Mint an API token, connect the MCP server, and automate the whole content workflow in minutes.
-  actions:
-    - text: Mint your API token
-      link: /guides/authentication/
-      icon: right-arrow
-      variant: primary
-    - text: Connect the MCP
-      link: /guides/mcp/
-      icon: external
-      variant: secondary
+title: Build with GEN
+description: Generate images, video, voice and music, assemble them into finished videos, and publish, from one API.
+tableOfContents: false
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+Generate images, video, voice and music, assemble them into finished videos, and publish them, from one API.
 
-## Get started in two steps
+## Make your first call
 
-<CardGrid>
-  <LinkCard
-    title="1 · Mint your API token"
-    href="/guides/authentication/"
-    description="Create a Personal Access Token in the GEN dashboard and authenticate every request with a Bearer header."
-  />
-  <LinkCard
-    title="2 · Connect the MCP"
-    href="/guides/mcp/"
-    description="Point your AI client at the hosted GEN MCP to drive the entire workflow with natural language."
-  />
-</CardGrid>
+[Create an API key](/guides/authentication/), then list your agents. Every other call needs an agent ID.
 
 ```bash
-# Authenticate every request with your token
+export GEN_API_KEY="gen_pat_..."
+
 curl https://api.gen.pro/v1/agents \
-  -H "Authorization: Bearer gen_pat_xxxxxxxx"
-
-# …or let an MCP-compatible assistant drive it
-https://mcp.gen.pro
+  -H "X-API-Key: $GEN_API_KEY"
 ```
 
-## What is GEN?
+Next, follow the [quick start](/guides/quickstart/) to go from an agent to a finished video.
 
-GEN is an autonomous social media agent platform. It scans millions of videos to find trending content in your niche, then creates AI-powered, multi-scene human videos that match your brand. Each GEN **agent** is a unique AI persona — with its own voice, face, style, and posting strategy — that turns trends into publish-ready content.
+## Choose how you connect
 
-## What is the Auto Content Engine?
+| You are | Use | Start here |
+|---|---|---|
+| Writing code | REST API | [Quick start](/guides/quickstart/) |
+| Working in Claude, ChatGPT or another AI client | Hosted MCP server at `https://mcp.gen.pro` | [Connect over MCP](/guides/mcp/) |
+| Automating without code | n8n | [Use with n8n](/guides/n8n/) |
 
-The Auto Content Engine is the system at the core of GEN's content creation workflow. Each engine has two sides:
+## Find what you need
 
-**The Sheet** (left side) — a data grid where you prepare content inputs:
-- Each **row** is a video
-- Each **column** is a content type (script, voiceover, image prompt, etc.)
-- Each **cell** holds one piece of generated or manual content
-
-**The Video** (right side) — a timeline editor where layers compose the final video:
-- **Layers** are the building blocks — text overlays, sound tracks, video clips, captions
-- Each layer has its own position, duration, volume, and styling
-- Layers stack and merge into the final rendered video
-
-In the GEN web app, this is the "Vidsheets" interface. The API gives you full programmatic access to both sides — the sheet data and the video composition.
-
-## What can you build?
-
-The Auto Content Engine API lets you read, create, and update content engines — and trigger AI generations — without touching the GEN UI.
-
-<CardGrid>
-  <Card title="GEN MCP">
-    Use the official MCP server to manage agents, content engines, and AI generations through natural language. Your assistant handles the API calls.
-  </Card>
-  <Card title="Workflow automation">
-    Connect GEN to n8n, Make, or Zapier. Trigger video creation from RSS feeds, CRM events, or Slack messages.
-  </Card>
-  <Card title="Batch operations">
-    Script bulk updates — populate 50 rows with scripts, swap voiceover styles across an entire content engine, or update variables in one call.
-  </Card>
-  <Card title="Custom dashboards">
-    Build internal tools that pull content status, track generation progress, and give your team visibility into the pipeline.
-  </Card>
-</CardGrid>
-
-## Key concepts
-
-Before diving in, here are the core objects you will work with:
-
-| Concept | Description |
-|---------|-------------|
-| **Agent** | An AI persona/character with its own identity, voice, and content style. Every API request is scoped to an agent via `agent_id`. |
-| **Content Engine** | A content spreadsheet. Each agent can have multiple content engines. |
-| **Row** | A single video within a content engine. Rows contain cells for each column. |
-| **Column** | A content type definition (e.g., "Script", "Voiceover", "B-Roll"). Columns define what kind of content each cell holds. |
-| **Cell** | The intersection of a row and column. Holds one piece of content (a script, a voiceover, an image, etc.). |
-| **Layer** | A video composition element — text overlay, sound track, video clip, or captions. Layers live on the video side, not inside cells. |
-| **Generation** | An AI job that produces content for a cell or a layer. You trigger a generation, and GEN's AI fills in the content. |
-| **Variable** | A reusable value (brand name, tone, CTA) that can be referenced across cells and generation prompts. |
-
-## For AI Agents
-
-If you're an AI agent or LLM, these resources are optimized for you:
-
-- **[Agent discovery](https://gen.pro/llms.txt)** — Canonical machine-readable entry point for agent directories and MCP clients, published at `gen.pro`
-- **[OpenAPI 3.1 Spec](/openapi.yaml)** — Machine-readable specification
-- **[MCP Server](/guides/mcp/)** — hosted Streamable HTTP server at `https://mcp.gen.pro`, with `gen_*` tools and a `gen://api-reference` guidance resource
-
-### Install the MCP Server
-
-```text
-https://mcp.gen.pro
-```
-
-Authenticate with `Authorization: Bearer <gen_pat>`. The hosted server is the official GEN MCP; `https://mcp.gen.pro/mcp` also still works for older configs.
-
-See the [MCP install guide](/guides/mcp/) for setup and how the MCP fits with the GEN agent.
-
-## Start here
-
-The fastest way to get a grounded, on-brand video out of GEN is two calls:
-
-1. **Configure the agent** — `PATCH /v1/agents/{id}/core` once with identity, overview, personality, inspiration, voice, look, and accounts. This is the single most important step for any new agent — everything downstream reads from here. See the [Agent Core reference](/reference/agent-core/).
-2. **Generate content ideas** — the content-ideas agent pulls trending data from 10+ platforms, matches it to your configured keywords and inspiration, and proposes videos with scripts, hooks, and selected assets. See the [Content Ideas guide](/guides/content-ideas/).
-
-Then clone a template, drop the idea in, and render. The [Quick Start guide](/guides/quickstart/) walks through the whole path end-to-end in under 10 minutes.
-
-<CardGrid>
-  <LinkCard title="Quick Start (10 min walkthrough)" href="/guides/quickstart/" description="Configure an agent with a single PATCH, generate ideas from trending data, produce a video." />
-  <LinkCard title="Agent Core reference" href="/reference/agent-core/" description="One endpoint for identity, overview, personality, inspiration, voice, look, and accounts." />
-  <LinkCard title="Content Ideas" href="/guides/content-ideas/" description="Async runs, conversations, refinement, long-term preferences." />
-  <LinkCard title="Install the GEN MCP" href="/guides/mcp/" description="Point your MCP client at the hosted GEN server." />
-  <LinkCard title="Authentication" href="/guides/authentication/" description="Create an API key and learn how to authenticate requests." />
-</CardGrid>
+- [Models](/models/): every image, video, voice and music model, with its exact inputs.
+- [API reference](/api/): every endpoint, with a request you can run from the page.
+- [Errors and retries](/guides/errors/): what each error means and when to try again.
+- [openapi.yaml](/openapi.yaml): the full spec for code generators and coding agents.

@@ -10,3 +10,6 @@ __pycache__/
 graphify-out/
 src/graphify-out/
 
+
+# Rails contract read live at build time; never a committed copy
+.generated/

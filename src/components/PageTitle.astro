@@ -1,0 +1,6 @@
+---
+// Reference pages draw their own title beside the examples column.
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+const isReference = /^\/(api|models)\/./.test(Astro.url.pathname);
+---
+{!isReference && <Default><slot /></Default>}

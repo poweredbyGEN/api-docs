@@ -73,6 +73,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SURFACE_FILE = os.path.join(ROOT, "scripts", "mcp-surface.json")
 SCHEMAS_FILE = os.path.join(ROOT, "scripts", "operation-schemas.json")
 SEED_FILE = os.path.join(ROOT, "scripts", "openapi-operations.json")
+TITLES_FILE = os.path.join(ROOT, "scripts", "operation-titles.json")
 BASELINE_FILE = os.path.join(ROOT, "scripts", "openapi-missing-baseline.json")
 CONTRACT_FILE = os.path.join(ROOT, "scripts", "backend", "public-contract.json")
 CHARACTERS_SCHEMA_FILE = os.path.join(ROOT, "scripts", "backend", "characters-api-schema.json")
@@ -338,16 +339,73 @@ def first_owner(owners):
     return ordered[0][1]
 
 
-def summary_for(tools, tool, branch):
-    title = (tools.get(tool) or {}).get("title") or tool
-    title = title.rstrip(".")
-    branch = (branch or "").strip()
-    if not branch:
-        return title
-    leaf = re.split(r"\s*\|\s*", branch)[0]
-    if "." in leaf:
-        leaf = leaf.split(".")[-1]
-    return f"{title} — {leaf.replace('_', ' ')}"
+def summary_for(method, path):
+    """Name the endpoint, not the MCP branch that happens to call it.
+
+    A new route reads correctly with no docs edit; operation-titles.json only
+    holds wording the route cannot express.
+    """
+    titles = read_json(TITLES_FILE)
+    if f"{method} {path}" in titles:
+        return titles[f"{method} {path}"]
+    segments = [part for part in path.split("/") if part]
+    nouns = [part.replace("_", " ").replace("-", " ") for part in segments if not part.startswith("{")]
+    noun = nouns[-1]
+    singular = noun[:-1] if noun.endswith("s") and not noun.endswith("ss") else noun
+    on_item = segments[-1].startswith("{")
+    parent = nouns[-2] if len(nouns) > 1 else ""
+    if method == "POST" and len(segments) > 1 and segments[-2].startswith("{") and not noun.endswith("s"):
+        return f"{noun.capitalize()} {parent[:-1] if parent.endswith('s') else parent}".strip()
+    if method == "GET":
+        return f"Get {singular}" if on_item or not noun.endswith("s") else f"List {noun}"
+    verb = {"POST": "Create", "PUT": "Update", "PATCH": "Update", "DELETE": "Delete"}[method]
+    return f"{verb} {singular}"
+
+
+PUBLIC_WORDING = (
+    (re.compile(r"`Vidsheets::ChangeSetSummary#as_json`\."), "A summary of the edit."),
+    (re.compile(r"`Spreadsheets::VidsheetRouteContract#payload` merged with `\{layout_valid, warnings\}`\."), "The Vidsheet, with `layout_valid` and `warnings`."),
+    (re.compile(r" published by Rails\."), "."),
+    (re.compile(r"\bRails-runnable values\b"), "runnable values"),
+    (re.compile(r"Agent context; the controller reads params\[:agent_id\] \(`require_agent!`\)\."), "The agent this request acts on."),
+    (re.compile(r"JSON request body\. Every field other than the routing keys is forwarded verbatim to `UserJobs::Continue`\."), "JSON request body."),
+    (re.compile(r"; resolved through `VidsheetSchema::CanonicalGenerationType`"), ""),
+    (re.compile(r"A UserJob \(`app/resources/[\w./]+`\)\."), "A generation job."),
+    (re.compile(r"`app/resources/[\w./]+`(?: \(extends `[\w./]+`\))?\."), "The returned record."),
+    (re.compile(r"`UserJobs::GenerationGate\.summary`\."), "Whether generation can start now."),
+    (re.compile(r"`DataWarehouse::RecommendedSoundResource`\."), "A recommended sound."),
+    (re.compile(r"Required; the controller refuses a blank gender\."), "Required."),
+    (re.compile(r"JSON object \(`JSON\.parse`d by the controller\)\."), "JSON object, sent as a string."),
+    (re.compile(r"\bthe GEN Setup canvas FE\b"), "the agent setup page"),
+    (re.compile(r"\b([Aa]|[Tt]he|exact|persisted|authoritative) Rails (?=resource|video-action|owner|preview|action)"), r"\1 "),
+)
+
+
+ACTION_IDEMPOTENCY_HEADER = {
+    "name": "Idempotency-Key", "in": "header", "required": False, "schema": {"type": "string"},
+    "description": "Required when any action is `generate`. Use a new value per request; a retry with the same value returns the original result instead of generating again.",
+}
+
+# Rails publishes the exact strong-params wire shape, staff-only parameters and
+# provenance markers included. Neither belongs in customer documentation.
+INTERNAL_PARAMS = {"impersonation_token", "project_share_token"}
+INTERNAL_MARKERS = {"x-direct-read", "x-no-db-column"}
+
+
+def public_shape(node):
+    """A copy of a live operation without staff parameters or provenance markers."""
+    if isinstance(node, list):
+        return [public_shape(item) for item in node if not (isinstance(item, dict) and item.get("name") in INTERNAL_PARAMS)]
+    if not isinstance(node, dict):
+        return node
+    return {key: public_shape(value) for key, value in node.items() if key not in INTERNAL_PARAMS | INTERNAL_MARKERS}
+
+
+def public_wording(text):
+    """Internal class names and file paths never reach the published spec."""
+    for pattern, replacement in PUBLIC_WORDING:
+        text = pattern.sub(replacement, text)
+    return text
 
 
 # ---- server derivation --------------------------------------------------------
@@ -838,7 +896,7 @@ def build_surface(coverage, raw, overrides):
                 "path": path,
                 "operationId": generate_operation_id(route["method"], path),
                 "tag": tag_for(path),
-                "summary": summary_for(tools, owner["tool"], owner["branch"]),
+                "summary": summary_for(route["method"], path),
                 "mcp_tool": owner["tool"],
                 "mcp_branch": owner["branch"],
                 "mcp_owners": [{"tool": item["tool"], "branch": item["branch"]} for item in route["owners"]],
@@ -1226,6 +1284,11 @@ def contract_index(contract):
     return table
 
 
+def key_matches_route(key, method, route):
+    verb, source_route = key.split(" ", 1)
+    return verb == method and normalize(source_route.removeprefix("/v1")) == normalize(route)
+
+
 def contract_for(index, method, path):
     candidate = f"{method} {normalize(path)}"
     if candidate in index:
@@ -1343,9 +1406,12 @@ def attach_error_responses(lines, entry):
             break
     block = lines[responses_at:end]
     insert = []
-    if not any(line.strip() == "'401':" for line in block):
+    # A seed may write a response inline (`'401': { $ref }`); matching only the block
+    # form emitted a second key, which made the published YAML unparseable.
+    codes = {m.group(1) for line in block if (m := re.match(r"^        '(\d{3})':", line))}
+    if "401" not in codes:
         insert.extend(["        '401':", f"          $ref: '#/components/responses/{resp401}'"])
-    if not any(line.strip() in ("'422':", "'400':") for line in block):
+    if not codes & {"422", "400"}:
         insert.extend(["        '422':", f"          $ref: '#/components/responses/{resp422}'"])
     if insert:
         at = end
@@ -1371,7 +1437,7 @@ def seeded_operation(entry, block):
     return out, {"has_request_body": has_request_body, "has_response_schema": has_response_schema, "missing": missing}
 
 
-def render_paths(surface, seed, contract, schemas=None):
+def render_paths(surface, seed, contract, schemas=None, live=False):
     schemas = schemas or {}
     index = contract_index(contract)
     seed_by_path = {entry["path"]: entry for entry in seed["paths"]}
@@ -1399,6 +1465,41 @@ def render_paths(surface, seed, contract, schemas=None):
                 lines, op_meta = generated_operation(entry, index, contract)
             schema_entry = schemas.get(f"{entry['method']} {path}")
             lines = merge_operation_schema(lines, schema_entry)
+            if live:
+                published = contract_for(index, entry["method"], path)
+                if published:
+                    # Live Rails fields replace seed/copy fields, including removal;
+                    # extend this shared renderer rather than adding a docs-only schema.
+                    # Rails omits a body it has not declared yet (reorder, duplicate, clone); an
+                    # omission is not "takes no body", so the authored one stays until it does.
+                    declared = ["parameters"]
+                    if published.get("action_envelope") or published.get("requestBody"):
+                        declared.append("requestBody")
+                    for field in declared:
+                        at = next((i for i, line in enumerate(lines) if line.startswith(f"      {field}:")), None)
+                        if at is not None:
+                            end = next((i for i in range(at + 1, len(lines)) if re.match(r"^      \S", lines[i]) and not lines[i].startswith("      -")), len(lines))
+                            del lines[at:end]
+                    if published.get("action_envelope"):
+                        request = {"required": True, "content": {"application/json": {"schema": contract["actions"]["request_projection"]}}}
+                    else:
+                        request = published.get("requestBody")
+                    insert = []
+                    if published.get("action_envelope"):
+                        # The envelope schema covers the body only; the controller
+                        # refuses a generate without this header (idempotency_key_required).
+                        insert.append("      parameters: " + json.dumps([ACTION_IDEMPOTENCY_HEADER]))
+                    if "parameters" in published:
+                        # Template parameter names follow the rendered route; the
+                        # Rails schema and requiredness remain unchanged.
+                        source_route = next(route.split(" ", 1)[1] for route in contract["vidsheet_operations"] if key_matches_route(route, entry["method"], path))
+                        names = dict(zip(re.findall(r"\{([^{}]+)\}", source_route), re.findall(r"\{([^{}]+)\}", path)))
+                        parameters = [{**param, "name": names[param["name"]]} if param["in"] == "path" else param for param in published["parameters"]]
+                        insert.append("      parameters: " + json.dumps(parameters))
+                    if request is not None:
+                        insert.append("      requestBody: " + json.dumps(request))
+                    at = next(i for i, line in enumerate(lines) if line.startswith("      responses:"))
+                    lines[at:at] = insert
             lines = attach_error_responses(lines, entry)
             has_request_body, has_response_schema = operation_meta(lines)
             if schema_entry:
@@ -1553,7 +1654,25 @@ def assert_invariants(surface, meta):
     return failures, missing
 
 
+def render_live(bundle):
+    """Use live Rails parts in the existing renderer; never read vendored Rails inputs."""
+    contract = {**bundle["contract"], "vidsheet_operations": public_shape(bundle["contract"]["vidsheet_operations"])}
+    surface = [{**entry, "summary": summary_for(entry["method"], entry["path"])} for entry in read_json(SURFACE_FILE)["operations"]]
+    schemas = read_json(SCHEMAS_FILE)
+    known = {f"{entry['method']} {entry['path']}" for entry in surface}
+    schemas.update({key: entry for key, entry in character_schema_entries(bundle["characters"]).items() if key in known})
+    body, _meta = render_paths(surface, read_json(SEED_FILE), contract, schemas, live=True)
+    output = render_error_components(render_paths_file(bundle["text"], body))
+    # The matrix example retains every published card/model/option/default fact;
+    # the enum alone cannot describe conditional card/model contracts.
+    region = [public_wording(line) for line in bundle["schemas"] + ["      example: " + json.dumps(contract["catalog"]["matrix"], ensure_ascii=False)]]
+    return render_marker_region(public_wording(output), "gen:backend-creation-card-schemas:start", "gen:backend-creation-card-schemas:end", region, lambda _lines: 0)
+
+
 def main(argv):
+    if argv == ["--render-live"]:
+        sys.stdout.write(render_live(json.load(sys.stdin)))
+        return 0
     options = {"check": False, "init_seed": False, "build_surface": False, "derive_servers": False, "update_baseline": False}
     i = 0
     while i < len(argv):

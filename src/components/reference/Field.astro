@@ -1,0 +1,43 @@
+---
+import { childSchema, normalize, typeOf } from '../../lib/reference.mjs';
+const { name, schema: raw, required = false, conditional = false, where, depth = 0 } = Astro.props;
+const schema = normalize(raw);
+const child = depth < 3 ? childSchema(schema) : null;
+const options = (schema.enum ?? []).filter((v) => v !== null && v !== '');
+const range = [
+	schema.minimum !== undefined && `min ${schema.minimum}`, schema.maximum !== undefined && `max ${schema.maximum}`,
+	schema.minLength > 1 && `min length ${schema.minLength}`,
+	(schema.maxLength ?? schema['x-gen-maxLengthUtf16']) && `max length ${(schema.maxLength ?? schema['x-gen-maxLengthUtf16']).toLocaleString('en-US')}`,
+	schema.maxItems && `up to ${schema.maxItems} items`,
+].filter(Boolean);
+const description = Astro.props.description ?? schema.description;
+const isScalarDefault = schema.default !== undefined && schema.default !== null && typeof schema.default !== 'object';
+---
+<div class="field">
+	<div class="field-head">
+		<code class="field-name">{name}</code>
+		<span class="chip">{typeOf(schema)}</span>
+		{where && <span class="chip">{where}</span>}
+		{required && <span class="chip chip-required">required</span>}
+		{conditional && <span class="chip chip-conditional">required here</span>}
+		{schema.deprecated && <span class="chip">deprecated</span>}
+	</div>
+	{description && <p>{description}</p>}
+	{options.length > 0 && (
+		<p class="field-meta">Options {options.map((v) => <><code>{String(v)}</code>{' '}</>)}</p>
+	)}
+	{(isScalarDefault || range.length > 0) && (
+		<p class="field-meta">
+			{isScalarDefault && <>Default <code>{String(schema.default)}</code></>}
+			{range.map((r) => <span>{r}</span>)}
+		</p>
+	)}
+	{child && (
+		<details>
+			<summary>{Object.keys(child.properties).length} child fields</summary>
+			{Object.entries(child.properties).map(([key, value]) => (
+				<Astro.self name={key} schema={value} required={child.required?.includes(key)} depth={depth + 1} />
+			))}
+		</details>
+	)}
+</div>

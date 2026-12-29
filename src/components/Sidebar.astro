@@ -1,24 +1,19 @@
 ---
-/**
- * Override of Starlight's left Sidebar — same default page tree, with a Search
- * box pinned to the TOP of the sidebar.
- */
-import Search from 'virtual:starlight/components/Search';
+// One Starlight tree, shown one tab at a time (Guides / Models / API reference).
 import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
 import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
 import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
-
+import { TABS, activeTab } from '../lib/tabs.mjs';
 const { sidebar } = Astro.locals.starlightRoute;
+const active = activeTab(Astro.url.pathname);
+const group = sidebar.find((entry) => entry.type === 'group' && entry.label === active.label);
 ---
-
-<div class="gen-sidebar-search">
-	<Search />
-</div>
-
-<SidebarPersister>
-	<SidebarSublist sublist={sidebar} />
-</SidebarPersister>
-
-<div class="md:sl-hidden">
-	<MobileMenuFooter />
-</div>
+<nav class="tabs-mobile md:sl-hidden" aria-label="Sections">
+	{TABS.map((tab) => <a href={tab.href} aria-current={tab === active ? 'true' : undefined}>{tab.label}</a>)}
+</nav>
+<SidebarPersister><SidebarSublist sublist={group?.type === 'group' ? group.entries : sidebar} /></SidebarPersister>
+<div class="md:sl-hidden"><MobileMenuFooter /></div>
+<script>
+	// The API and model trees are long: keep the current page in view.
+	document.querySelector('#starlight__sidebar [aria-current="page"]')?.scrollIntoView({ block: 'center' });
+</script>

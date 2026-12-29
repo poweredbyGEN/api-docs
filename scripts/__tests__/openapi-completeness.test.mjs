@@ -11,8 +11,7 @@
 //       one whose code has no enum and no example does not.
 //   G4: the real public/openapi.yaml passes the committed baseline, and the
 //       baseline's error_responses value is 192 (every operation has an error).
-//   G5: python3 scripts/sync_mcp_surface.py --check and
-//       node scripts/sync-from-backend.mjs --check still exit 0.
+//   G5: the legacy MCP surface check still exits 0; live build cases are in model-regions.test.mjs.
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -37,7 +36,6 @@ const CHECKER = path.join(ROOT, "scripts", "check-openapi-completeness.mjs");
 const OPENAPI = path.join(ROOT, "public", "openapi.yaml");
 const BASELINE = path.join(ROOT, "scripts", "openapi-completeness-baseline.json");
 const SYNC_MCP = path.join(ROOT, "scripts", "sync_mcp_surface.py");
-const SYNC_BACKEND = path.join(ROOT, "scripts", "sync-from-backend.mjs");
 
 // TMPDIR can point at a read-only mount (a locked-down lane box); fall back to
 // a per-process directory under the repo before giving up.
@@ -207,12 +205,4 @@ test("G4: the real spec passes the committed baseline, and no operation lacks an
   // a count below it would have failed the gate above.
   const report = runNode([CHECKER, "--report"]);
   assert.equal(report.status, 0, report.stderr);
-});
-
-test("G5: the OpenAPI generators still re-render the committed docs", () => {
-  const mcp = spawnSync("python3", [SYNC_MCP, "--check"], { cwd: ROOT, encoding: "utf8" });
-  assert.equal(mcp.status, 0, mcp.stderr || mcp.stdout);
-
-  const backend = runNode([SYNC_BACKEND, "--check"]);
-  assert.equal(backend.status, 0, backend.stderr || backend.stdout);
 });

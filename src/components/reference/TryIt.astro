@@ -1,0 +1,70 @@
+---
+const { page } = Astro.props;
+const inputs = page.parameters ?? [];
+const config = { method: page.method.toUpperCase(), url: page.server + page.route };
+---
+<button type="button" class="try-open" data-try-open>Try it</button>
+<dialog class="try" data-try data-config={JSON.stringify(config)} aria-label={`Try ${page.title}`}>
+	<form method="dialog">
+		<header><strong>{page.title}</strong><button type="submit" value="close" formnovalidate aria-label="Close">Close</button></header>
+		<div class="try-body">
+			<label>API key<input type="password" name="key" autocomplete="off" placeholder="gen_pat_…" /></label>
+			{inputs.map((p) => (
+				<label>{p.name}{p.required ? '' : ' (optional)'}<input type="text" name={p.name} data-in={p.in} required={p.required} /></label>
+			))}
+			{page.body !== undefined && <label>Body<textarea name="body" rows="12" spellcheck="false">{JSON.stringify(page.body, null, 2)}</textarea></label>}
+			{page.method !== 'get' && <p class="try-warn">This sends a real request to your account. Generation uses credits.</p>}
+			<button type="button" class="try-send" data-try-send>Send request</button>
+			<pre data-try-result aria-live="polite" hidden></pre>
+		</div>
+	</form>
+</dialog>
+<script>
+	// The key stays in this page's memory: never stored, never put in a URL.
+	document.querySelectorAll<HTMLDialogElement>('[data-try]').forEach((dialog) => {
+		const { method, url } = JSON.parse(dialog.dataset.config!);
+		const form = dialog.querySelector('form')!;
+		const result = dialog.querySelector<HTMLElement>('[data-try-result]')!;
+		const send = dialog.querySelector<HTMLButtonElement>('[data-try-send]')!;
+		dialog.parentElement!.querySelector('[data-try-open]')!.addEventListener('click', () => {
+			// A fresh key per open: resending the same form replays, never double-charges.
+			const once = form.querySelector<HTMLInputElement>('[name="Idempotency-Key"]');
+			if (once) once.value = crypto.randomUUID();
+			dialog.showModal();
+		});
+		send.addEventListener('click', async () => {
+			if (!form.reportValidity()) return;
+			const data = new FormData(form);
+			const query = new URLSearchParams();
+			const headers: Record<string, string> = {};
+			let target = url;
+			form.querySelectorAll<HTMLInputElement>('[data-in]').forEach((input) => {
+				if (!input.value) return;
+				if (input.dataset.in === 'path') target = target.replace(`{${input.name}}`, encodeURIComponent(input.value));
+				else if (input.dataset.in === 'header') headers[input.name] = input.value;
+				else query.append(input.name, input.value);
+			});
+			if (query.size) target += `?${query}`;
+			send.disabled = true;
+			result.hidden = false;
+			result.textContent = 'Sending…';
+			try {
+				const body = data.get('body') as string | null;
+				if (body) JSON.parse(body);
+				const response = await fetch(target, {
+					method, credentials: 'omit',
+					headers: { ...headers, 'X-API-Key': String(data.get('key') ?? ''), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+					...(body ? { body } : {}),
+				});
+				const text = await response.text();
+				let shown = text;
+				try { shown = JSON.stringify(JSON.parse(text), null, 2); } catch {}
+				result.textContent = `${response.status} ${response.statusText}\n\n${shown}`;
+			} catch (error) {
+				result.textContent = `Request failed: ${(error as Error).message}`;
+			} finally {
+				send.disabled = false;
+			}
+		});
+	});
+</script>

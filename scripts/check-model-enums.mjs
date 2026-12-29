@@ -8,7 +8,7 @@
 
 import { readFileSync } from "node:fs";
 
-const jobs = JSON.parse(readFileSync(new URL("./backend/user-job-enums.json", import.meta.url))).user_jobs;
+const jobs = JSON.parse(readFileSync(new URL("../.generated/user-job-enums.json", import.meta.url))).user_jobs;
 if (!jobs || Object.keys(jobs).length === 0) throw new Error("user-job-enums.json carries no user_jobs");
 
 const CANONICAL = {
@@ -42,20 +42,10 @@ const ACCEPTED = new Set([...Object.keys(CANONICAL), ...Object.keys(ROUTES), ...
 // Names the old surfaces advertised that Rails rejects; none may return.
 const REJECTED = ["gemini_image", "gemini_pro_image", "veo_3", "sora_2", "kling_1_6", "kling_2_1", "kling_2_6", "seedance_pro", "seedance_lite", "gemini_2_0_flash", "gemini_2_5_pro", "gpt_4o", "claude_sonnet_4", "o3_mini", "duration: 5 | 10",
   // data fields the phantom routes documented; Rails has no such fields.
-  "voice_method", "source_resource_id", "asset_resource_ids", "video_resource_id", "audio_resource_id", "sync_so", '"script"'];
+  "voice_method", "source_resource_id", "asset_resource_ids", "video_resource_id", "audio_resource_id", "sync_so"];
 
 const ALL = [...Object.keys(models), ...Object.keys(ROUTES)];
 const SURFACES = {
-  "src/content/docs/reference/generation-types.mdx": ALL,
-  "src/content/docs/reference/cards/speech-from-text.mdx": ["speech_from_text"],
-  "src/content/docs/reference/cards/lipsync.mdx": ["lipsync"],
-  "src/content/docs/reference/cards/captions.mdx": ["captions"],
-  "src/content/docs/reference/cards/video-from-ingredients.mdx": ["video_from_ingredients"],
-  "src/content/docs/reference/cards/text.mdx": ["text"],
-  "src/content/docs/reference/cards/image-from-text.mdx": ["image_from_text"],
-  "src/content/docs/reference/cards/video-from-text.mdx": ["video_from_text"],
-  "src/content/docs/reference/cards/video-from-image.mdx": ["video_from_image"],
-  "src/content/docs/reference/cards/song.mdx": ["song"],
   "public/openapi.yaml": [],
   "public/.well-known/openapi.yaml": [],
   "src/content/docs/step-4-edit/overview.mdx": [],

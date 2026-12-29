@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Rails is the source of truth and can change with no docs commit (a deploy, or
+  # a model row). Compare versions often; build only when they differ.
+  schedule:
+    - cron: "*/15 * * * *"
 
 permissions:
   contents: read
@@ -15,8 +19,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  freshness:
     runs-on: ubuntu-latest
+    outputs:
+      state: ${{ steps.check.outputs.state }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: check
+        env:
+          GEN_API_KEY: ${{ secrets.GEN_API_KEY }}
+        run: |
+          state=$(node scripts/check-live.mjs)
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: freshness
+    if: github.event_name != 'schedule' || needs.freshness.outputs.state == 'stale'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.built.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,19 +48,24 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Check documented model enums against Rails
+      - name: Build
+        # Rails is read at publication time; the served YAML never relies on a
+        # contract-sync snapshot. The existing workflow_dispatch also rebuilds
+        # after a Rails deploy without a docs commit.
+        env:
+          GEN_API_KEY: ${{ secrets.GEN_API_KEY }}
+        run: npm run build
+
+      - name: Test against the live contract
         run: npm test
 
-      - name: Check the OpenAPI MCP surface
-        run: python3 scripts/sync_mcp_surface.py --check
-
-      - name: Build
-        run: npx astro build
+      - id: built
+        run: echo "version=$(jq -er .version dist/contract.json)" >> "$GITHUB_OUTPUT"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
@@ -53,3 +82,14 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Prove the built contract version is live
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          for attempt in $(seq 1 20); do
+            live=$(curl -fsS "https://api.gen.pro/contract.json?t=$(date +%s)" | jq -r .version || true)
+            if [ "$live" = "$VERSION" ]; then exit 0; fi
+            sleep 15
+          done
+          echo "DOCS_NOT_LIVE built $VERSION, serving $live"; exit 1

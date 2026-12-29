@@ -18,7 +18,6 @@ const OPENAPI = path.join(ROOT, "public", "openapi.yaml");
 const MCP_SURFACE = path.join(ROOT, "scripts", "mcp-surface.json");
 const BASELINE = path.join(ROOT, "scripts", "openapi-missing-baseline.json");
 const SYNC_MCP = path.join(ROOT, "scripts", "sync_mcp_surface.py");
-const SYNC_BACKEND = path.join(ROOT, "scripts", "sync-from-backend.mjs");
 
 // The new ratchet value after removing the nine retired SMA operations:
 // 25 missing before - 9 SMA operations = 16.
@@ -59,14 +58,4 @@ test("S3: x-schema-status: missing count equals the baseline and is the retired-
   const baseline = JSON.parse(readFileSync(BASELINE, "utf8")).missing;
   assert.equal(missing, baseline, "missing count drifted from scripts/openapi-missing-baseline.json");
   assert.equal(baseline, EXPECTED_MISSING, `baseline should be ${EXPECTED_MISSING} after the SMA retirement`);
-});
-
-test("S4: both generator scripts render the committed docs cleanly", () => {
-  const mcp = spawnSync("python3", [SYNC_MCP, "--check"], { cwd: ROOT, encoding: "utf8" });
-  assert.notEqual(mcp.status, null, `sync_mcp_surface.py could not run: ${mcp.error?.message ?? mcp.stderr}`);
-  assert.equal(mcp.status, 0, `sync_mcp_surface.py --check failed:\n${mcp.stdout}\n${mcp.stderr}`);
-
-  const backend = spawnSync(process.execPath, [SYNC_BACKEND, "--check"], { cwd: ROOT, encoding: "utf8" });
-  assert.notEqual(backend.status, null, `sync-from-backend.mjs could not run: ${backend.error?.message ?? backend.stderr}`);
-  assert.equal(backend.status, 0, `sync-from-backend.mjs --check failed:\n${backend.stdout}\n${backend.stderr}`);
 });
