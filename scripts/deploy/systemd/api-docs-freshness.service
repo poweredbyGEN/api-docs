@@ -1,0 +1,13 @@
+[Unit]
+Description=GEN API docs: check hourly, republish when a source changed, alert #errors when that fails
+After=network-online.target gen-deployd.service
+OnFailure=api-docs-freshness-crashed.service
+
+[Service]
+Type=oneshot
+# KUMA_PUSH_URL: pinged only when the live docs are current.
+EnvironmentFile=/etc/api-docs-freshness.env
+Environment=HOME=/root
+ExecStart=/bin/bash /opt/gen-deployd/repos/api-docs/scripts/deploy/freshness.sh
+# The check waits up to 20 minutes for its own repair.
+TimeoutStartSec=2700

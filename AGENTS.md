@@ -47,10 +47,13 @@ or the generator script.
 ## How the site stays current
 
 The site publishes `/contract.json` with the Rails contract version it was built from.
-gen-deployd (target `api-docs`) runs `scripts/deploy/publish.sh` when `main` is green on Gitea: build,
-Cloudflare Pages project `gen-api-docs`, proof on `gen.pro/docs/api`, router. Every 15 minutes
-`api-docs-freshness.timer` on the deploy host runs `scripts/deploy/freshness.sh`: stale docs are
-republished; current docs ping Uptime Kuma, which alerts when the pings stop. No sync bot, no GitHub.
+gen-deployd (target `api-docs`) runs `scripts/deploy/publish.sh` when `main` moves: build, `npm test`,
+Cloudflare Pages project `gen-api-docs`, proof on `gen.pro/docs/api`, router. It does not wait for CI
+(`checks: mode: none`): the script tests before it publishes, and a red CI run once froze the docs.
+Every hour `api-docs-freshness.timer` (units in `scripts/deploy/systemd/`) runs `scripts/deploy/freshness.sh`:
+stale or failed docs are republished; if that does not help within 20 minutes, `scripts/deploy/alert.py`
+posts to Slack #errors and repeats every 3 hours. A good check pings Uptime Kuma, which alerts when the
+pings stop. No sync bot, no GitHub.
 
 ## Public docs rules
 

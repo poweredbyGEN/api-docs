@@ -1,16 +1,47 @@
 #!/usr/bin/env bash
-# Every 15 minutes (api-docs-freshness.timer on the deploy host): are the live docs built from
-# what Rails, the MCP and gen-ui serve now? Current pings the Uptime Kuma push check; stale
-# asks gen-deployd to publish. The alarm is the missing ping, so it also fires when this
-# timer, the deploy or a source is broken.
+# Every hour (api-docs-freshness.timer on the deploy host): are the live docs up, built from what Rails, the
+# Python services, the MCP and gen-ui serve now, and did the last publish land? A problem is repaired first
+# (publish again); one that survives the repair goes to Slack #errors (alert.py) and repeats until it is fixed.
+# A good check pings the Uptime Kuma push check, so the alarm also fires when this timer or its host is dead.
 set -euo pipefail
 export PATH=/opt/node24/bin:$PATH
 cd "$(dirname "$0")/../.."
-. scripts/deploy/keys.sh
-state=$(node scripts/check-live.mjs)
-echo "docs $state"
-if [ "$state" = current ]; then
+
+published() { # ok, busy or a reason
+  gen-deploy status | python3 -c '
+import json, sys
+t = json.load(sys.stdin)["api-docs"]
+phase, last = str(t.get("phase") or "idle"), str(t.get("last_status"))
+if not phase.startswith("idle"): print("busy: " + phase)
+elif last == "success": print("ok")
+else: print("the last publish ended " + last + " at " + str(t.get("last_sha"))[:8])'
+}
+check() { # sets problem; empty means healthy
+  problem=""
+  local out
+  if ! . scripts/deploy/keys.sh; then problem="the keys the check needs could not be read"; return; fi
+  if ! out=$(node scripts/check-live.mjs 2>&1); then problem="the docs or a source cannot be read: $(tail -n 1 <<<"$out")"; return; fi
+  if [ "$(tail -n 1 <<<"$out")" != current ]; then problem="the docs are out of date"; return; fi
+  out=$(published) || { problem="gen-deployd does not answer"; return; }
+  case "$out" in ok|busy:*) ;; *) problem=$out ;; esac
+}
+
+check
+if [ -n "$problem" ]; then
+  echo "docs problem: $problem; publishing again"
+  gen-deploy now api-docs >/dev/null || true
+  # A publish takes about 5 minutes. One bad reading never alerts: it has to survive this.
+  for _ in $(seq 1 "${REPAIR_CHECKS:-20}"); do
+    sleep "${REPAIR_WAIT:-60}"
+    check
+    [ -z "$problem" ] && break
+  done
+fi
+if [ -z "$problem" ]; then
+  echo "docs current"
+  python3 scripts/deploy/alert.py --clear
   curl -fsS -m 10 -o /dev/null "${KUMA_PUSH_URL:?}"
 else
-  gen-deploy now api-docs
+  echo "docs FAILED: $problem"
+  python3 scripts/deploy/alert.py "$problem"
 fi

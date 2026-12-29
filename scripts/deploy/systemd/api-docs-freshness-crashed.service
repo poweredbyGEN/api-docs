@@ -1,0 +1,7 @@
+[Unit]
+Description=GEN API docs: the hourly check itself failed
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/usr/bin/python3 /opt/gen-deployd/repos/api-docs/scripts/deploy/alert.py "the hourly docs check itself crashed"
