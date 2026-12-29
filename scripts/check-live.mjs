@@ -2,7 +2,7 @@
 // Is the published site built from what Rails, the Python services, the MCP and gen-ui serve now?
 // Prints current|stale; any unreadable side fails the run instead of passing.
 import { request } from "./lib/fetch.mjs";
-import { functionsVersion } from "./lib/mcp.mjs";
+import { functionsVersion, readMcp } from "./lib/mcp.mjs";
 import { servicesVersion } from "./lib/services.mjs";
 import { themeVersion } from "./lib/theme.mjs";
 const site = process.env.DOCS_URL ?? "https://gen.pro/docs/api";
@@ -19,6 +19,6 @@ const published = await read(`${site}/contract.json?t=${Date.now()}`).catch((err
   if (/HTTP 404/.test(error.message)) return null; // first publish
   throw error;
 });
-const [functions, theme, services] = await Promise.all([functionsVersion(key), themeVersion(), servicesVersion()]);
+const [functions, theme, services] = await Promise.all([readMcp(key).then(functionsVersion), themeVersion(), servicesVersion()]);
 const current = published?.version === live.version && published.functions === functions && published.theme === theme && published.services === services;
 process.stdout.write(current ? "current\n" : "stale\n");

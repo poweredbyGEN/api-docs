@@ -45,6 +45,8 @@ steps:
       - npm run build
       - npm test
       - node scripts/check-agent-id.mjs
+      # The build wrote the live schemas over the committed copy; the steps below check the committed one.
+      - git checkout -- public
 
   backend-drift:
     image: node:20-slim

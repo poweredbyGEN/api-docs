@@ -30,23 +30,26 @@ const hash = (value) => createHash("sha256").update(JSON.stringify(value)).diges
 
 const branchesOf = (key, domain) => discover(key, { domain, view: "actions" });
 
-// Every branch the public MCP advertises, by tool. Branches it answers to but never lists (old names, staff and
-// phone automation) are private, so only a listed one makes an API call public. gen_vidsheet_action lists card
-// actions instead of branches; gen_discover lists domains and views in its input schema.
-export async function publicBranches(key) {
-  const { tools } = await rpc(key, "tools/list", {});
+// One reading of what the public MCP advertises, shared by the version, the function pages and the public check.
+// Branches it answers to but never lists (old names, staff and phone automation) are private, so only a listed one
+// makes an API call public. gen_vidsheet_action lists card actions instead of branches; gen_discover lists its
+// domains, and says nothing of the views inside them (the route check in services.mjs covers a retired view).
+export async function readMcp(key) {
+  const tools = (await rpc(key, "tools/list", {})).tools.sort((a, b) => (a.name < b.name ? -1 : 1));
   const domains = tools.map(({ name }) => name.match(/^gen_(?!vidsheet|upload|discover)(\w+?)(_action)?$/)).filter((match) => match && (match[2] || ["characters", "generate", "analyze", "ask"].includes(match[1])));
-  const listed = Object.fromEntries(await Promise.all(domains.map(async ([tool, domain]) => [tool, (await branchesOf(key, domain)).branches.map((branch) => branch.action).sort()])));
-  const discover = tools.find(({ name }) => name === "gen_discover")?.inputSchema?.properties;
-  return { tools: tools.map(({ name }) => name), listed, domains: discover?.domain?.enum, views: discover?.view?.enum };
+  const branches = Object.fromEntries(await Promise.all(domains.map(async ([tool, domain]) => [tool, (await branchesOf(key, domain)).branches])));
+  return {
+    served: tools, branches, tools: tools.map(({ name }) => name),
+    listed: Object.fromEntries(Object.entries(branches).map(([tool, list]) => [tool, list.map((branch) => branch.action).sort()])),
+    domains: tools.find(({ name }) => name === "gen_discover")?.inputSchema?.properties?.domain?.enum?.toSorted(),
+  };
 }
 
-/** Is any MCP owner of this operation still advertised? */
-export function advertised({ mcp_owners: owners }, { tools, listed, domains, views }) {
-  if (!owners) return true;
-  return owners.some(({ tool, branch }) => {
+/** The MCP owners of this operation that are still advertised; an operation with none is not public. */
+export function advertised({ mcp_owners: owners = [] }, { tools, listed, domains }) {
+  return owners.filter(({ tool, branch }) => {
     if (!tools.includes(tool)) return false;
-    if (tool === "gen_discover" && domains && views) return branch.split("|").some((view) => { const [domain, name] = view.trim().split("."); return domains.includes(domain) && (!name || views.includes(name)); });
+    if (tool === "gen_discover") return !domains || branch.split("|").some((view) => domains.includes(view.trim().split(".")[0]));
     if (!listed[tool]) return true;
     // "schedule_post_<platform>" stands for one branch per platform.
     return (branch.match(/[a-z][a-z0-9_]+/g) ?? []).some((name) => listed[tool].some((live) => live === name || (name.endsWith("_") && live.startsWith(name))));
@@ -54,22 +57,19 @@ export function advertised({ mcp_owners: owners }, { tools, listed, domains, vie
 }
 
 /** Changes whenever the MCP adds, removes, re-specifies or re-describes a function. */
-export async function functionsVersion(key) {
-  const { tools } = await rpc(key, "tools/list", {});
-  const served = tools.filter((tool) => DOMAINS.some((d) => tool.name === `gen_${d}`));
+export function functionsVersion({ served: all, branches, listed, domains }) {
+  const served = all.filter((tool) => DOMAINS.some((d) => tool.name === `gen_${d}`));
   if (served.length !== DOMAINS.length) throw new Error("DOCS_MCP_TOOLS_MISSING");
-  const listed = await Promise.all(DOMAINS.map((domain) => branchesOf(key, domain)));
-  const actions = listed.flatMap(({ tool, branches }) => branches.map((b) => JSON.stringify([tool, b.action, b.summary, b.lifecycle?.spends_credits ?? null])));
-  const { listed: branches } = await publicBranches(key);
-  return hash([branches, served.map(({ name, description, inputSchema }) => [name, description, inputSchema]).sort(), actions.sort()]);
+  const actions = served.flatMap(({ name }) => branches[name].map((b) => JSON.stringify([name, b.action, b.summary, b.lifecycle?.spends_credits ?? null])));
+  return hash([listed, domains, served.map(({ name, description, inputSchema }) => [name, description, inputSchema]), actions.sort()]);
 }
 
-export async function readFunctions(key) {
-  const version = await functionsVersion(key);
+export async function readFunctions(key, mcp) {
+  const version = functionsVersion(mcp);
   const list = [];
   for (const domain of DOMAINS) {
-    const { tool, branches } = await branchesOf(key, domain);
-    const queue = [...branches];
+    const tool = `gen_${domain}`;
+    const queue = [...mcp.branches[tool]];
     await Promise.all(Array.from({ length: 6 }, async () => {
       for (let branch; (branch = queue.shift());) {
         const detail = await discover(key, { domain, view: "actions", target: branch.action });

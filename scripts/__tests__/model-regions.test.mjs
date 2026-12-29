@@ -192,8 +192,8 @@ test("a private or retired route leaves the docs; a login or a missing record ke
 });
 
 test("a call is public only through a branch the MCP advertises", () => {
-  const mcp = { tools: ["gen_task_action", "gen_publish_action", "gen_discover"], listed: { gen_task_action: ["pause"], gen_publish_action: ["schedule_post_x"] }, domains: ["agent"], views: ["list"] };
-  const via = (tool, branch) => advertised({ mcp_owners: [{ tool, branch }] }, mcp);
+  const mcp = { tools: ["gen_task_action", "gen_publish_action", "gen_discover"], listed: { gen_task_action: ["pause"], gen_publish_action: ["schedule_post_x"] }, domains: ["agent"] };
+  const via = (tool, branch) => advertised({ mcp_owners: [{ tool, branch }] }, mcp).length > 0;
   assert.ok(via("gen_task_action", "resume | pause") && via("gen_publish_action", "schedule_post_<platform>") && via("gen_discover", "agent.list"));
   assert.ok(!via("gen_task_action", "deliver_result") && !via("gen_gone_action", "pause") && !via("gen_discover", "aura.list"));
 });
@@ -211,5 +211,8 @@ test("a service schema is inlined, keeps property names and loses engineering no
   assert.deepEqual(Object.keys(taken.requestBody.properties).sort(), ["message", "tone", "webhook_url"]);
   assert.deepEqual(taken.requestBody.properties.tone, { type: "string", description: "Our words.", maxLength: 9 });
   assert.deepEqual(taken.held, ["billing_exempt", "run_group"]);
+  const nested = { type: "object", required: ["delivery"], properties: { delivery: { type: "object", required: ["email"], properties: { email: { type: "string" }, billing_exempt: { type: "boolean", description: "Internal worker only." } } } } };
+  const inside = serviceEntry({ requestBody: { content: { "application/json": { schema: nested } } }, responses: { 200: {} } }, spec);
+  assert.deepEqual(Object.keys(inside.requestBody.properties.delivery.properties), ["email"]); assert.deepEqual(inside.held, ["delivery.billing_exempt"]);
   assert.equal(serviceEntry({ responses: { 410: {} } }, spec), null);
 });

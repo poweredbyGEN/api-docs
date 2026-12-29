@@ -1094,6 +1094,13 @@ def merge_operation_schema(lines, schema_entry):
             ),
             len(out),
         )
+        if schema_entry.get("replaceResponse"):
+            # The status line and its description stay; the outdated content goes.
+            content = next((i for i in range(success_at + 1, end) if out[i].startswith("          content:")), None)
+            if content is not None:
+                stop = next((i for i in range(content + 1, end) if re.match(r"^          \S", out[i])), end)
+                del out[content:stop]
+                end -= stop - content
         if not any(re.search(r"schema:|\$ref:", line) for line in out[success_at:end]):
             insert_at = end
             while insert_at > success_at + 1 and not out[insert_at - 1].strip():
@@ -1690,7 +1697,7 @@ def render_live(bundle):
     contract = {**bundle["contract"], "vidsheet_operations": public_shape(bundle["contract"]["vidsheet_operations"])}
     services = bundle["services"]
     surface = [
-        {**entry, "summary": summary_for(entry["method"], entry["path"])}
+        {**entry, "summary": summary_for(entry["method"], entry["path"]), **services["owners"].get(f"{entry['method']} {entry['path']}", {})}
         for entry in read_json(SURFACE_FILE)["operations"]
         if f"{entry['method']} {entry['path']}" not in services["keys"]
     ]

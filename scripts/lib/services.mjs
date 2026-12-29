@@ -23,19 +23,20 @@ export function publicText(text) {
   return text.replace(/``/g, "`").replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/).filter((line) => !PRIVATE_WORDS.test(line)).join(" ");
 }
 
-export function inline(node, spec, open = []) {
-  if (Array.isArray(node)) return node.map((item) => inline(item, spec, open));
+// `gate(path)` decides each property of a request; without it every field passes.
+export function inline(node, spec, open = [], gate = null, at = "") {
+  if (Array.isArray(node)) return node.map((item) => inline(item, spec, open, gate, at));
   if (!node || typeof node !== "object") return node;
   if (node.$ref) {
     if (open.includes(node.$ref)) return { type: "object" };
     const target = node.$ref.replace(/^#\//, "").split("/").reduce((value, name) => value?.[name], spec);
     if (!target) throw new Error(`DOCS_SERVICE_REF_MISSING ${node.$ref}`);
-    return inline(target, spec, [...open, node.$ref]);
+    return inline(target, spec, [...open, node.$ref], gate, at);
   }
   // Pydantic writes an optional field as anyOf [X, null].
   if (node.anyOf?.length === 2 && node.anyOf.some((arm) => arm.type === "null")) {
     const { anyOf, ...rest } = node;
-    const arm = inline(anyOf.find((item) => item.type !== "null"), spec, open);
+    const arm = inline(anyOf.find((item) => item.type !== "null"), spec, open, gate, at);
     const own = inline(rest, spec, open);
     return typeof arm.type === "string" ? { ...arm, ...own, type: [arm.type, "null"], ...(arm.enum ? { enum: [...arm.enum, null] } : {}) } : { ...own, anyOf: [arm, { type: "null" }] };
   }
@@ -45,7 +46,8 @@ export function inline(node, spec, open = []) {
     if (name === "description" && typeof value === "string") { if (node.properties) continue; const text = publicText(value); if (text) out.description = text; continue; } // on an object it is the class docstring
     if (name === "default" && value === null) continue;
     // Property names are data: a field called "title" or "description" stays.
-    out[name] = ["properties", "$defs"].includes(name) ? Object.fromEntries(Object.entries(value).map(([field, schema]) => [field, inline(schema, spec, open)])) : inline(value, spec, open);
+    out[name] = ["properties", "$defs"].includes(name) ? Object.fromEntries(Object.entries(value).filter(([field, schema]) => !gate || !at || name !== "properties" || gate(`${at}.${field}`, schema, node.required?.includes(field)))
+        .map(([field, schema]) => [field, inline(schema, spec, open, gate, at ? `${at}.${field}` : field)])) : inline(value, spec, open, gate, at);
   }
   return out;
 }
@@ -71,20 +73,27 @@ const rawFields = (schema, spec, seen = []) => {
 };
 
 function requestBody(live, spec, ours, documented, site, held) {
-  const liveFields = collect(inline(live, spec)); const admitted = rawFields(live, spec);
-  const base = ours ?? documented; const known = collect(resolve(base, site));
+  // The same rule holds inside a field: gate() sees every nested one.
+  const inner = new Set();
+  const liveFields = collect(inline(live, spec, [], (path, field, required) => admits(field, required) || (inner.add(path), false)));
+  const admitted = rawFields(live, spec);
+  const written = ours ?? documented; const known = collect(resolve(written, site));
+  // A shared definition is spelled out here only when the service takes more than it says.
+  const base = written?.$ref ? resolve(written, site) : written;
   // Broken references hide a documented body's fields; its own list still says which ones were reviewed.
   const listed = new Set([...Object.keys(known), ...Object.keys(base?.properties ?? {})]);
   const fresh = Object.keys(liveFields).filter((name) => !listed.has(name));
   const added = fresh.filter((name) => admitted[name]); held.push(...fresh.filter((name) => !admitted[name]));
   if (base && !base.properties) return undefined; // composed by hand; the build output shows what it lacks
+  if (written?.$ref && !added.length) return undefined;
+  const taken = (name) => { held.push(...[...inner].filter((path) => path.startsWith(`${name}.`))); return liveFields[name]; };
   const properties = {};
   for (const [name, field] of Object.entries(base?.properties ?? {})) {
     if (!liveFields[name]) { if (live.additionalProperties === true) properties[name] = field; continue; }
     const limits = Object.fromEntries(LIMITS.filter((limit) => liveFields[name][limit] !== undefined).map((limit) => [limit, liveFields[name][limit]]));
-    properties[name] = resolve(field, site) ? (field.$ref ? field : { ...field, ...limits }) : liveFields[name];
+    properties[name] = resolve(field, site) ? (field.$ref ? field : { ...field, ...limits }) : taken(name);
   }
-  for (const name of added) properties[name] = liveFields[name];
+  for (const name of added) properties[name] = taken(name);
   const required = inline(live, spec).required ?? base?.required;
   return { ...base, type: "object", ...(required ? { required: required.filter((name) => properties[name]) } : {}), properties };
 }
@@ -107,9 +116,25 @@ export function serviceEntry(operation, spec, ours, documented, site) {
   } else if (!operation.requestBody) entry.noRequestBody = true;
   const response = inline(jsonSchema(success), spec);
   if (typed(response)) {
-    // Keep our wording for a field the service leaves undescribed.
-    for (const [name, field] of Object.entries(response.properties ?? {})) field.description ??= ours?.response?.properties?.[name]?.description;
-    entry.response = JSON.parse(JSON.stringify(response));
+    // The request rule holds for answers too: once the docs describe a call, a new field that nobody described for
+    // callers is held back. A call documented for the first time shows its whole answer.
+    const shown = [ours?.response, ...Object.entries(documented?.responses ?? {}).filter(([code]) => /^2/.test(code)).map(([, item]) => jsonSchema(item))].map((item) => collect(resolve(item, site)));
+    const words = Object.assign({}, ...shown);
+    const admitted = rawFields(jsonSchema(success), spec); const hidden = new Set();
+    const strip = (schema) => {
+      for (const arm of ["allOf", "anyOf", "oneOf"].flatMap((name) => schema[name] ?? [])) strip(arm);
+      for (const [name, field] of Object.entries(schema.properties ?? {})) {
+        if (Object.keys(words).length && !words[name] && !admitted[name]) { delete schema.properties[name]; schema.required = schema.required?.filter((item) => item !== name); hidden.add(`<${name}`); }
+        else if (words[name]?.description) field.description ??= words[name].description;
+      }
+      return schema;
+    };
+    entry.response = strip(JSON.parse(JSON.stringify(response)));
+    held.push(...hidden);
+    // Our own success schema stays while it agrees with the service. One that promises a field the service never
+    // returns, or lacks one of its alternatives, is replaced.
+    const returned = collect(entry.response); const seeded = shown.at(-1) ?? {};
+    entry.replaceResponse = Object.keys(returned).length > 0 && (Object.keys(seeded).some((name) => !returned[name]) || Object.keys(returned).some((name) => !words[name]));
   }
   return entry;
 }
@@ -143,13 +168,17 @@ export async function askRoute(base, { method, path }) {
 }
 
 export async function readServices(surface, { rails, ours, documented, mcp }) {
-  const entries = {}; const dropped = {};
+  const entries = {}; const dropped = {}; const owners = {};
   const servers = [...new Set(surface.map((item) => item.server))].filter((server) => PYTHON[server]);
   const read = await readSpecs(servers);
   const specs = Object.fromEntries(read.map(({ server, spec }) => [server, spec]));
   const waiting = [];
   for (const item of surface) {
-    if (!advertised(item, mcp)) { dropped[keyOf(item)] = "not in the public MCP"; continue; }
+    const live = item.mcp_owners ? advertised(item, mcp) : [{ tool: item.mcp_tool, branch: item.mcp_branch }];
+    if (!live.length) { dropped[keyOf(item)] = "not in the public MCP"; continue; }
+    // Never name a branch that left the MCP when another one still serves the call.
+    if (!live.some(({ tool }) => tool === item.mcp_tool)) owners[keyOf(item)] = { mcp_tool: live[0].tool, mcp_branch: live[0].branch };
+    else if (live.length < (item.mcp_owners?.length ?? 1)) owners[keyOf(item)] = { mcp_tool: item.mcp_tool, mcp_branch: live.filter(({ tool }) => tool === item.mcp_tool).map(({ branch }) => branch).join(" | ") };
     const spec = specs[item.server];
     if (!spec) { waiting.push(item); continue; }
     const path = Object.keys(spec.paths).find((name) => shape(name) === shape(PYTHON[item.server][1] + item.path) && spec.paths[name][item.method.toLowerCase()]);
@@ -168,5 +197,5 @@ export async function readServices(surface, { rails, ours, documented, mcp }) {
   const names = Object.entries(dropped).map(([name, why]) => `${name} (${why})`);
   if (names.length > MOST_DROPPED) throw new Error(`DOCS_ROUTES_VANISHED ${names.join(", ")}`);
   const held = Object.entries(entries).filter(([, entry]) => entry.held.length).map(([name, entry]) => `${name}: ${entry.held.join(", ")}`);
-  return { entries, held, dropped: names, keys: Object.keys(dropped), version: versionOf(read) };
+  return { entries, owners, held, dropped: names, keys: Object.keys(dropped), version: versionOf(read) };
 }

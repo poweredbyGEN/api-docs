@@ -27,7 +27,7 @@ Still hand-kept until Rails declares them: `scripts/openapi-operations.json` and
 
 A public call can still take private fields. A request field is published only when the docs already cover
 it, the call requires it, or the service describes it for callers without naming internals (tickets, Rails,
-workers). Everything else is held back and listed in the build output. To publish one, describe it in the
+workers), at every depth, and the same holds for new fields in an answer. Everything else is held back and listed in the build output. To publish one, describe it in the
 service; until then, in `scripts/operation-schemas.json`.
 
 Schemas for agent, agent-core and python come from each service's live `/openapi.json`; the committed

@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { request } from "./lib/fetch.mjs";
-import { publicBranches, readFunctions } from "./lib/mcp.mjs";
+import { readFunctions, readMcp } from "./lib/mcp.mjs";
 import { readServices } from "./lib/services.mjs";
 import { readTheme } from "./lib/theme.mjs";
 import { parseYaml } from "./check-openapi-completeness.mjs";
@@ -120,13 +120,14 @@ async function main() {
   const contract = await readPart(base, "public_contract", key);
   const characters = await readPart(base, "characters_api_schema", key);
   const checking = args.includes("--check");
-  const [theme, functions] = checking ? [] : await Promise.all([readTheme(), readFunctions(key)]);
+  const mcp = await readMcp(key);
+  const [theme, functions] = checking ? [] : await Promise.all([readTheme(), readFunctions(key, mcp)]);
   validate(contract, characters);
   const current = readFileSync(path.join(ROOT, OUTPUTS[0]), "utf8");
   // Reuse the path renderer, passing live values in memory. Render once from the
   // canonical file; .well-known is a byte copy, never another rendering path.
   const services = await readServices(readJson("scripts/mcp-surface.json").operations, {
-    rails: base.replace(/\/contracts$/, ""), ours: readJson("scripts/operation-schemas.json"), documented: parseYaml(current), mcp: await publicBranches(key),
+    rails: base.replace(/\/contracts$/, ""), ours: readJson("scripts/operation-schemas.json"), documented: parseYaml(current), mcp,
   });
   if (services.dropped.length) process.stdout.write(`Not public any more, left out: ${services.dropped.join(", ")}\n`);
   if (services.held.length) process.stdout.write(`Fields the services accept but do not describe for callers, not published:\n  ${services.held.join("\n  ")}\n`);

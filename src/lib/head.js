@@ -29,6 +29,7 @@
 		var where = /(^|\.)gen\.pro$/.test(location.hostname) ? '; Domain=gen.pro; Secure' : '';
 		['gen-theme', 'gen-theme-resolved'].forEach(function (name) { document.cookie = name + '=' + picked + '; Path=/; Max-Age=31536000; SameSite=Lax' + where; });
 		try { localStorage.setItem('gen-theme', picked); } catch (e) { /* the cookie is enough */ }
+		follow();
 	});
 	if (location.hostname !== 'gen.pro') return;
 	// GA4 and otag, as on every gen.pro page. otag copies every gtag call: never send an event to both.

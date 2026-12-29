@@ -4611,9 +4611,30 @@ paths:
                               type: "array"
                             - type: "null"
                         preferences:
-                          anyOf:
-                            - $ref: "#/components/schemas/RecurringJobDeliveryPreferences"
-                            - type: "null"
+                          type:
+                            - "object"
+                            - "null"
+                          properties:
+                            notify_on:
+                              type:
+                                - "array"
+                                - "null"
+                              items:
+                                type: "string"
+                                enum:
+                                  - "completed"
+                                  - "failed"
+                              description: "Which run results send an alert."
+                            include:
+                              type:
+                                - "array"
+                                - "null"
+                              items:
+                                type: "string"
+                                enum:
+                                  - "summary"
+                                  - "links"
+                              description: "Extra sections to add to the message."
                       type: "object"
                     - type: "null"
                 status:
@@ -4641,7 +4662,45 @@ paths:
                               - "update_track"
                             default: "update_element"
                           target:
-                            $ref: "#/components/schemas/AutomationActionTarget"
+                            type: "object"
+                            required:
+                              - "kind"
+                            description: "What the step changes. Send the name as well as the id where both exist, so a missing target can be reported by name."
+                            properties:
+                              kind:
+                                type: "string"
+                                enum:
+                                  - "cell"
+                                  - "column"
+                                  - "layer"
+                                  - "global"
+                                  - "track"
+                              name:
+                                type:
+                                  - "string"
+                                  - "null"
+                                minLength: 1
+                                maxLength: 200
+                              cell_id:
+                                type:
+                                  - "integer"
+                                  - "null"
+                                description: "The cell to change."
+                              layer_id:
+                                type:
+                                  - "integer"
+                                  - "null"
+                                description: "The layer to change."
+                              track_row_index:
+                                type:
+                                  - "integer"
+                                  - "null"
+                                description: "The timeline track to change."
+                              row_id:
+                                type:
+                                  - "integer"
+                                  - "null"
+                                description: "The row to change."
                           update_with:
                             type: "string"
                             maxLength: 4000
