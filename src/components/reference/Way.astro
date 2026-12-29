@@ -1,0 +1,60 @@
+---
+// One way to run something: endpoint, inputs, examples.
+import { at } from '../../lib/base.mjs';
+import { normalize } from '../../lib/reference.mjs';
+import Icon from '../Icon.astro';
+import CodePanel from './CodePanel.astro';
+import Field from './Field.astro';
+import TryIt from './TryIt.astro';
+const { page, id, hidden = false, inputsAt } = Astro.props;
+const params = page.parameters ?? [];
+const groups = [['Path parameters', 'path'], ['Query parameters', 'query'], ['Headers', 'header']]
+	.map(([label, where]) => [label, params.filter((p) => p.in === where)] as const).filter(([, list]) => list.length);
+const body = page.inputSchema ?? (page.bodySchema && normalize(page.bodySchema));
+const ok = page.responses.find((r) => r.status.startsWith('2'));
+const okSchema = page.kind === 'operation' && ok?.schema && normalize(ok.schema);
+const responseTabs = page.responses.map((r) => ({ label: r.status, lang: 'json', code: JSON.stringify(r.example === undefined ? { status: r.description } : r.example, null, 2) }));
+const runs = page.kind !== 'operation' && page.method !== 'mcp';
+---
+<div class="way" data-way={id} hidden={hidden} data-pagefind-ignore={hidden ? '' : undefined}>
+	<div class="way-main">
+		<slot />
+		<div class="endpoint">
+			<span class={`verb verb-${page.method}`}>{page.method.toUpperCase()}</span>
+			<code><span class="host">{new URL(page.server).origin}</span><span>{new URL(page.server).pathname.replace(/\/$/, '')}</span>{page.route}</code>
+			{page.method !== 'mcp' && <TryIt page={page} />}
+		</div>
+		{page.deprecated && <p class="note">This endpoint is deprecated.</p>}
+		<section>
+			<h2>Authorization <span class="aside">header</span></h2>
+			{page.method === 'mcp'
+				? <p class="after">Connect GEN to your AI app once, then ask for this or call the tool yourself. <a href={at('/guides/mcp/')}>Connect over MCP</a></p>
+				: <Field name="X-API-Key" schema={{ type: 'string' }} required description="Your GEN API key. Send it in the request header." />}
+		</section>
+		{groups.map(([label, list]) => <section><h2>{label}</h2>{list.map((p) => <Field name={p.name} schema={p.schema ?? {}} required={p.required} description={p.description} />)}</section>)}
+		{body?.properties && Object.keys(body.properties).length > 0 && (
+			<section>
+				<h2>{page.kind === 'operation' ? 'Body' : 'Inputs'} <span class="aside">{inputsAt ?? 'application/json'}</span></h2>
+				{Object.entries(body.properties).map(([name, schema]) => <Field name={name} schema={schema} required={body.required?.includes(name)} conditional={page.conditional?.includes(name)} />)}
+			</section>
+		)}
+		{runs && (
+			<section>
+				<h2>Get the result</h2>
+				<p class="after">This runs in the background. The response gives you a job. Check it until it finishes. Generation uses credits.</p>
+				<a class="link-card" href={at('/endpoints/generations/get-generation/')}><span class="verb verb-get">GET</span><strong>Get generation status</strong><Icon name="right" /></a>
+			</section>
+		)}
+		{okSchema && (okSchema.properties || okSchema.items) && (
+			<section>
+				<h2>Response <span class="aside">{ok.status}</span></h2>
+				{okSchema.properties ? Object.entries(okSchema.properties).map(([name, schema]) => <Field name={name} schema={schema} />) : <Field name="items" schema={okSchema} />}
+			</section>
+		)}
+		<slot name="end" />
+	</div>
+	<aside class="way-side" aria-label="Examples">
+		<CodePanel title="Request" group="lang" tabs={page.samples} />
+		{responseTabs.length > 0 && <CodePanel title="Response" tabs={responseTabs} />}
+	</aside>
+</div>

@@ -98,7 +98,7 @@ curl -s -X PATCH "https://api.gen.pro/v1/agents/$AGENT_ID/core" \
 }
 ```
 
-You can also set sections one at a time by calling `PATCH /core` with only that section in the body. Use the [Agent Core reference](/api/#agent-core) for field shapes and [Agent Voice reference](/api/#agent-voice) for voice library + design + cloning.
+You can also set sections one at a time by calling `PATCH /core` with only that section in the body. Use the [Agent Core reference](/endpoints/#agent-core) for field shapes and [Agent Voice reference](/endpoints/#agent-voice) for voice library + design + cloning.
 
 **Verify by reading back:**
 
@@ -181,16 +181,16 @@ curl -s -X POST "https://api.gen.pro/v1/vidsheet/$ENGINE_ID/cells/$CELL_ID/rende
   -H "X-API-Key: $GEN_API_KEY" | jq
 ```
 
-See the [Content Resources guide](/api/#content-resources) for downloading the rendered output and the [Publishing reference](/reference/publishing/) for pushing it to social.
+See the [Content Resources guide](/endpoints/#content-resources) for downloading the rendered output and the [Publishing reference](/reference/publishing/) for pushing it to social.
 
 ## What's next?
 
-<LinkCard title="Agent Core reference" href="/api/#agent-core" description="Full field reference for identity, overview, personality, inspiration, voice, look, accounts." />
+<LinkCard title="Agent Core reference" href="/endpoints/#agent-core" description="Full field reference for identity, overview, personality, inspiration, voice, look, accounts." />
 
-<LinkCard title="Agent Voice reference" href="/api/#agent-voice" description="Voice library, 4-step voice design, audio cloning, TTS preview." />
+<LinkCard title="Agent Voice reference" href="/endpoints/#agent-voice" description="Voice library, 4-step voice design, audio cloning, TTS preview." />
 
 <LinkCard title="Content Ideas" href="/guides/content-ideas/" description="The async run + conversation model, idea refinement, long-term preferences." />
 
 <LinkCard title="Install the GEN MCP" href="/guides/mcp/" description="Point your MCP client at the hosted GEN server." />
 
-<LinkCard title="Full API reference" href="/api/" description="Every endpoint on api.gen.pro + agent.gen.pro." />
+<LinkCard title="Full API reference" href="/endpoints/" description="Every endpoint on api.gen.pro + agent.gen.pro." />

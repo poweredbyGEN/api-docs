@@ -1,0 +1,8 @@
+---
+// Figma icon files, drawn as a mask so one file takes the theme's colour in light and dark.
+const files = import.meta.glob('../assets/ui/*.svg', { query: '?url&no-inline', import: 'default', eager: true });
+const { name, size = 16 } = Astro.props;
+const file = files[`../assets/ui/${name}.svg`];
+if (!file) throw new Error(`ICON_MISSING ${name}`);
+---
+<span class="ic" aria-hidden="true" style={`--i:url("${file}");width:${size}px;height:${size}px`}></span>

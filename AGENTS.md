@@ -37,3 +37,12 @@ differ, and fails if the new version is not live afterwards. No sync bot is invo
 
 - No prices or credit amounts. Say "uses credits".
 - No internal hosts, ticket numbers or vendor internals.
+
+## Site shape (mav 2026-12-28)
+
+- Lives at `gen.pro/docs/api` (`src/lib/base.mjs` owns the base). `gen.pro/api` is the app's API keys page: never take it.
+- Models tab lists image and video model names by default. Each such model shows the creation card first, the direct call (`POST /v1/user_jobs`) second. Job types come from the live `creation_card_matrix.jobs`.
+- Functions come from the live public MCP (`scripts/lib/mcp.mjs`). `scripts/function-copy.json` only words or hides them; a new function appears without an edit.
+- Say "video editor", never "Vidsheet", in prose. `src/lib/wording.mjs` applies it; paths and field names keep their real spelling.
+- Colours come only from gen-ui (`scripts/lib/theme.mjs`). Local build: `GEN_UI_DIR=<gen-ui checkout> npm run build`; CI uses `GITEA_NPM_TOKEN`.
+- `scripts/check-dist.mjs` fails the build on a broken link, missing search files or old wording.

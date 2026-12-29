@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Is the published site built from the contract Rails serves now?
+// Is the published site built from what Rails, the MCP and gen-ui serve now?
 // Prints current|stale; any unreadable side fails the run instead of passing.
+import { functionsVersion } from "./lib/mcp.mjs";
+import { themeVersion } from "./lib/theme.mjs";
 const site = process.env.DOCS_URL ?? "https://api.gen.pro";
 const contracts = process.env.GEN_CONTRACTS_URL ?? "https://api.gen.pro/v1/contracts";
 const key = process.env.GEN_API_KEY;
@@ -15,5 +17,6 @@ const published = await read(`${site}/contract.json?t=${Date.now()}`).catch((err
   if (/HTTP 404/.test(error.message)) return null; // first publish
   throw error;
 });
-const current = published?.version === live.version;
+const [functions, theme] = await Promise.all([functionsVersion(key), themeVersion()]);
+const current = published?.version === live.version && published.functions === functions && published.theme === theme;
 process.stdout.write(current ? "current\n" : "stale\n");

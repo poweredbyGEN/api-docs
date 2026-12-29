@@ -1,14 +1,16 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { modelsSidebar } from '../../lib/reference.mjs';
+import { at } from '../../lib/base.mjs';
+import { capabilities } from '../../lib/reference.mjs';
 ---
-<StarlightPage frontmatter={{ title: 'Models', description: 'Every model GEN can run through the API, with its exact inputs and options.', tableOfContents: false, editUrl: false }}>
-	<p>Every model available through the API today. Each page lists the exact inputs and options it accepts, with a request you can run.</p>
+<StarlightPage frontmatter={{ title: 'Models', description: 'Every model and tool you can run with GEN, with its exact inputs and a request you can copy.', tableOfContents: false, editUrl: false }}>
 	<div class="not-content">
-		{modelsSidebar.map((group) => (
+		{capabilities.map((group) => (
 			<section class="index-group">
-				<h2>{group.label}</h2>
-				<ul class="index-list">{(group.items ?? [group]).map((item) => <li><a href={item.link}>{item.label}</a></li>)}</ul>
+				<h2 id={group.id}>{group.label}</h2>
+				<div class="tiles">{group.items.flatMap((item) => item.items
+					? [<div class="tile"><strong>{item.label}</strong><p>{item.items.slice(0, 6).map((child) => <a href={at(child.link)}>{child.label}</a>)}{item.items.length > 6 && <span>and {item.items.length - 6} more in the menu</span>}</p></div>]
+					: [<a class="tile" href={at(item.link)}><strong>{item.label}</strong></a>])}</div>
 			</section>
 		))}
 	</div>

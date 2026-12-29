@@ -1,0 +1,18 @@
+---
+// The marketing footer. The country picker does nothing on gen.pro, so its place holds the theme choice.
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import logo from '../assets/ui/footer-logo.svg?url&no-inline';
+const COLUMNS = [
+	['Legal', [['Terms of Conditions', 'https://gen.pro/terms-of-use/'], ['Privacy Policy', 'https://gen.pro/privacy-policy/']]],
+	['Company', [['Blog', 'https://gen.pro/blog/'], ['GEN skill.md', 'https://gen.pro/skill.md'], ['Help Center', 'https://gen.pro/docs']]],
+	['Social', [['Instagram', 'https://www.instagram.com/gendotpro'], ['LinkedIn', 'https://www.linkedin.com/company/gendotpro'], ['X/Twitter', 'https://x.com/gendotpro'], ['TikTok', 'https://www.tiktok.com/@gendotpro']]],
+] as const;
+---
+<footer class="foot" data-pagefind-ignore>
+	<div class="foot-ruler" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <span style={`left:${i * 101}px`} class:list={{ on: i > 4 && i < 8 }}>{i ? `${i}s` : '0'}</span>)}</div>
+	<div class="foot-cols">
+		{COLUMNS.map(([title, links]) => <section><h2>{title}</h2>{links.map(([label, href]) => <a href={href}>{label}</a>)}</section>)}
+	</div>
+	<div class="foot-theme"><ThemeSelect /></div>
+	<div class="foot-end"><img src={logo} alt="GEN" width="63" height="24" /><span>©{new Date().getFullYear()} Limitless Labs</span><span>Made with 💜 in California</span></div>
+</footer>

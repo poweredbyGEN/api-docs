@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "npm run sync && astro build",
+    "build": "npm run sync && astro build && node scripts/check-dist.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "test": "node scripts/check-model-enums.mjs && node scripts/check-mdx-tables.mjs && node scripts/check-mcp-install.mjs && node scripts/check-openapi-completeness.mjs && node scripts/check-llms-canonical.mjs && node --test operations/gen-api-docs-router.test.mjs && node --test tests/test_mcp_snapshot_registry.test.mjs && node --test scripts/__tests__/model-regions.test.mjs",

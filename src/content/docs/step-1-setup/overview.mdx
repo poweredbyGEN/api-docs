@@ -12,7 +12,7 @@ The whole setup is a single PATCH to **Agent Core**. Every field maps 1:1 to how
 ## Prerequisites
 
 - A GEN account at [gen.pro](https://gen.pro)
-- An [API key](/api/#api-keys)
+- An [API key](/endpoints/#api-keys)
 - An organization (workspace) with active GEN credits
 
 ## The one call that sets everything up
@@ -45,7 +45,7 @@ curl -X PATCH "https://api.gen.pro/v1/agents/$AGENT_ID/core" \
   }'
 ```
 
-Returns `200 OK` on full success, or `207 Multi-Status` with per-section results if any one section fails. See the [Agent Core reference](/api/#agent-core) for every field.
+Returns `200 OK` on full success, or `207 Multi-Status` with per-section results if any one section fails. See the [Agent Core reference](/endpoints/#agent-core) for every field.
 
 ## Three distinctions that trip people up
 
@@ -69,10 +69,10 @@ Stuffing a 3000-char persona into `description` returns 422 by design.
 Agent Core accepts a `default_user_voice` pointing at any voice in the library. To create a new voice, use the 4-step prompt-based design flow, clone from an audio sample, or connect an ElevenLabs API key.
 
 <CardGrid>
-  <LinkCard title="Voice Design" href="/api/#agent-voice" description="Design voices from text, clone from audio, or connect ElevenLabs. Preview and save." />
-  <LinkCard title="Agent Core reference" href="/api/#agent-core" description="Every field, the per-section 207 response, validation rules." />
-  <LinkCard title="Organizations & Workspaces" href="/api/#organizations" description="Workspace membership, credit balance, ownership." />
-  <LinkCard title="API Keys" href="/api/#api-keys" description="Create, rotate, revoke Personal Access Tokens." />
+  <LinkCard title="Voice Design" href="/endpoints/#agent-voice" description="Design voices from text, clone from audio, or connect ElevenLabs. Preview and save." />
+  <LinkCard title="Agent Core reference" href="/endpoints/#agent-core" description="Every field, the per-section 207 response, validation rules." />
+  <LinkCard title="Organizations & Workspaces" href="/endpoints/#organizations" description="Workspace membership, credit balance, ownership." />
+  <LinkCard title="API Keys" href="/endpoints/#api-keys" description="Create, rotate, revoke Personal Access Tokens." />
 </CardGrid>
 
 ## What Step 1 unlocks

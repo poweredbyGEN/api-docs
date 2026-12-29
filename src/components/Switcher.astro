@@ -1,0 +1,8 @@
+---
+import { at } from '../lib/base.mjs';
+import { TABS, activeTab } from '../lib/tabs.mjs';
+const active = activeTab(Astro.url.pathname);
+---
+<nav class="switch" aria-label="Sections">
+	{TABS.map((tab) => <a href={at(tab.href)} aria-current={tab === active ? 'true' : undefined}>{tab.label}</a>)}
+</nav>

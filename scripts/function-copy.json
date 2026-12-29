@@ -1,0 +1,36 @@
+{
+  "hidden": {
+    "create_image": "shown on every image model page", "create_video": "shown on every video model page", "create_song": "shown on every song model page",
+    "apify_scrape": "internal collector", "collect_enrichment_status": "follow-up read", "transcribe_status": "follow-up read",
+    "upload_by_ids": "follow-up step", "monitor_status": "follow-up read", "layer_analysis": "follow-up read"
+  },
+  "hiddenFields": ["wait", "raw", "from_db", "from_db_only", "confirm_token", "confirmed", "force", "purpose", "relevance_query"],
+  "copy": {
+    "dub_video": ["captions", "Dub a video", "Translate the speech in a video into another language. The original voices and music stay. Lip sync is optional."],
+    "swap_character": ["characters", "Swap a character", "Replace a person in your video with the character in your reference images."],
+    "erase_video_object": ["edit", "Erase an object", "Remove a moving mark, logo or object from a video, even over people and detail. Needs a paid plan or credit pack."],
+    "create_song_mix": ["music", "Mix songs", "Blend two or more songs into one track."],
+    "clip_moments": ["edit", "Find the best clips", "Find the strongest moments in a long video, ready to cut into short clips."],
+    "video_analysis": ["research", "Analyze a video", "Break down any video: what happens, what is said, and why it works."],
+    "search_posts": ["research", "Search posts", "Search social posts by keyword and filter by date, views, likes, saves and shares."],
+    "creators": ["research", "Find creators", "Find creators in a niche across social platforms."],
+    "hooks": ["research", "Find hooks", "Find the opening lines that work in a niche."],
+    "trends": ["research", "Find trends", "See what is trending for a topic across social and the web."],
+    "sounds": ["research", "Find sounds", "Find trending and rising sounds, by niche or by creator."],
+    "comments": ["research", "Read comments", "Read and filter the comments on collected videos."],
+    "comments_online": ["research", "Collect live comments", "Collect the latest comments on a video."],
+    "comment_mining": ["research", "Find comment themes", "Find the questions, complaints and requests that repeat in comments."],
+    "analyze_account": ["research", "Analyze an account", "Analyze any public social account and what performs on it."],
+    "analyze_socials": ["research", "Analyze your accounts", "Analyze the social accounts you connected to GEN."],
+    "collect": ["research", "Collect social data", "Collect posts, profiles or hashtags from several platforms in one request."],
+    "import_urls": ["research", "Import posts by URL", "Import posts by URL so you can analyze them."],
+    "transcribe": ["research", "Transcribe a social video", "Get the transcript of public social videos."],
+    "tiktok_shop_products": ["research", "TikTok Shop products", "Search US TikTok Shop products by keyword, category, price and units sold."],
+    "research_web": ["research", "Research the web", "Search the web, news, Reddit and X for a topic."],
+    "research_scrape": ["research", "Read a web page", "Get the text of a web page."],
+    "web_asset_scrape": ["research", "Find media on a page", "Find the images and videos on a web page."],
+    "analytics": ["research", "Query your analytics", "Query the performance of your posts: totals, posting times and sleeper hits."],
+    "chart": ["research", "Make a chart", "Turn data into a chart."],
+    "report": ["research", "Topic report", "Get a report for the last day, week or month."]
+  }
+}

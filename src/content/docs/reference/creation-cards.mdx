@@ -5,7 +5,7 @@ description: Every content type you can generate — text, images, video, songs,
 
 import { Aside } from '@astrojs/starlight/components';
 
-Each column in an Auto Content Engine sheet has a **creation card type** that determines what kind of content its cells generate. When you call the [generate endpoint](/api/#generations), the `generation_type` and `data` parameters you pass depend on the card type assigned to that column.
+Each column in an Auto Content Engine sheet has a **creation card type** that determines what kind of content its cells generate. When you call the [generate endpoint](/endpoints/#generations), the `generation_type` and `data` parameters you pass depend on the card type assigned to that column.
 
 <Aside>
   A column's card type is set when the column is created and cannot be changed afterward. To use a different card type, create a new column.
@@ -13,19 +13,21 @@ Each column in an Auto Content Engine sheet has a **creation card type** that de
 
 ## Card types
 
-| Card Type | What it does | Models | Detail page |
-|-----------|-------------|--------|-------------|
-| **Text** | AI-generated text content (scripts, prompts, descriptions) | Gemini, OpenAI | [Text](/models/) |
-| **Media** | Upload an image or video file directly | — | [Media](/models/) |
-| **Image from Text** | Generate images from text prompts | Gemini, Gemini Pro, Midjourney, Grok | [Image from Text](/models/) |
-| **Video from Text** | Generate video from a text prompt | Veo 3/3.1, Sora 2, Kling 3, Seedance, Grok | [Video from Text](/models/) |
-| **Video from Image** | Generate video using a reference image | Kling 3/2.6, Veo 3/3.1, Sora 2, Seedance, Grok | [Video from Image](/models/) |
-| **Video from Ingredients** | Generate video from a prompt combined with uploaded images | Pika | [Video from Ingredients](/models/) |
-| **Speech from Text** | Convert text to speech with voice selection | ElevenLabs | [Speech from Text](/models/) |
-| **Song** | Generate a song from a prompt, optionally conditioned on a source audio track | Suno | [Song](/models/) |
-| **Lipsync** | Sync an audio track to a video | sync.so, gen | [Lipsync](/models/) |
-| **Captions** | Generate a timed caption layer from audio or video | — | [Captions](/models/) |
-| **Transcription** | Transcribe audio or video to text with sentence timings | — | [Transcription](/models/) |
+Every model each card can run, with its exact inputs, is on the [Models](/models/) page.
+
+| Card Type | What it does |
+|-----------|-------------|
+| **Text** | AI-generated text content (scripts, prompts, descriptions) |
+| **Media** | Upload an image or video file directly |
+| **Image from Text** | Generate images from text prompts |
+| **Video from Text** | Generate video from a text prompt |
+| **Video from Image** | Generate video using a reference image |
+| **Video from Ingredients** | Generate video from a prompt combined with uploaded images |
+| **Speech from Text** | Convert text to speech with voice selection |
+| **Song** | Generate a song from a prompt, optionally conditioned on a source audio track |
+| **Lipsync** | Sync an audio track to a video |
+| **Captions** | Generate a timed caption layer from audio or video |
+| **Transcription** | Transcribe audio or video to text with sentence timings |
 
 ---
 
@@ -48,7 +50,7 @@ Supported models: `"gemini"` and `"openai"`.
 
 ### Variables
 
-Text fields support `{{variable_name}}` template substitution. Variables are defined at the sheet level (see [Variables](/api/#variables)) and replaced at generation time.
+Text fields support `{{variable_name}}` template substitution. Variables are defined at the sheet level (see [Variables](/endpoints/#variables)) and replaced at generation time.
 
 ```json
 {
@@ -117,7 +119,7 @@ pending → processing → completed
 | `processing` | Model is actively generating. |
 | `completed` | Done. Check `result` and `output_resources`. |
 | `failed` | Something went wrong. Check `failed_reason`. |
-| `stopped` | Manually cancelled via the [stop endpoint](/api/#generations). |
+| `stopped` | Manually cancelled via the [stop endpoint](/endpoints/#generations). |
 
 ### 4. Retrieve output
 
@@ -142,8 +144,8 @@ On completion, the generation object contains the output:
 
 ### Credits
 
-Credits are **pre-charged** when a generation is created. If the generation fails or is [stopped](/api/#generations), credits are automatically refunded.
+Credits are **pre-charged** when a generation is created. If the generation fails or is [stopped](/endpoints/#generations), credits are automatically refunded.
 
 <Aside type="tip">
-  For production workflows, set up a [webhook](/api/) to receive notifications when generations complete instead of polling.
+  For production workflows, set up a [webhook](/endpoints/) to receive notifications when generations complete instead of polling.
 </Aside>

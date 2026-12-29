@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import Ajv from 'ajv/dist/2020.js';
 import yaml from 'js-yaml';
+import { words } from './wording.mjs';
 
 const root = process.cwd();
 const modelsFile = path.join(root, '.generated/models.json');
@@ -14,6 +15,10 @@ if (!existsSync(modelsFile)) {
 }
 export const spec = yaml.load(readFileSync(path.join(root, 'public/openapi.yaml'), 'utf8'));
 const catalog = JSON.parse(readFileSync(modelsFile, 'utf8'));
+
+const functions = JSON.parse(readFileSync(path.join(root, '.generated/functions.json'), 'utf8'));
+const jobSpecs = JSON.parse(readFileSync(path.join(root, '.generated/user-job-enums.json'), 'utf8')).user_jobs;
+const functionCopy = JSON.parse(readFileSync(path.join(root, 'scripts/function-copy.json'), 'utf8'));
 
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 export const slugify = (text) =>
@@ -85,6 +90,7 @@ export function sample(raw, name = '', depth = 0) {
 	}
 	if (type === 'integer' || type === 'number') return Math.max(schema.minimum ?? 1, 1);
 	if (type === 'boolean') return true;
+	if (name === 'style') return 'lo-fi jazz, mellow';
 	if (schema.format === 'date-time') return '2026-01-15T10:30:00Z';
 	if (schema.format === 'date') return '2026-01-15';
 	if (schema.format === 'uri' || /url$/i.test(name)) return 'https://example.com/file.mp4';
@@ -111,12 +117,19 @@ export function codeSamples({ method, url, body, headers = {} }) {
 	return [
 		{
 			label: 'cURL', lang: 'bash',
-			code: [
-				`curl ${verb === 'GET' ? '' : `-X ${verb} `}"${url}"`,
-				`  -H "X-API-Key: $GEN_API_KEY"`,
-				...extra.map(([name, value]) => `  -H "${name}: ${value}"`),
-				...(json ? ['  -H "Content-Type: application/json"', `  -d '${json.replaceAll("'", "'\\''")}'`] : []),
-			].join(' \\\n'),
+			// The body is coloured as JSON; copying joins the two parts back into one command.
+			...((parts) => ({ code: parts.map((part) => part.code).join('\n'), parts }))([
+				{
+					lang: 'bash',
+					code: [
+						...(verb === 'GET' ? [`curl "${url}"`] : [`curl -X ${verb}`, `  "${url}"`]),
+						`  -H "X-API-Key: $GEN_API_KEY"`,
+						...extra.map(([name, value]) => `  -H "${name}: ${value}"`),
+						...(json ? ['  -H "Content-Type: application/json"', "  -d '"] : []),
+					].join(' \\\n'),
+				},
+				...(json ? [{ lang: 'json', code: `${json.replaceAll("'", "'\\''")}'` }] : []),
+			]),
 		},
 		{
 			label: 'Python', lang: 'python',
@@ -154,7 +167,7 @@ export const operations = Object.entries(spec.paths).flatMap(([route, item]) =>
 		return {
 			kind: 'operation', tag, method, route, server, parameters, body,
 			slug: `${slugify(tag)}/${slugify(operation.operationId)}`,
-			title: operation.summary, description: operation.description,
+			title: words(operation.summary), description: operation.description,
 			deprecated: operation.deprecated, bodySchema: bodyContent?.schema,
 			responses: responsesOf(operation),
 			samples: codeSamples({ method, url: `${server}${route}${search ? `?${search}` : ''}`, body }),
@@ -251,14 +264,41 @@ function ruleFor(card, model, field) {
 }
 
 const invalid = [];
-/** `myAvatars · designVoice` reads as `my avatars, design voice`. */
-const variantLabel = (text) => text.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replaceAll(' · ', ', ');
-export const models = catalog.cards.flatMap((card) =>
+function mergeVariants(variants) {
+	const all = {};
+	for (const { schema } of variants) for (const [name, value] of Object.entries(schema.properties)) {
+		const seen = all[name];
+		if (!seen) all[name] = value;
+		else if ('const' in value && ('const' in seen || seen.enum)) {
+			const { const: first, ...rest } = seen;
+			all[name] = { ...rest, enum: [...new Set([...(seen.enum ?? [first]), value.const])] };
+		}
+	}
+	return all;
+}
+// Wording from the design for inputs Rails sends without a description.
+const FIELD_COPY = {
+	model: 'The model to run.', prompt: 'What to make.', ratio: 'The shape of the result.', duration: 'Length in seconds.',
+	images: 'Reference images. Use the ID of a file you own, or a GEN media URL.', outputResolution: 'The resolution of the result.',
+	autoGenerate: 'Run this card automatically when its inputs are ready.', nativeAudio: 'Let the model make sound with the video.', removeBackground: 'Remove the background from the result.',
+	removeSilence: 'Cut the silent parts.', enhanceVoice: 'Make the voice clearer.', script: 'What to say.', voice: 'The voice to use.',
+	syncOutputAspectRatio: 'Also change the video in the same row to this shape. Set to false to keep the row as it is.',
+};
+const describe = (properties) => Object.fromEntries(
+	['model', ...Object.keys(properties)].filter((name, i, all) => properties[name] && all.indexOf(name) === i)
+		.map((name) => [name, name === 'syncOutputAspectRatio' || !properties[name].description ? { ...properties[name], ...(FIELD_COPY[name] ? { description: FIELD_COPY[name] } : {}) } : properties[name]]),
+);
+const cardResponses = (type) => actions.responses.map((r) => (r.status.startsWith('2')
+	? { ...r, example: { change_set_id: 'YOUR_CHANGE_SET_ID', results: [{ index: 0, result: { card_type: type, user_job_id: 123456 } }] } } : r));
+const cardPages = catalog.cards.flatMap((card) =>
 	card.branches.map((branch) => {
 		const row = catalog.models.find((m) => m.card === card.type && m.model === branch.model);
 		if (branch.model && !row) return null;
+		// Ways to choose an avatar or a voice are options on one page, not pages of their own.
+		const variants = card.branches.filter((other) => other.model === branch.model);
+		if (variants[0] !== branch) return null;
 		const properties = Object.fromEntries(
-			Object.entries(branch.schema.properties)
+			Object.entries(mergeVariants(variants))
 				.filter(([, value]) => !value['x-gen-ui-hidden'])
 				.map(([name, value]) => {
 					const rule = ruleFor(card.type, branch.model, name);
@@ -280,18 +320,16 @@ export const models = catalog.cards.flatMap((card) =>
 			agent_id: 'YOUR_AGENT_ID',
 			actions: [{ action: 'generate', target: { kind, vidsheet_id: 'YOUR_VIDSHEET_ID', id: 123 }, card: { type: card.type, inputs: complete } }],
 		};
-		const variants = card.branches.filter((other) => other.model === branch.model);
-		const variant = variants.length > 1 ? Object.entries(branch.selectors).filter(([key]) => key !== 'model').map(([, value]) => value).join(' · ') : '';
 		const name = row?.label ?? card.label;
 		return {
-			kind: 'model', card: card.label, cardType: card.type, model: branch.model, variant,
-			title: variant ? `${name} (${variantLabel(variant)})` : name,
-			slug: [card.type, branch.model && slugify(branch.model), variant && slugify(variant)].filter(Boolean).join('/'),
+			kind: 'model', card: card.label, cardType: card.type, model: branch.model,
+			title: name,
+			slug: [card.type, branch.model && slugify(branch.model)].filter(Boolean).join('/'),
 			description: catalog.descriptions.find((d) => d.card === card.type && d.model === branch.model)?.description,
 			method: 'post', route: actions.route, server: actions.server, body,
 			parameters: [{ ...idempotency, required: true, description: 'A new value per request. A retry with the same value returns the original result instead of generating again.' }],
-			inputSchema: { type: 'object', properties, required: branch.schema.required }, conditional,
-			responses: actions.responses,
+			inputSchema: { type: 'object', properties: describe(properties), required: (branch.schema.required ?? []).filter((field) => variants.every((v) => v.schema.required?.includes(field))) }, conditional,
+			responses: cardResponses(card.type),
 			samples: codeSamples({ method: 'post', url: `${actions.server}${actions.route}`, body, headers: { 'Idempotency-Key': 'YOUR_UNIQUE_KEY' } }),
 		};
 	}).filter(Boolean),
@@ -300,17 +338,154 @@ if (invalid.length) throw new Error(`DOCS_EXAMPLE_INVALID\n${invalid.join('\n')}
 
 const groupBy = (list, key) => list.reduce((map, item) => map.set(key(item), [...(map.get(key(item)) ?? []), item]), new Map());
 
-export const modelsSidebar = [...groupBy(models, (m) => m.card)].map(([label, pages]) => pages.length === 1 ? { label, link: `/models/${pages[0].slug}/` } : ({
-	label, collapsed: pages[0].cardType !== 'image-from-text',
-	items: pages.map((page) => ({ label: page.title, link: `/models/${page.slug}/` })),
-}));
 
-export const apiSidebar = [...groupBy(operations, (op) => op.tag)]
-	.sort(([a], [b]) => (tagOrder.indexOf(a) + 1 || 99) - (tagOrder.indexOf(b) + 1 || 99))
-	.map(([label, ops], i) => ({
-		label, collapsed: i > 1,
-		items: ops.map((op) => ({
-			label: op.title, link: `/api/${op.slug}/`,
-			badge: { text: op.method === 'delete' ? 'DEL' : op.method.toUpperCase(), class: `verb verb-${op.method}` },
-		})),
-	}));
+// ---- Direct calls: the same models without the video editor (POST /v1/user_jobs) ----
+const DIRECT = { method: 'post', route: '/user_jobs', server: actions.server };
+const JOB_ACCEPTED = [
+	{ status: '201', description: 'Accepted. Use the ID to get the result.', example: { user_job_id: 123456 } },
+	...actions.responses.filter((r) => !r.status.startsWith('2')),
+];
+const DIRECT_CARDS = ['image-from-text', 'video-from-text', 'video-from-image', 'video-from-ingredients', 'motion-graphics', 'song'];
+// GPT Image jobs name the shape instead of giving a ratio.
+const FORMAT = { '1:1': 'square', '9:16': 'portrait', '16:9': 'landscape' };
+const media = (kind, ext) => ({ value: `https://example.com/${kind}.${ext}`, mediaType: kind });
+const mediaSchema = (kind, description) => ({
+	type: 'object', description, required: ['value', 'mediaType'],
+	properties: { value: { type: 'string', description: `Public URL of the ${kind}.` }, mediaType: { const: kind } },
+});
+const headers = { 'Idempotency-Key': 'YOUR_UNIQUE_KEY' };
+const onceHeader = { ...idempotency, required: true, description: 'A new value per request. A retry with the same value returns the original result instead of generating again.' };
+
+function directCall(jobType, data, inputSchema) {
+	const body = { agent_id: 'YOUR_AGENT_ID', user_job_type: jobType, data };
+	return { ...DIRECT, jobType, body, inputSchema, parameters: [onceHeader], responses: JOB_ACCEPTED, samples: codeSamples({ method: 'post', url: DIRECT.server + DIRECT.route, body, headers }) };
+}
+
+function directFor(page) {
+	if (!DIRECT_CARDS.includes(page.cardType)) return null;
+	const row = catalog.direct.find((r) => r.card === page.cardType && r.model === page.model);
+	const job = row && jobSpecs[row.user_job_type];
+	if (!job) throw new Error(`DOCS_DIRECT_JOB_MISSING ${page.cardType}/${page.model}`);
+	const has = (name) => job.properties.includes(name);
+	const [properties, data] = [{}, {}];
+	const promptCap = page.inputSchema.properties.prompt && catalog.limits.find((l) => l.card === page.cardType && l.model === page.model)?.prompt_max_utf16;
+	if (has('prompt')) {
+		properties.prompt = { type: 'string', description: page.cardType === 'song' ? 'The lyrics to sing.' : 'What to make.', ...(promptCap ? { maxLength: promptCap } : {}) };
+		data.prompt = page.cardType === 'song' ? 'Coffee in the morning, sun on the floor' : SAMPLE_PROMPT[page.cardType] ?? 'A ceramic mug on a wooden table, soft morning light';
+	}
+	for (const [cardField, field] of Object.entries(row.fields)) {
+		const source = page.inputSchema.properties[cardField];
+		if (!source || !has(field) || properties[field]) continue;
+		const schema = field === 'format' ? { type: 'string', enum: source.enum.map((r) => FORMAT[r]), default: FORMAT[source.default] } : normalize(source);
+		properties[field] = field === 'model' ? { type: 'string', enum: [page.model] } : schema;
+		if (field === 'model') data.model = page.model;
+		else if (schema.default !== undefined && schema.default !== null) data[field] = schema.default;
+		else if (job.required.includes(field)) data[field] = validInput(cardField, source, { type: page.cardType });
+	}
+	const takesFrames = page.cardType === 'video-from-image';
+	if (takesFrames && has('image')) { properties.image = mediaSchema('image', 'The first frame.'); data.image = media('image', 'jpg'); }
+	if (takesFrames && has('image_tail') && page.inputSchema.properties.lastFrame) properties.image_tail = mediaSchema('image', 'The last frame.');
+	if ((!takesFrames || !has('image')) && has('images') && page.cardType !== 'video-from-text') {
+		properties.images = { type: 'array', description: 'Reference images.', items: mediaSchema('image') };
+		if (page.cardType === 'video-from-ingredients' || takesFrames) data.images = [media('image', 'jpg')];
+	}
+	if (has('number_of_images')) properties.number_of_images = { type: 'integer', minimum: 1, default: 1, description: 'How many images to make.' };
+	const required = [...new Set([...job.required, 'model', ...(data.image ? ['image'] : []), ...(data.images ? ['images'] : [])])].filter((name) => properties[name]);
+	for (const name of job.required) if (!(name in data)) throw new Error(`DOCS_DIRECT_FIELD_MISSING ${page.cardType}/${page.model} ${name}`);
+	return directCall(row.user_job_type, data, { type: 'object', properties, required });
+}
+const SAMPLE_PROMPT = {
+	'video-from-text': 'A barista pours latte art in a sunlit cafe, slow push in', 'video-from-image': 'The camera slowly pushes in as steam rises',
+	'video-from-ingredients': 'The product from the reference image on a kitchen counter, slow orbit', 'motion-graphics': 'An animated title that says Fresh every morning',
+};
+export const models = cardPages.map((page) => ({ ...page, direct: directFor(page) }));
+
+// ---- Functions the public MCP serves ----
+const internal = /\bgen_|\bMCP\b|\bDW\b|\bRails\b|UUID|GEN-\d/;
+const clean = (raw) => {
+	const { description, ...rest } = raw;
+	return description && !internal.test(description) ? { ...rest, description } : rest;
+};
+const ONLY_API = {
+	dub_video: { data: { video: 123, target_language: 'es', lip_sync: false }, job: 'dub_video' },
+	erase_video_object: { data: { video: { value: 123, mediaType: 'video' }, target: 'white logo in the top corner' }, job: 'erase_video_object' },
+};
+const EXAMPLES = {
+	swap_character: { prompt: 'Replace the man on the left with {{image_1}}', video: 123, reference_images: [456] },
+	create_song_mix: { tracks: [{ title: 'Song one' }, { title: 'Song two' }] }, sounds: { view: 'trending_sounds' },
+	search_posts: { keyword: 'cold brew' }, video_analysis: { video_url: 'https://www.tiktok.com/@gendotpro/video/123' }, tiktok_shop_products: { market: 'us', keyword: 'coffee' },
+	analyze_account: { platform: 'tiktok', username: 'gendotpro' }, research_web: { query: 'cold brew trends' }, research_scrape: { source: 'web', input: { url: 'https://example.com' } },
+	transcribe: { platform: 'tiktok', video_ids: ['123'] }, comments: { query: 'cold brew' }, collect: { targets: [{ platform: 'tiktok', scope: 'hashtag', target: 'coldbrew' }] },
+	clip_moments: { sources: ['https://example.com/video.mp4'] }, import_urls: { platform: 'tiktok', videos_urls: ['https://www.tiktok.com/@gendotpro/video/123'] },
+	analytics: { view: 'aggregate' }, chart: { type: 'bar', title: 'Views by day', data: { labels: ['Mon', 'Tue'], values: [120, 340] } }, comment_mining: { target: 'https://www.tiktok.com/@gendotpro/video/123' },
+	analyze_socials: { platform: 'tiktok' }, creators: { query: 'coffee' }, hooks: { query: 'coffee' }, trends: { query: 'coffee' }, web_asset_scrape: { url: 'https://example.com' }, comments_online: { video_ids: ['123'] },
+};
+const humanize = (action) => action.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
+export const functionPages = functions
+	// The social transcript and the owned-file transcript share a name; the second is an endpoint of its own.
+	.filter((f) => !functionCopy.hidden[f.action] && !(f.action === 'transcribe' && f.tool === 'gen_generate'))
+	.map((f) => {
+		// A function added to the MCP today shows up with its own summary until someone words it better.
+		const [group, title, description] = functionCopy.copy[f.action] ?? ['research', humanize(f.action), f.summary.split(/[.;]/)[0] + '.'];
+		const properties = Object.fromEntries(Object.entries(f.schema.properties).filter(([name]) => !functionCopy.hiddenFields.includes(name)).map(([name, value]) => [name, clean(value)]));
+		const required = (f.schema.required ?? []).filter((name) => properties[name]);
+		const input = EXAMPLES[f.action] ?? Object.fromEntries(required.map((name) => [name, sample(properties[name], name, 1)]));
+		for (const [name, value] of Object.entries(input)) {
+			if (!properties[name] || !ajv.validate(properties[name], value)) throw new Error(`DOCS_EXAMPLE_INVALID ${f.action}.${name}: ${ajv.errorsText()}`);
+		}
+		for (const name of required) if (!(name in input)) throw new Error(`DOCS_EXAMPLE_INVALID ${f.action} needs ${name}`);
+		const call = { agent_id: 'YOUR_AGENT_ID', actions: [{ action: f.action, ...input }] };
+		const mcp = { label: 'MCP', lang: 'json', code: JSON.stringify({ name: f.tool, arguments: call }, null, 2) };
+		const api = ONLY_API[f.action];
+		const direct = api && directCall(api.job, api.data, null);
+		return {
+			kind: 'function', group, title, description, action: f.action, tool: f.tool, slug: f.action.replaceAll('_', '-'),
+			credits: Boolean(f.spends_credits), viaMcp: !api, inputSchema: { type: 'object', properties, required },
+			...(direct ?? { method: 'mcp', server: 'https://mcp.gen.pro', route: '/mcp', parameters: [], responses: [] }),
+			inputSchema: { type: 'object', properties: Object.fromEntries(Object.entries(properties).filter(([n]) => n !== 'idempotency_key')), required },
+			samples: [...(direct?.samples ?? []), mcp],
+		};
+	});
+
+// ---- Left menu: model names first, then everything else GEN can do ----
+const link = (page, kind) => ({ label: page.title, link: `/${kind}/${page.slug}/` });
+const card = (type) => models.filter((m) => m.cardType === type).map((m) => link(m, 'models'));
+const fn = (group) => functionPages.filter((f) => f.group === group).map((f) => link(f, 'functions'));
+const tagged = (tag, only) => {
+	const found = operations.filter((op) => op.tag === tag && (!only || only.test(op.title)));
+	if (!found.length) throw new Error(`DOCS_NAV_EMPTY ${tag}`);
+	return found.map((op) => link(op, 'endpoints'));
+};
+const VIDEO_CARDS = { 'video-from-text': 'From text', 'video-from-image': 'From image', 'video-from-ingredients': 'From ingredients', 'video-edit': 'Edit a video', 'video-motion-control': 'Motion control' };
+const videoModels = [...groupBy(models.filter((m) => VIDEO_CARDS[m.cardType]), (m) => m.title)]
+	.sort(([a], [b]) => a.localeCompare(b))
+	.map(([label, pages]) => (pages.length === 1 ? { ...link(pages[0], 'models'), label } : { label, collapsed: true, items: pages.map((m) => ({ ...link(m, 'models'), label: VIDEO_CARDS[m.cardType] })) }));
+const single = (type, label) => card(type).map((item) => ({ ...item, label }));
+const folder = (label, items) => ({ label, collapsed: true, items });
+export const capabilities = [
+	{ id: 'images', label: 'Image models', items: card('image-from-text') },
+	{ id: 'videos', label: 'Video models', items: videoModels },
+	{ id: 'characters', label: 'Characters and talking avatars', items: [folder('Talking avatar', card('video-from-talking-avatar')), ...single('lip-sync', 'Lipsync'), ...single('lip-sync-trim', 'Lipsync with trim'), ...fn('characters'), folder('Create characters', tagged('Characters'))] },
+	{ id: 'voices', label: 'Voices and speech', items: [...single('speech-from-text', 'Speech from text'), folder('Clone and design voices', tagged('Agent Voice'))] },
+	{ id: 'music', label: 'Music', items: [...card('song'), ...fn('music'), ...tagged('Song Mixes', /match|recommended|librar/i)] },
+	{ id: 'captions', label: 'Captions, transcripts and dubbing', items: [...single('captions', 'Captions'), ...tagged('Generations', /^Transcribe/), ...fn('captions')] },
+	{ id: 'edit', label: 'Edit video', items: [{ label: 'Video editor', link: '/step-4-edit/anatomy/' }, ...single('motion-graphics', 'Motion graphics'), ...single('text-overlay', 'Text overlay'), ...single('media', 'Your own media'), ...single('video-from-image-from-text', 'Image, then video'), folder('Text', card('text')), ...fn('edit'), ...tagged('Generations', /^Render/), folder('Templates', tagged('Templates'))] },
+	{ id: 'research', label: 'Social data and research', items: fn('research') },
+	{ id: 'publish', label: 'Publish and automate', items: [folder('Publishing', tagged('Publishing')), folder('Content ideas and agent chat', tagged('Agent Chat')), folder('Recurring jobs', tagged('Recurring Jobs')), folder('Watchlists', tagged('Watchlists'))] },
+];
+export const modelsSidebar = capabilities.map(({ label, items }) => ({ label, items }));
+// The API reference by what people come to do. A tag not placed here still shows, under "More".
+const AREAS = [
+	['Generate', ['Generations', 'Characters', 'Agent Voice', 'Song Mixes']],
+	['Video editor', ['Sheets', 'Rows', 'Columns', 'Cells', 'Layers', 'Variables', 'Templates']],
+	['Ideas and agents', ['Agents', 'Agent Core', 'Agent Chat', 'Agent Profile', 'Recurring Jobs', 'Watchlists', 'Content Monitoring']],
+	['Publishing', ['Publishing']],
+	['Files', ['Content Resources', 'Asset Libraries', 'Direct Upload', 'Proof of Genesis']],
+	['Account', ['Discovery', 'Organizations', 'API Keys', 'Billing']],
+];
+export const TAG_LABELS = { Sheets: 'Video editor files' };
+const byTag = groupBy(operations, (op) => op.tag);
+const placed = new Set(AREAS.flatMap(([, tags]) => tags));
+export const apiAreas = [...AREAS, ['More', [...byTag.keys()].filter((tag) => !placed.has(tag))]]
+	.map(([label, tags]) => [label, tags.filter((tag) => byTag.has(tag))]).filter(([, tags]) => tags.length);
+export const apiSidebar = apiAreas.map(([label, tags]) => ({ label, items: tags.map((tag) => folder(TAG_LABELS[tag] ?? tag, byTag.get(tag).map((op) => link(op, 'endpoints')))) }));

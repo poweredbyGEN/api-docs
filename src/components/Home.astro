@@ -1,0 +1,43 @@
+---
+import { at } from '../lib/base.mjs';
+import { capabilities, codeSamples, models } from '../lib/reference.mjs';
+import CodePanel from './reference/CodePanel.astro';
+import Icon from './Icon.astro';
+const url = 'https://api.gen.pro/v1/agents';
+const tabs = codeSamples({ method: 'get', url }).map((tab) => (tab.lang === 'bash' ? { ...tab, code: `export GEN_API_KEY="gen_pat_..."\n\n${tab.code}` } : tab));
+const STEPS = [['Create an API key', 'Copy it and keep it private.', '/guides/authentication/'], ['List your agents', 'Every other call needs an agent ID.', '/endpoints/'], ['Follow the quick start', 'Go from an agent to a finished video.', '/guides/quickstart/']];
+const CONNECT = [['code', 'REST API', 'For writing code. Start with the quick start.', '/guides/quickstart/'], ['plug-20', 'MCP', 'For Claude, ChatGPT and other AI apps.', '/guides/mcp/'], ['flow', 'n8n', 'For automating without code.', '/guides/n8n/']];
+// Brand names without version numbers, straight from the live model list.
+const brands = (test) => [...new Set(models.filter(test).map((m) => m.title.replace(/\s(?:v?\d|- ?less|—|Lite|Pro|Prime|Flash|Real).*$/i, '').replace(/ Imagine$| Image$(?<!GPT Image)| Video$/, '')))].join(', ');
+const COPY = {
+	images: brands((m) => m.cardType === 'image-from-text'),
+	videos: brands((m) => /^video-from-(text|image|ingredients)$/.test(m.cardType)),
+	characters: 'Create a character, make it talk from a script, lipsync any video, or swap a person in a video',
+	voices: 'Turn text into speech, clone a voice, or design one from a description',
+	music: 'Songs, jingles and instrumentals with Suno, mixes, and music matched to your video',
+	captions: 'Automatic captions, transcripts of audio and video, and dubbing into other languages',
+	edit: 'The video editor, motion graphics, text overlays, object erase, best clips, templates and render',
+	research: 'Search posts, creators, hooks, trends and sounds. Analyze any video or account',
+	publish: 'Post or schedule everywhere, run agents on a schedule, and watch the accounts you care about',
+};
+const first = (items) => items[0].link ?? first(items[0].items);
+const FIND = [['API reference', 'Every endpoint, with a request you can run from the page.', '/endpoints/'], ['Errors and retries', 'What each error means and when to try again.', '/guides/errors/'], ['openapi.yaml', 'The full spec for code generators and coding agents.', 'https://api.gen.pro/openapi.yaml']];
+---
+<div class="home not-content">
+	<h1 id="_top">Build with GEN</h1>
+	<p class="lede">Generate images, video, voice and music, assemble them into finished videos, and publish them, from one API.</p>
+	<div class="home-first">
+		<div>
+			<h2>Make your first call</h2>
+			<ol>{STEPS.map(([title, text, href], i) => <li><span>{i + 1}</span><a href={at(href)}><strong>{title}</strong>{text}</a></li>)}</ol>
+		</div>
+		<CodePanel tabs={tabs} group="lang" title="Request" />
+	</div>
+	<h2>What you can do</h2>
+	<div class="cards">{capabilities.map((c) => <a href={at(first(c.items))}><strong>{c.label}</strong><span>{COPY[c.id]}</span></a>)}</div>
+	<h2>Choose how you connect</h2>
+	<div class="cards">{CONNECT.map(([icon, title, text, href]) => <a href={at(href)}><Icon name={icon} size={20} /><strong>{title}</strong><span>{text}</span></a>)}</div>
+	<h2>Find what you need</h2>
+	<div class="rows">{FIND.map(([title, text, href]) => <a href={at(href)}><strong>{title}</strong><span>{text}</span><Icon name="right" /></a>)}</div>
+</div>
+<script>import "./reference/panels.ts";</script>

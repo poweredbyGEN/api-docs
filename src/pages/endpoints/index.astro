@@ -1,0 +1,19 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { at } from '../../lib/base.mjs';
+import { TAG_LABELS, apiAreas, operations, slugify } from '../../lib/reference.mjs';
+const tags = apiAreas.flatMap(([, list]) => list);
+---
+<StarlightPage frontmatter={{ title: 'API reference', description: 'Every GEN endpoint, with a request you can run from the page.', tableOfContents: false, editUrl: false }}>
+	<p>Base URL <code>https://api.gen.pro/v1</code>. Send your key in the <code>X-API-Key</code> header. Prefer a file? Download <a href="https://api.gen.pro/openapi.yaml">openapi.yaml</a>.</p>
+	<div class="not-content">
+		{tags.map((tag) => (
+			<section class="index-group">
+				<h2 id={slugify(tag)}>{TAG_LABELS[tag] ?? tag}</h2>
+				<div class="rows">{operations.filter((op) => op.tag === tag).map((op) => (
+					<a href={at(`/endpoints/${op.slug}/`)}><span class={`verb verb-${op.method}`}>{op.method.toUpperCase()}</span><strong>{op.title}</strong><code>{op.route}</code></a>
+				))}</div>
+			</section>
+		))}
+	</div>
+</StarlightPage>

@@ -1,21 +1,49 @@
 ---
+import Icon from '../Icon.astro';
+import { normalize } from '../../lib/reference.mjs';
+import CodePanel from './CodePanel.astro';
 const { page } = Astro.props;
-const inputs = page.parameters ?? [];
+const params = page.parameters ?? [];
 const config = { method: page.method.toUpperCase(), url: page.server + page.route };
+const body = page.body;
+const inputs = page.kind === 'operation' ? {} : body?.actions?.[0]?.card?.inputs ?? body?.data ?? {};
+const base = body?.actions ? ['actions', 0, 'card', 'inputs'] : ['data'];
+// The few values everyone changes get their own field; the rest stays editable as JSON.
+const prompt = typeof inputs.prompt === 'string' ? ['prompt'] : inputs.prompt?.manual ? ['prompt', 'manual', 'text'] : null;
+const shape = ['ratio', 'aspect_ratio', 'format'].find((name) => name in inputs);
+const shapes = shape && normalize(page.inputSchema?.properties?.[shape] ?? {}).enum;
+const quick = page.kind === 'operation' || !body ? [] : [
+	[{ label: 'Agent ID', path: ['agent_id'], hint: 'YOUR_AGENT_ID' }],
+	...(body.actions ? [[{ label: 'Video editor ID', path: ['actions', 0, 'target', 'vidsheet_id'], hint: 'YOUR_VIDSHEET_ID' }, { label: 'Cell ID', path: ['actions', 0, 'target', 'id'], hint: '123', number: true }]] : []),
+];
+const responses = page.responses.map((r) => ({ label: r.status, lang: 'json', code: JSON.stringify(r.example === undefined ? { status: r.description } : r.example, null, 2) }));
 ---
-<button type="button" class="try-open" data-try-open>Try it</button>
+<button type="button" class="btn-main" data-try-open><Icon name="play" size={14} />Try it</button>
 <dialog class="try" data-try data-config={JSON.stringify(config)} aria-label={`Try ${page.title}`}>
 	<form method="dialog">
-		<header><strong>{page.title}</strong><button type="submit" value="close" formnovalidate aria-label="Close">Close</button></header>
+		<header><strong>Try {page.title}</strong><button type="submit" class="icon-btn" value="close" formnovalidate aria-label="Close"><Icon name="x" size={24} /></button></header>
 		<div class="try-body">
-			<label>API key<input type="password" name="key" autocomplete="off" placeholder="gen_pat_…" /></label>
-			{inputs.map((p) => (
-				<label>{p.name}{p.required ? '' : ' (optional)'}<input type="text" name={p.name} data-in={p.in} required={p.required} /></label>
-			))}
-			{page.body !== undefined && <label>Body<textarea name="body" rows="12" spellcheck="false">{JSON.stringify(page.body, null, 2)}</textarea></label>}
-			{page.method !== 'get' && <p class="try-warn">This sends a real request to your account. Generation uses credits.</p>}
-			<button type="button" class="try-send" data-try-send>Send request</button>
-			<pre data-try-result aria-live="polite" hidden></pre>
+			<div class="try-form">
+				<label>API key<input type="password" name="key" autocomplete="off" placeholder="gen_pat_..." required /></label>
+				{quick.map((row) => <div class="try-row">{row.map((f) => <label>{f.label}<input type="text" data-path={JSON.stringify(f.path)} data-number={f.number ? '' : undefined} placeholder={f.hint} inputmode={f.number ? 'numeric' : undefined} required /></label>)}</div>)}
+				{params.map((p) => p.name === 'Idempotency-Key'
+					? <input type="hidden" name={p.name} data-in={p.in} />
+					: <label>{p.name}{p.required ? '' : ' (optional)'}<input type="text" name={p.name} data-in={p.in} required={p.required} /></label>)}
+				{prompt && <label>Prompt<textarea rows="3" data-path={JSON.stringify([...base, ...prompt])} required>{prompt.reduce((at, k) => at[k], inputs)}</textarea></label>}
+				{shapes?.length > 0 && shapes.length < 6 && (
+					<fieldset><legend>{shape === 'format' ? 'Shape' : 'Ratio'}</legend><div class="switch">{shapes.map((v) => <label><input type="radio" name={`shape-${page.jobType ?? 'card'}`} value={v} checked={v === inputs[shape]} data-path={JSON.stringify([...base, shape])} />{v}</label>)}</div></fieldset>
+				)}
+				{body !== undefined && (quick.length
+					? <details><summary>Edit the full request</summary><textarea name="body" rows="12" spellcheck="false" aria-label="Full request">{JSON.stringify(body, null, 2)}</textarea></details>
+					: <label>Body<textarea name="body" rows="12" spellcheck="false">{JSON.stringify(body, null, 2)}</textarea></label>)}
+				{page.kind !== 'operation' ? <p>This runs on your account and uses credits.</p> : page.method !== 'get' && <p>This sends a real request to your account.</p>}
+				<button type="button" class="btn-main btn-wide" data-try-send><Icon name="play-16" />Send request</button>
+			</div>
+			<div class="try-out">
+				<p>Response</p>
+				<div data-try-example><CodePanel tabs={responses} title="Response" /></div>
+				<pre class="try-result" data-try-result aria-live="polite" tabindex="0" hidden></pre>
+			</div>
 		</div>
 	</form>
 </dialog>
@@ -26,15 +54,29 @@ const config = { method: page.method.toUpperCase(), url: page.server + page.rout
 		const form = dialog.querySelector('form')!;
 		const result = dialog.querySelector<HTMLElement>('[data-try-result]')!;
 		const send = dialog.querySelector<HTMLButtonElement>('[data-try-send]')!;
-		dialog.parentElement!.querySelector('[data-try-open]')!.addEventListener('click', () => {
+		const text = form.querySelector<HTMLTextAreaElement>('[name="body"]');
+		dialog.previousElementSibling!.addEventListener('click', () => {
 			// A fresh key per open: resending the same form replays, never double-charges.
 			const once = form.querySelector<HTMLInputElement>('[name="Idempotency-Key"]');
 			if (once) once.value = crypto.randomUUID();
 			dialog.showModal();
 		});
+		dialog.addEventListener('click', (event) => event.target === dialog && dialog.close());
+		form.addEventListener('submit', (event) => { if ((event.submitter as HTMLButtonElement | null)?.value !== 'close') { event.preventDefault(); send.click(); } });
+		form.addEventListener('input', (event) => {
+			const field = event.target as HTMLInputElement;
+			if (!field.dataset.path || !text) return;
+			try {
+				const body = JSON.parse(text.value);
+				const path: (string | number)[] = JSON.parse(field.dataset.path);
+				const last = path.pop()!;
+				const value = 'number' in field.dataset && /^\d+$/.test(field.value) ? Number(field.value) : field.value;
+				path.reduce((at: any, key) => at[key], body)[last] = value;
+				text.value = JSON.stringify(body, null, 2);
+			} catch { text.closest('details')?.setAttribute('open', ''); }
+		});
 		send.addEventListener('click', async () => {
 			if (!form.reportValidity()) return;
-			const data = new FormData(form);
 			const query = new URLSearchParams();
 			const headers: Record<string, string> = {};
 			let target = url;
@@ -46,19 +88,20 @@ const config = { method: page.method.toUpperCase(), url: page.server + page.rout
 			});
 			if (query.size) target += `?${query}`;
 			send.disabled = true;
+			dialog.querySelector<HTMLElement>('[data-try-example]')!.hidden = true;
 			result.hidden = false;
-			result.textContent = 'Sending…';
+			result.textContent = 'Sending...';
 			try {
-				const body = data.get('body') as string | null;
+				const body = text?.value;
 				if (body) JSON.parse(body);
 				const response = await fetch(target, {
 					method, credentials: 'omit',
-					headers: { ...headers, 'X-API-Key': String(data.get('key') ?? ''), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+					headers: { ...headers, 'X-API-Key': form.querySelector<HTMLInputElement>('[name="key"]')!.value, ...(body ? { 'Content-Type': 'application/json' } : {}) },
 					...(body ? { body } : {}),
 				});
-				const text = await response.text();
-				let shown = text;
-				try { shown = JSON.stringify(JSON.parse(text), null, 2); } catch {}
+				const raw = await response.text();
+				let shown = raw;
+				try { shown = JSON.stringify(JSON.parse(raw), null, 2); } catch {}
 				result.textContent = `${response.status} ${response.statusText}\n\n${shown}`;
 			} catch (error) {
 				result.textContent = `Request failed: ${(error as Error).message}`;

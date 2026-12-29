@@ -3,33 +3,6 @@ title: Build with GEN
 description: Generate images, video, voice and music, assemble them into finished videos, and publish, from one API.
 tableOfContents: false
 ---
+import Home from '../../components/Home.astro';
 
-Generate images, video, voice and music, assemble them into finished videos, and publish them, from one API.
-
-## Make your first call
-
-[Create an API key](/guides/authentication/), then list your agents. Every other call needs an agent ID.
-
-```bash
-export GEN_API_KEY="gen_pat_..."
-
-curl https://api.gen.pro/v1/agents \
-  -H "X-API-Key: $GEN_API_KEY"
-```
-
-Next, follow the [quick start](/guides/quickstart/) to go from an agent to a finished video.
-
-## Choose how you connect
-
-| You are | Use | Start here |
-|---|---|---|
-| Writing code | REST API | [Quick start](/guides/quickstart/) |
-| Working in Claude, ChatGPT or another AI client | Hosted MCP server at `https://mcp.gen.pro` | [Connect over MCP](/guides/mcp/) |
-| Automating without code | n8n | [Use with n8n](/guides/n8n/) |
-
-## Find what you need
-
-- [Models](/models/): every image, video, voice and music model, with its exact inputs.
-- [API reference](/api/): every endpoint, with a request you can run from the page.
-- [Errors and retries](/guides/errors/): what each error means and when to try again.
-- [openapi.yaml](/openapi.yaml): the full spec for code generators and coding agents.
+<Home />

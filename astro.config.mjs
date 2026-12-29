@@ -2,25 +2,27 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import redirects from './src/lib/redirects.json' with { type: 'json' };
+import { BASE, at, rehypeBase } from './src/lib/base.mjs';
+import { rehypeWords } from './src/lib/wording.mjs';
 import { apiSidebar, modelsSidebar } from './src/lib/reference.mjs';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://api.gen.pro',
+	site: 'https://gen.pro',
+	base: BASE,
+	trailingSlash: 'always',
+	outDir: './dist/docs/api',
+	markdown: { rehypePlugins: [rehypeBase, rehypeWords] },
 	redirects: {
 		// Hand-written copies of what the generated reference now shows.
-		...redirects,
-		'/guides/claude-code/': '/guides/mcp/',
-		'/guides/claude-code.md': '/guides/mcp.md',
+		...Object.fromEntries(Object.entries(redirects).map(([from, to]) => [from, at(to)])),
+		'/guides/claude-code/': at('/guides/mcp/'),
+		'/guides/claude-code.md': at('/guides/mcp.md'),
 	},
 	integrations: [
 		starlight({
 			title: 'GEN API',
 			favicon: '/favicon.png',
-			logo: {
-				src: './src/assets/logo.svg',
-				replacesTitle: true,
-			},
 			head: [
 				{
 					tag: 'script',
@@ -35,37 +37,36 @@ export default defineConfig({
 					attrs: { name: 'ai-content-declaration', content: 'API documentation for developers. Agent discovery is canonical at https://gen.pro/llms.txt.' },
 				},
 			],
-			customCss: ['./src/styles/custom.css'],
+			tableOfContents: false,
+			customCss: ['./.generated/theme.css', './src/styles/custom.css'],
 			components: {
 				Header: './src/components/Header.astro',
+				PageFrame: './src/components/PageFrame.astro',
+				Footer: './src/components/Empty.astro',
 				PageTitle: './src/components/PageTitle.astro',
 				Sidebar: './src/components/Sidebar.astro',
 			},
-			social: [
-				{ icon: 'github', label: 'GitHub', href: 'https://github.com/poweredbyGEN' },
-				{ icon: 'x.com', label: 'X', href: 'https://x.com/gendotpro' },
-				{ icon: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/gendotpro' },
-				{ icon: 'tiktok', label: 'TikTok', href: 'https://www.tiktok.com/@gendotpro' },
-			],
 			// Models and API reference come from the Rails contract; only guides are listed by hand.
 			sidebar: [
 				{
 					label: 'Guides',
 					items: [
 						{ label: 'Get started', items: [
-							{ label: 'Introduction', slug: '' },
+							{ label: 'Build with GEN', slug: '' },
 							{ label: 'Quick start', slug: 'guides/quickstart' },
 							{ label: 'Authentication', slug: 'guides/authentication' },
+							{ label: 'Errors and retries', slug: 'guides/errors' },
+						] },
+						{ label: 'Connect', items: [
 							{ label: 'Connect over MCP', slug: 'guides/mcp' },
 							{ label: 'Use with n8n', slug: 'guides/n8n' },
 						] },
 						{ label: 'Core concepts', items: [
 							{ label: 'How GEN works', slug: 'journey' },
-							{ label: 'Vidsheets', slug: 'step-4-edit/anatomy' },
+							{ label: 'Video editor', slug: 'step-4-edit/anatomy' },
 							{ label: 'Edit and generate', slug: 'guides/vidsheet-actions' },
 							{ label: 'Creation cards', slug: 'reference/creation-cards' },
 							{ label: 'Regenerate', slug: 'step-4-edit/regenerate' },
-							{ label: 'Errors and retries', slug: 'guides/errors' },
 							{ label: 'Credits', slug: 'step-5-export/credits' },
 						] },
 						{ label: 'Build', items: [
@@ -88,8 +89,8 @@ export default defineConfig({
 						] },
 					],
 				},
-				{ label: 'Models', items: [{ label: 'All models', link: '/models/' }, ...modelsSidebar] },
-				{ label: 'API reference', items: [{ label: 'All endpoints', link: '/api/' }, ...apiSidebar] },
+				{ label: 'Models', items: modelsSidebar },
+				{ label: 'API reference', items: apiSidebar },
 			],
 		}),
 	],

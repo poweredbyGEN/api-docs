@@ -1,19 +1,26 @@
 ---
 // One Starlight tree, shown one tab at a time (Guides / Models / API reference).
-import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
-import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
-import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
-import { TABS, activeTab } from '../lib/tabs.mjs';
+import Icon from './Icon.astro';
+import NavList from './NavList.astro';
+import Switcher from './Switcher.astro';
+import { activeTab } from '../lib/tabs.mjs';
 const { sidebar } = Astro.locals.starlightRoute;
-const active = activeTab(Astro.url.pathname);
-const group = sidebar.find((entry) => entry.type === 'group' && entry.label === active.label);
+const group = sidebar.find((entry) => entry.type === 'group' && entry.label === activeTab(Astro.url.pathname).label);
 ---
-<nav class="tabs-mobile md:sl-hidden" aria-label="Sections">
-	{TABS.map((tab) => <a href={tab.href} aria-current={tab === active ? 'true' : undefined}>{tab.label}</a>)}
-</nav>
-<SidebarPersister><SidebarSublist sublist={group?.type === 'group' ? group.entries : sidebar} /></SidebarPersister>
-<div class="md:sl-hidden"><MobileMenuFooter /></div>
+<div class="menu-top">
+	<div><strong>API docs</strong><button type="button" data-menu-close aria-label="Close docs menu"><Icon name="x" size={24} /></button></div>
+	<button type="button" class="menu-search" data-menu-search><Icon name="search" />Search the API docs</button>
+	<Switcher />
+</div>
+<NavList entries={group?.type === 'group' ? group.entries : sidebar} />
 <script>
-	// The API and model trees are long: keep the current page in view.
-	document.querySelector('#starlight__sidebar [aria-current="page"]')?.scrollIntoView({ block: 'center' });
+	const nav = document.querySelector<HTMLElement>('#docs-nav')!;
+	const current = nav.querySelector<HTMLElement>('[aria-current="page"]');
+	const show = () => { if (current) nav.scrollTop = current.offsetTop - nav.clientHeight / 2; };
+	show();
+	const open = (on: boolean) => { document.documentElement.toggleAttribute('data-menu', on); if (on) { show(); nav.querySelector<HTMLElement>('[data-menu-close]')!.focus(); } };
+	document.querySelector('[data-menu-open]')!.addEventListener('click', () => open(true));
+	nav.querySelector('[data-menu-close]')!.addEventListener('click', () => open(false));
+	nav.querySelector('[data-menu-search]')!.addEventListener('click', () => { open(false); document.querySelector<HTMLElement>('site-search [data-open-modal]')!.click(); });
+	addEventListener('keydown', (event) => event.key === 'Escape' && open(false));
 </script>

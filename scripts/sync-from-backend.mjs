@@ -6,6 +6,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { readFunctions } from "./lib/mcp.mjs";
+import { readTheme } from "./lib/theme.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUTS = ["public/openapi.yaml", "public/.well-known/openapi.yaml"];
@@ -74,10 +76,13 @@ function openapiSchemaRegion(catalog) {
 // One page per card and model comes from the branches Rails enforces, so a model
 // row added, renamed or retired in Rails changes the site with no docs edit.
 // The file is a build input (gitignored), not a vendored copy.
-async function writeModels(base, key, contract, index) {
+async function writeModels(base, key, contract, index, theme, functions) {
   const branches = await readPart(base, "creation_card_branches", key);
   required(branches.cards, "creation_card_branches.cards", population);
   const jobs = await readPart(base, "user_job_enums", key);
+  // Which job a direct call runs for each card and model, and what each field is called there.
+  const { jobs: direct, limits } = await readPart(base, "creation_card_matrix", key);
+  required(direct, "creation_card_matrix.jobs", population);
   const { matrix, models } = contract.catalog;
   const cards = branches.cards.filter(card => card.status === "active").map(card => ({
     type: card.card_type, label: card.label, surfaces: card.surfaces, produces: card.produces,
@@ -86,12 +91,14 @@ async function writeModels(base, key, contract, index) {
   const active = models.filter(model => model.status === "active");
   mkdirSync(path.join(ROOT, ".generated"), { recursive: true });
   const { version, source_sha, catalogue_revision } = index;
-  writeFileSync(path.join(ROOT, ".generated/contract.json"), JSON.stringify({ version, source_sha, catalogue_revision, built_at: new Date().toISOString() }));
+  writeFileSync(path.join(ROOT, ".generated/contract.json"), JSON.stringify({ version, source_sha, catalogue_revision, theme: theme.version, functions: functions.version, built_at: new Date().toISOString() }));
   writeFileSync(path.join(ROOT, ".generated/user-job-enums.json"), JSON.stringify(jobs));
   writeFileSync(path.join(ROOT, ".generated/models.json"), JSON.stringify({
-    cards, models: active, rules: matrix.rules,
+    cards, models: active, rules: matrix.rules, direct, limits,
     descriptions: matrix.models.map(({ form_type, model, description }) => ({ card: form_type, model, description })),
   }));
+  writeFileSync(path.join(ROOT, ".generated/functions.json"), JSON.stringify(functions.list));
+  writeFileSync(path.join(ROOT, ".generated/theme.css"), theme.css);
 }
 
 async function main() {
@@ -109,6 +116,8 @@ async function main() {
   for (const field of ["version", "source_sha"]) required(index[field], `contracts.${field}`, text);
   const contract = await readPart(base, "public_contract", key);
   const characters = await readPart(base, "characters_api_schema", key);
+  const checking = args.includes("--check");
+  const [theme, functions] = checking ? [] : await Promise.all([readTheme(), readFunctions(key)]);
   validate(contract, characters);
   const current = readFileSync(path.join(ROOT, OUTPUTS[0]), "utf8");
   // Reuse the path renderer, passing live values in memory. Render once from the
@@ -117,7 +126,7 @@ async function main() {
     input: JSON.stringify({ contract, characters, text: current, schemas: openapiSchemaRegion(contract.catalog) }),
     encoding: "utf8", maxBuffer: 32 * 1024 * 1024,
   });
-  if (!args.includes("--check")) await writeModels(base, key, contract, index);
+  if (!args.includes("--check")) await writeModels(base, key, contract, index, theme, functions);
   const changed = OUTPUTS.filter(file => readFileSync(path.join(ROOT, file), "utf8") !== next);
   if (args.includes("--check")) {
     if (changed.length) throw new Error(`DOCS_OUTPUT_STALE ${changed.join(", ")}`);

@@ -1,0 +1,14 @@
+---
+const { entries, depth = 0 } = Astro.props;
+import Icon from './Icon.astro';
+const holds = (entry) => (entry.type === 'link' ? entry.isCurrent : entry.entries.some(holds));
+---
+<ul>
+	{entries.map((entry) => entry.type === 'link' ? (
+		<li><a href={entry.href} aria-current={entry.isCurrent ? 'page' : undefined} title={entry.label}>{entry.label}</a></li>
+	) : depth === 0 ? (
+		<li class="nav-group"><p>{entry.label}</p><Astro.self entries={entry.entries} depth={1} /></li>
+	) : (
+		<li><details open={holds(entry)}><summary><span>{entry.label}</span><Icon name="nav-right" /></summary><Astro.self entries={entry.entries} depth={2} /></details></li>
+	))}
+</ul>

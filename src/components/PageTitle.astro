@@ -1,6 +1,7 @@
 ---
-// Reference pages draw their own title beside the examples column.
-import Default from '@astrojs/starlight/components/PageTitle.astro';
-const isReference = /^\/(api|models)\/./.test(Astro.url.pathname);
+// Home and reference pages draw their own title.
+import { pathOf } from '../lib/tabs.mjs';
+const own = /^\/(endpoints|models|functions)\/./.test(pathOf(Astro.url.pathname)) || pathOf(Astro.url.pathname) === '/';
+const { title, description } = Astro.locals.starlightRoute.entry.data;
 ---
-{!isReference && <Default><slot /></Default>}
+{!own && <div class="doc-head"><h1 id="_top">{title}</h1>{description && <p>{description}</p>}</div>}

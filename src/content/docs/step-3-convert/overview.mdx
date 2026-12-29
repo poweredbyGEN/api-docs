@@ -1,5 +1,5 @@
 ---
-title: Step 3 — Convert Idea to Vidsheet
+title: Step 3 — Turn an idea into a video
 description: Clone a template that matches the idea's video type. The fastest path to a production-ready engine.
 ---
 
@@ -33,7 +33,7 @@ curl -X POST "https://api.gen.pro/v1/vidsheet?agent_id=$AGENT_ID" \
   -d '{ "spreadsheet": { "title": "Custom campaign" } }'
 ```
 
-Then create each column, configure creation cards, and set up layers by hand. See [Build a Custom Engine](/api/#sheets). Expect 15–25 API calls vs the 1 for a template clone.
+Then create each column, configure creation cards, and set up layers by hand. See [Build a Custom Engine](/endpoints/#sheets). Expect 15–25 API calls vs the 1 for a template clone.
 
 <Aside type="tip">
   **Start with templates 90% of the time.** Even if the template is only 80% right, it's faster to clone it and customize than to build from zero. The `video_type` returned by the Ideas Engine often maps 1:1 to a template slug.
@@ -68,9 +68,9 @@ Response includes `slug`, `title`, `description`, `tags`, and `cover`. Pick a sl
 
 <CardGrid>
   <LinkCard title="Start from a Template (recommended)" href="/step-3-convert/start-from-template/" description="Full recipe from idea to cloned engine." />
-  <LinkCard title="Browse Templates" href="/api/#templates" description="List, filter, and inspect templates." />
+  <LinkCard title="Browse Templates" href="/endpoints/#templates" description="List, filter, and inspect templates." />
   <LinkCard title="Clone a Template" href="/step-3-convert/clone-template/" description="The single API call + what gets created." />
-  <LinkCard title="Build a Custom Engine" href="/api/#sheets" description="Create and read an Auto Content Engine; duplicate it through canonical Vidsheet actions." />
+  <LinkCard title="Build a Custom Engine" href="/endpoints/#sheets" description="Create and read an Auto Content Engine; duplicate it through canonical Vidsheet actions." />
 </CardGrid>
 
 ## Next step

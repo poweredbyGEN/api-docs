@@ -1,19 +1,35 @@
 ---
 import Search from 'virtual:starlight/components/Search';
-import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import logo from '../assets/ui/logo.svg?url&no-inline';
+import Icon from './Icon.astro';
+import Switcher from './Switcher.astro';
 import { TABS, activeTab } from '../lib/tabs.mjs';
-const active = activeTab(Astro.url.pathname);
+const LINKS = [['Getting Started', '/docs', 'rocket'], ['Templates', '/templates', 'templates'], ['Pricing', '/pricing', 'tag'], ['MCP', '/mcpapi', 'plug']];
+const { sidebar, entry } = Astro.locals.starlightRoute;
+// "Image from text / GPT Image 2": the group this page sits in, then the page.
+const trail = (items, path = []) => { for (const item of items) { if (item.type === 'link' ? item.isCurrent : false) return path; const found = item.type === 'group' && trail(item.entries, [...path, item.label]); if (found) return found; } return null; };
+const here = [trail(sidebar)?.slice(1).at(-1), entry.data.title].filter((v, i, all) => v && all.indexOf(v) === i).join(' / ');
 ---
-<div class="top">
-	<a href="/" class="top-logo" aria-label="GEN API docs home"><img src="/logo.svg" alt="GEN" /><span>API</span></a>
-	<div class="top-search"><Search /></div>
-	<div class="top-links sl-hidden md:sl-flex">
-		<a href="https://gen.pro/pricing">Pricing</a>
-		<a href="https://gen.pro/mcpapi">MCP</a>
-		<ThemeSelect />
-		<a class="top-cta" href="https://gen.pro/home">Open GEN</a>
+<div class="site">
+	<div class="site-pill">
+		<a href="https://gen.pro/" aria-label="GEN home"><img src={logo} alt="GEN" width="52" height="20" /></a>
+		<nav aria-label="GEN">{LINKS.map(([label, href, icon]) => <a href={`https://gen.pro${href}`}><Icon name={icon} />{label}</a>)}</nav>
+		<a class="site-login" href="https://gen.pro/signin">Log in</a>
+	</div>
+	<a class="site-signup" href="https://gen.pro/signin">Sign up for free</a>
+	<details class="site-menu">
+		<summary aria-label="Open menu"><Icon name="menu" size={20} /></summary>
+		<nav aria-label="GEN menu">{LINKS.map(([label, href, icon]) => <a href={`https://gen.pro${href}`}><Icon name={icon} />{label}</a>)}<a href="https://gen.pro/signin">Log in</a></nav>
+	</details>
+</div>
+<div class="bar">
+	<Switcher />
+	<div class="bar-where">
+		<button type="button" data-menu-open aria-label="Open docs menu" aria-controls="docs-nav"><Icon name="list" size={20} /></button>
+		<span>{here}</span>
+	</div>
+	<div class="bar-right">
+		<Search />
+		<a class="btn-key" href="https://gen.pro/api"><Icon name="key" size={14} />Get an API key</a>
 	</div>
 </div>
-<nav class="tabs sl-hidden md:sl-flex" aria-label="Sections">
-	{TABS.map((tab) => <a href={tab.href} aria-current={tab === active ? 'true' : undefined}>{tab.label}</a>)}
-</nav>

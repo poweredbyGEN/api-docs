@@ -48,7 +48,20 @@ async function fixture(t) {
   const characters = Object.fromEntries(["summary", "detail", "create", "look", "talking_character", "talking_character_create"].map(key => [key, { type: "object" }]));
   characters.requests = { "GET /v1/characters": { in: "query", schema: { type: "object", properties: {} } } };
   const f = { dir, parts: { public_contract: contract(), characters_api_schema: characters, contracts: { version: "v1", source_sha: "abc", catalogue_revision: "1" }, creation_card_branches: { cards: [{ card_type: "video-from-text", status: "active", branches: [] }] }, user_job_enums: {} }, requests: [], status: 200, raw: null };
-  const server = createServer((req, res) => {
+  f.parts.creation_card_matrix = { jobs: [{ card: "video-from-text", model: "live-model", user_job_type: "video_generation", fields: { model: "model" } }], limits: [] };
+  f.functions = { dub_video: [{ name: "video", schema: { type: "integer" } }], search_posts: [{ name: "keyword", schema: { type: "string" } }] };
+  for (const [name, theme] of [["tokens-all", "dark"], ["theme-light", "light"]]) put(dir, `gen-ui/src/styles/${name}.generated.css`, `[data-theme='${theme}'] { --g-surface-page: #000; --g-text-accent: #fff; }`);
+  const mcp = ({ method, params }) => {
+    if (method === "tools/list") return { tools: ["gen_generate", "gen_analyze"].map(name => ({ name, description: "", inputSchema: {} })) };
+    const { domain, target } = params.arguments; const tool = `gen_${domain}`; const action = domain === "generate" ? "dub_video" : "search_posts";
+    return { structuredContent: { result: target ? { tool, action: target, required: [], fields: f.functions[target] } : { tool, branches: [{ action, summary: "x" }] } } };
+  };
+  const server = createServer(async (req, res) => {
+    if (req.url === "/mcp") {
+      let body = ""; for await (const chunk of req) body += chunk;
+      res.writeHead(f.mcpStatus ?? 200, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({ result: mcp(JSON.parse(body)) }));
+    }
     f.requests.push({ path: req.url, auth: req.headers.authorization });
     res.writeHead(f.status, { "Content-Type": "application/json", ETag: '"fixture-etag"' });
     res.end(f.raw === null ? JSON.stringify(f.parts[req.url.split("/").at(-1)]) : f.raw);
@@ -58,7 +71,7 @@ async function fixture(t) {
   f.url = `http://127.0.0.1:${server.address().port}/v1/contracts`;
   f.before = () => OUTPUTS.map(file => read(dir, file));
   f.run = (args = [], env = {}) => new Promise(resolve => execFile(process.execPath, ["scripts/sync-from-backend.mjs", ...args], {
-    cwd: dir, env: { ...process.env, GEN_CONTRACTS_URL: f.url, GEN_API_KEY: "fixture-token", ...env }, timeout: 20000,
+    cwd: dir, env: { ...process.env, GEN_CONTRACTS_URL: f.url, GEN_API_KEY: "fixture-token", GEN_MCP_URL: f.url.replace("/v1/contracts", "/mcp"), GEN_UI_DIR: path.join(dir, "gen-ui"), ...env }, timeout: 20000,
   }, (error, stdout, stderr) => resolve({ status: error ? error.code : 0, stdout, stderr })));
   return f;
 }
@@ -73,7 +86,7 @@ const caseTest = (name, body) => test(name, async t => {
 caseTest("T1 live reads replace poisoned snapshots and preserve retired pages", async t => {
   const f = await fixture(t); const r = await f.run();
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(f.requests, ["contracts", "contracts/public_contract", "contracts/characters_api_schema", "contracts/creation_card_branches", "contracts/user_job_enums"].map(part => ({ path: `/v1/${part}`, auth: "Bearer fixture-token" })));
+  assert.deepEqual(f.requests, ["contracts", "contracts/public_contract", "contracts/characters_api_schema", "contracts/creation_card_branches", "contracts/user_job_enums", "contracts/creation_card_matrix"].map(part => ({ path: `/v1/${part}`, auth: "Bearer fixture-token" })));
   assert.deepEqual(parseYaml(read(f.dir, OUTPUTS[0])).components.schemas.CreationCardModel.enum, ["live-model"]);
   assert.equal(read(f.dir, OUTPUTS[0]), read(f.dir, OUTPUTS[1]));
   assert.equal(read(f.dir, PAGE), "retired page sentinel\n");
@@ -87,7 +100,7 @@ caseTest("T2 re-read changed bytes; --check reports drift without writing", asyn
   const before = f.before(); const stale = await f.run(["--check"]);
   assert.equal(stale.status, 1); assert.match(stale.stderr, /DOCS_OUTPUT_STALE/); assert.deepEqual(f.before(), before);
   assert.equal((await f.run()).status, 0); assert.equal((await f.run(["--check"])).status, 0);
-  assert.equal(f.requests.length, 16);
+  assert.equal(f.requests.length, 18);
   assert.deepEqual(parseYaml(read(f.dir, OUTPUTS[0])).components.schemas.CreationCardModel.enum, ["next-model"]);
   put(f.dir, OUTPUTS[1], "stale secondary"); const secondary = f.before();
   assert.equal((await f.run(["--check"])).status, 1); assert.deepEqual(f.before(), secondary);
@@ -142,4 +155,16 @@ caseTest("T6 live Vidsheet request overrides the old operation schema", async t 
 caseTest("T7 absent credential fails explicitly", async t => {
   const f = await fixture(t); const before = f.before(); const r = await f.run([], { GEN_API_KEY: "" });
   assert.equal(r.status, 1); assert.match(r.stderr, /DOCS_CONTRACT_VALUE_MISSING GEN_API_KEY/); assert.equal(f.requests.length, 0); assert.deepEqual(f.before(), before);
+});
+
+// intent: MCP functions and the shared theme are live build inputs, and losing either publishes nothing.
+caseTest("T7 functions and theme come live from the MCP and gen-ui", async t => {
+  const f = await fixture(t); assert.equal((await f.run()).status, 0);
+  const list = JSON.parse(read(f.dir, ".generated/functions.json"));
+  assert.deepEqual(list.map(({ tool, action }) => [tool, action]), [["gen_generate", "dub_video"], ["gen_analyze", "search_posts"]]);
+  assert.deepEqual(list[0].schema.properties, { video: { type: "integer" } });
+  assert.match(read(f.dir, ".generated/theme.css"), /data-theme='light'/);
+  const before = f.before(); f.parts.public_contract.catalog.models[0].model = "next-model"; f.parts.public_contract.catalog.matrix.models[0].model = "next-model";
+  f.mcpStatus = 503; const down = await f.run(); assert.equal(down.status, 1); assert.match(down.stderr, /DOCS_MCP_UNREADABLE/); assert.deepEqual(f.before(), before);
+  f.mcpStatus = 200; const bare = await f.run([], { GEN_UI_DIR: "", GITEA_NPM_TOKEN: "" }); assert.equal(bare.status, 1); assert.match(bare.stderr, /GITEA_NPM_TOKEN is required/); assert.deepEqual(f.before(), before);
 });

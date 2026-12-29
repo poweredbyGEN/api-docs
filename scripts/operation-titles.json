@@ -60,7 +60,7 @@
   "GET /user_voice_resources/{voice_id}": "Get my voice",
   "DELETE /user_voice_resources/{voice_id}": "Delete voice",
   "POST /video_recreate_job": "Recreate video job",
-  "POST /vidsheet/actions": "Run Vidsheet actions",
+  "POST /vidsheet/actions": "Run video editor actions",
   "GET /vidsheet/{id}/generations": "List running generations",
   "GET /vidsheet/{sheet_id}/cells/{cell_id}/available_variables": "List available variables",
   "GET /vidsheet/{sheet_id}/operations": "List edit history",

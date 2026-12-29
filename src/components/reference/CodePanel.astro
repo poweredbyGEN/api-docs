@@ -1,18 +1,16 @@
 ---
 import { Code } from 'astro:components';
+import Icon from '../Icon.astro';
 const { tabs, title, group } = Astro.props;
 ---
 <div class="panel" data-panel data-group={group}>
 	<div class="panel-bar">
-		{title && <span class="panel-title">{title}</span>}
-		<div role="tablist" aria-label={title ?? 'Code'}>
+		<div class="switch switch-sm" role="tablist" aria-label={title ?? 'Code'}>
 			{tabs.map((tab, i) => <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-tab={tab.label}>{tab.label}</button>)}
 		</div>
-		<button type="button" class="panel-copy" data-copy aria-label="Copy code">Copy</button>
+		<button type="button" class="icon-btn" data-copy aria-label="Copy code"><Icon name="copy-16" /></button>
 	</div>
 	{tabs.map((tab, i) => (
-		<div role="tabpanel" data-tabpanel={tab.label} hidden={i !== 0}>
-			<Code code={tab.code} lang={tab.lang} themes={{ light: 'github-light', dark: 'github-dark-default' }} defaultColor={false} />
-		</div>
+		<div role="tabpanel" data-tabpanel={tab.label} hidden={i !== 0}>{(tab.parts ?? [tab]).map((part) => <Code code={part.code} lang={part.lang} theme="css-variables" />)}</div>
 	))}
 </div>
