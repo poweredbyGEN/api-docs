@@ -6,6 +6,7 @@
 set -euo pipefail
 export PATH=/opt/node24/bin:$PATH
 cd "$(dirname "$0")/../.."
+trap 'echo "stopped on purpose"; exit 0' TERM # not a crash: no alert
 
 published() { # ok, busy or a reason
   gen-deploy status | python3 -c '
@@ -16,12 +17,12 @@ if not phase.startswith("idle"): print("busy: " + phase)
 elif last == "success": print("ok")
 else: print("the last publish ended " + last + " at " + str(t.get("last_sha"))[:8])'
 }
-check() { # sets problem; empty means healthy
+check() { # sets problem (empty means healthy) and detail (what differs)
   problem=""
   local out
   if ! . scripts/deploy/keys.sh; then problem="the keys the check needs could not be read"; return; fi
   if ! out=$(node scripts/check-live.mjs 2>&1); then problem="the docs or a source cannot be read: $(tail -n 1 <<<"$out")"; return; fi
-  if [ "$(tail -n 1 <<<"$out")" != current ]; then problem="the docs are out of date"; return; fi
+  if [ "$(tail -n 1 <<<"$out")" != current ]; then problem="the docs are out of date ($(grep -m1 "^differs" <<<"$out" || true))"; return; fi
   out=$(published) || { problem="gen-deployd does not answer"; return; }
   case "$out" in ok|busy:*) ;; *) problem=$out ;; esac
 }
@@ -35,6 +36,8 @@ if [ -n "$problem" ]; then
     sleep "${REPAIR_WAIT:-60}"
     check
     [ -z "$problem" ] && break
+    # A request made while another publish runs is not queued: once that one is done and the docs are still wrong, ask again.
+    case "$(published || true)" in busy:*) ;; *) gen-deploy now api-docs >/dev/null || true ;; esac
   done
 fi
 if [ -z "$problem" ]; then

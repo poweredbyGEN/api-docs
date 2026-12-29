@@ -20,5 +20,7 @@ const published = await read(`${site}/contract.json?t=${Date.now()}`).catch((err
   throw error;
 });
 const [functions, theme, services] = await Promise.all([readMcp(key).then(functionsVersion), themeVersion(), servicesVersion()]);
-const current = published?.version === live.version && published.functions === functions && published.theme === theme && published.services === services;
-process.stdout.write(current ? "current\n" : "stale\n");
+const now = { version: live.version, functions, theme, services };
+const differs = Object.keys(now).filter((name) => published?.[name] !== now[name]);
+if (differs.length) process.stdout.write(`differs: ${differs.join(", ")}\n`);
+process.stdout.write(differs.length ? "stale\n" : "current\n");
