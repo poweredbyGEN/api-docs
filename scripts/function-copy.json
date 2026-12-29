@@ -9,7 +9,7 @@
       "create_ideas": {
         "group": "ideas",
         "title": "Create ideas",
-        "description": "Get video ideas for your agent. Describe what you want in `wish` and GEN writes the ideas, or save an idea you already have by sending `title`, `brief` and `video_type_id`. This runs in the background: follow it with the `get` action of `gen_task_action` and the returned `task_id`.",
+        "description": "Get video ideas for your agent. Describe what you want in `wish` and GEN writes the ideas. To save an idea you already have, send `title`, `brief` and `video_type_id` together instead. When the answer has a `task_id`, follow it with the `get` action of `gen_task_action`.",
         "example": {
           "wish": {
             "request": "Three short videos about cold brew for busy parents",
@@ -36,9 +36,9 @@
           "wish.language": "The language to write in, such as en or es-MX.",
           "wish.change_idea_id": "The idea to change. Say what to change in feedback.",
           "wish.feedback": "What to change about that idea.",
-          "title": "The title of your own idea.",
-          "brief": "Your own idea in full: scenes, timing, captions and anything to leave out.",
-          "video_type_id": null,
+          "title": "The title of your own idea. Send it with brief and video_type_id.",
+          "brief": "Your own idea in full: scenes, timing, captions and anything to leave out. Send it with title and video_type_id.",
+          "video_type_id": "Kind of video, required for your own idea: 0 Any | 1 Talking Avatar | 2 Floating Head | 3 Montage | 6 Narrated/Voiceover | 8 Split Screen | 9 Skit",
           "estimated_duration": "The length in seconds.",
           "aspect_ratio": "The shape of the video.",
           "full_script": "The spoken script of your own idea, word for word.",
@@ -73,7 +73,7 @@
         "group": "characters",
         "title": "Create a talking character",
         "credits": true,
-        "description": "Make a talking version of a character from one of its looks. Describe 3 to 10 clips in order.",
+        "description": "Make a talking version of a character from one of its looks. Describe 3 to 10 clips in order. The character needs a saved voice, or send one in `voice`.",
         "example": {
           "character_id": "123",
           "look_id": "456",
@@ -98,14 +98,15 @@
           "clips": "3 to 10 clips in order. Each has a prompt and a duration of 5 or 10 seconds.",
           "name": "A name for the talking character.",
           "aspect_ratio": "The shape of the video. The default is 9:16.",
-          "script": "What the character says. A default line is used when you leave it out."
+          "script": "What the character says. A default line is used when you leave it out.",
+          "voice": "The voice to speak with, as voice_id and provider. The default is the character's own saved voice; send this when it has none."
         }
       },
       "edit_talking_character": {
         "group": "characters",
         "title": "Edit a talking character",
         "credits": true,
-        "description": "Change the clips of a talking character. Reuse a clip by its position, or describe a new one. Every clip is made again.",
+        "description": "Make a new talking character from one you already have. The original stays as it is. A clip you reuse is not made again while its prompt, length, look and shape stay the same.",
         "example": {
           "character_id": "123",
           "talking_character_id": "789",
@@ -128,7 +129,8 @@
           "clips": "3 to 10 clips in order. Send from_position to reuse a clip's prompt and length (the first clip is 0), or prompt and duration for a new one.",
           "name": "A name for the talking character.",
           "aspect_ratio": "The shape of the video. The default is the shape of the one you edit.",
-          "script": "What the character says. A default line is used when you leave it out."
+          "script": "What the character says. A default line is used when you leave it out.",
+          "voice": "The voice to speak with, as voice_id and provider. The default is the character's own saved voice; send this when it has none."
         }
       },
       "share_character": {
@@ -178,7 +180,7 @@
       "run_computer": {
         "group": "edit",
         "title": "Run a media command",
-        "description": "Run a shell command or script on your files in a private sandbox, with `ffmpeg`, Python and Pillow ready to use. Reaching a site outside GEN needs your approval first: the call returns a `confirm_token` to send back.",
+        "description": "Run a shell command or script on your files in a private sandbox, with `ffmpeg`, Python and Pillow ready to use. Reaching a site outside GEN needs your approval: the first call returns a `confirm_token`. Send the same call again with that token next to `agent_id`, not inside the action.",
         "example": {
           "command": "ffmpeg -version",
           "profile": "media"
@@ -186,8 +188,7 @@
         "fields": {
           "command": "The shell command or script to run.",
           "profile": "Use media for video and audio work, which allows longer runs.",
-          "egress_allowlist": "Sites outside GEN the command may reach.",
-          "confirm_token": "The token from the approval step. Send the same call again with it."
+          "egress_allowlist": "Sites outside GEN the command may reach."
         }
       }
     }

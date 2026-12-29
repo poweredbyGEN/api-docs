@@ -58,7 +58,7 @@ async function fixture(t) {
   const mcp = ({ method, params }) => {
     if (method === "tools/list") return { tools: ["gen_generate", "gen_analyze", ...(f.more ? ["gen_content_action"] : [])].map(name => ({ name, description: "", inputSchema: {} })) };
     const { domain, target } = params.arguments; const tool = `gen_${domain}`; const action = domain === "generate" ? "dub_video" : "search_posts";
-    if (domain === "content") return { structuredContent: { result: target ? { tool: `${tool}_action`, action: target, required: [], fields: [{ name: "wish", schema: { type: "object" } }] } : { tool: `${tool}_action`, branches: f.more.map(name => ({ action: name, summary: "x" })) } } };
+    if (domain === "content") return { structuredContent: { result: target ? { tool: `${tool}_action`, action: target, required: [], call: { op: target }, fields: [{ name: "wish", schema: { type: "object" } }] } : { tool: `${tool}_action`, branches: f.more.map(name => ({ action: name, summary: "x" })) } } };
     return { structuredContent: { result: target ? { tool, action: target, required: [], fields: f.functions[target] } : { tool, branches: [{ action, summary: f.summary ?? "x" }] } } };
   };
   const server = createServer(async (req, res) => {
@@ -188,6 +188,7 @@ caseTest("T7 a function of another tool is published only when we list it and th
   const version = () => JSON.parse(read(f.dir, ".generated/contract.json")).functions;
   f.more = ["create_ideas", "find_music"]; assert.equal((await f.run()).status, 0); const first = version();
   assert.deepEqual(read_(), ["create_ideas", "dub_video", "search_posts"]);
+  assert.equal(JSON.parse(read(f.dir, ".generated/functions.json"))[0].op, "create_ideas", "the call shape the tool declares reaches the page");
   f.more = ["find_music"]; assert.equal((await f.run()).status, 0);
   assert.deepEqual(read_(), ["dub_video", "search_posts"]); assert.notEqual(version(), first);
 });

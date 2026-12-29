@@ -462,13 +462,14 @@ export const functionPages = functions
 			if (!properties[name] || !ajv.validate(properties[name], value)) throw new Error(`DOCS_EXAMPLE_INVALID ${f.action}.${name}: ${ajv.errorsText()}`);
 		}
 		for (const name of required) if (!(name in input)) throw new Error(`DOCS_EXAMPLE_INVALID ${f.action} needs ${name}`);
-		const call = { agent_id: 'YOUR_AGENT_ID', actions: [{ action: f.action, ...input }] };
+		// Most tools take a list of actions; one with an `op` takes its fields directly.
+		const call = { agent_id: 'YOUR_AGENT_ID', ...(f.op ? { op: f.op, ...input } : { actions: [{ action: f.action, ...input }] }) };
 		const mcp = { label: 'MCP', lang: 'json', code: JSON.stringify({ name: f.tool, arguments: call }, null, 2) };
 		const api = ONLY_API[f.action];
 		const direct = api && directCall(api.job, api.data, null);
 		return {
 			kind: 'function', group, title, description, action: f.action, tool: f.tool, slug: f.action.replaceAll('_', '-'),
-			credits: own?.credits ?? Boolean(f.spends_credits), viaMcp: !api, inputSchema: { type: 'object', properties, required },
+			credits: own?.credits ?? Boolean(f.spends_credits), viaMcp: !api, inputsAt: api ? 'data' : f.op ? undefined : 'actions[]',
 			...(direct ?? { method: 'mcp', server: 'https://mcp.gen.pro', route: '/mcp', parameters: [], responses: [] }),
 			inputSchema: { type: 'object', properties: Object.fromEntries(Object.entries(properties).filter(([n]) => n !== 'idempotency_key')), required },
 			samples: [...(direct?.samples ?? []), mcp],

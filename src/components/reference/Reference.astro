@@ -9,7 +9,7 @@ const { page } = Astro.props;
 const eyebrow = page.kind === 'model' ? page.card : page.kind === 'function' ? capabilities.find((c) => c.id === page.group)!.label : page.tag;
 const ways = page.direct
 	? [{ id: 'card', label: 'Creation card', note: 'Runs inside the video editor and saves the result there.', page, inputsAt: 'actions[].card.inputs' }, { id: 'direct', label: 'Direct call', note: 'One request, one result. No video needed.', page: { ...page, ...page.direct }, inputsAt: 'data' }]
-	: [{ id: 'only', page, inputsAt: page.kind === 'model' ? 'actions[].card.inputs' : page.kind === 'function' ? (page.viaMcp ? 'actions[]' : 'data') : undefined }];
+	: [{ id: 'only', page, inputsAt: page.kind === 'model' ? 'actions[].card.inputs' : page.inputsAt }];
 const kind = page.kind === 'operation' ? 'endpoints' : page.kind === 'model' ? 'models' : 'functions';
 const flat = (items) => items.flatMap((item) => (item.items ? flat(item.items) : [item]));
 const order = flat(page.kind === 'operation' ? apiSidebar : capabilities);

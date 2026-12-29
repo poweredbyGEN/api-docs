@@ -86,7 +86,7 @@ export async function readFunctions(key, mcp) {
         type: "object", required: detail.required,
         properties: Object.fromEntries(detail.fields.map((field) => [field.name, field.schema])),
       };
-      list.push({ tool, action: branch.action, summary: branch.summary, schema, spends_credits: (branch.lifecycle ?? detail.lifecycle)?.spends_credits ?? null });
+      list.push({ tool, action: branch.action, summary: branch.summary, schema, spends_credits: (branch.lifecycle ?? detail.lifecycle)?.spends_credits ?? null, ...(detail.call?.op ? { op: detail.call.op } : {}) });
     }
   }));
   return { version, list: list.sort((a, b) => a.action.localeCompare(b.action)) };
