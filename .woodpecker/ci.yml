@@ -44,6 +44,7 @@ steps:
       - npm ci --no-audit --no-fund
       - npm run build
       - npm test
+      - node scripts/check-agent-id.mjs
 
   backend-drift:
     image: node:20-slim

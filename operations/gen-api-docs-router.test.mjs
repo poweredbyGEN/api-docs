@@ -40,7 +40,7 @@ test("API traffic keeps its backend, method, query and body", async () => {
 });
 
 test("files programs fetch stay on api.gen.pro, from the new build", async () => {
-  for (const path of ["/openapi.yaml", "/.well-known/openapi.yaml", "/contract.json", "/robots.txt", "/guides/claude-code.md"]) {
+  for (const path of ["/openapi.yaml", "/.well-known/openapi.yaml", "/contract.json", "/robots.txt", "/guides/claude-code.md", "/reference/publishing.md"]) {
     const { status, calls } = await respond(path);
     assert.equal(status, 200, path);
     assert.deepEqual(calls.map((call) => call.url), [`${FILES}${path}`]);
@@ -52,6 +52,8 @@ test("pages redirect to the same path on the docs site, never to an origin", asy
     "/": `${DOCS}/`,
     "/guides/mcp/?utm=1": `${DOCS}/guides/mcp/?utm=1`,
     "/reference/cards/text": `${DOCS}/reference/cards/text`,
+    "/reference/cards/text.md": `${DOCS}/reference/cards/text/`,
+    "/guides/example.md": `${DOCS}/`,
     "/unknown/": `${DOCS}/unknown/`,
     "/guides/example/": `${DOCS}/`,
     "/guides/typescript-sdk": `${DOCS}/`,

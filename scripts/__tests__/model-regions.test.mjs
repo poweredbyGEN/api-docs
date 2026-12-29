@@ -43,6 +43,7 @@ async function fixture(t) {
   for (const file of ["public-contract.json", "characters-api-schema.json", "user-job-enums.json", "mcp-tools.json"]) put(dir, `scripts/backend/${file}`, "poisoned snapshot");
   json(dir, "scripts/mcp-surface.json", { operations: [{ method: "POST", path: ROUTE, operationId: "generate", tag: "Vidsheet", summary: "Generate", mcp_tool: "gen_vidsheet_action", mcp_branch: "generate", server: "https://api.gen.pro/v1" }] });
   json(dir, "scripts/openapi-operations.json", { paths: [] });
+  json(dir, "scripts/agent-required.json", []);
   json(dir, "scripts/operation-schemas.json", { [`POST ${ROUTE}`]: { requestBody: { type: "object", properties: { stale_field: { type: "string" } } }, response: { type: "object" } } });
   json(dir, "scripts/openapi-missing-baseline.json", { missing: 1 });
   const characters = Object.fromEntries(["summary", "detail", "create", "look", "talking_character", "talking_character_create"].map(key => [key, { type: "object" }]));
@@ -54,7 +55,7 @@ async function fixture(t) {
   const mcp = ({ method, params }) => {
     if (method === "tools/list") return { tools: ["gen_generate", "gen_analyze"].map(name => ({ name, description: "", inputSchema: {} })) };
     const { domain, target } = params.arguments; const tool = `gen_${domain}`; const action = domain === "generate" ? "dub_video" : "search_posts";
-    return { structuredContent: { result: target ? { tool, action: target, required: [], fields: f.functions[target] } : { tool, branches: [{ action, summary: "x" }] } } };
+    return { structuredContent: { result: target ? { tool, action: target, required: [], fields: f.functions[target] } : { tool, branches: [{ action, summary: f.summary ?? "x" }] } } };
   };
   const server = createServer(async (req, res) => {
     if (req.url === "/mcp") {
@@ -159,11 +160,14 @@ caseTest("T7 absent credential fails explicitly", async t => {
 
 // intent: MCP functions and the shared theme are live build inputs, and losing either publishes nothing.
 caseTest("T7 functions and theme come live from the MCP and gen-ui", async t => {
-  const f = await fixture(t); assert.equal((await f.run()).status, 0);
+  const f = await fixture(t); json(f.dir, "scripts/agent-required.json", [`POST ${ROUTE}`]); assert.equal((await f.run()).status, 0);
   const list = JSON.parse(read(f.dir, ".generated/functions.json"));
   assert.deepEqual(list.map(({ tool, action }) => [tool, action]), [["gen_generate", "dub_video"], ["gen_analyze", "search_posts"]]);
   assert.deepEqual(list[0].schema.properties, { video: { type: "integer" } });
   assert.match(read(f.dir, ".generated/theme.css"), /data-theme='light'/);
+  assert.equal(read(f.dir, OUTPUTS[0]).split("#/components/parameters/AgentId").length, 2, "a listed route documents agent_id once");
+  const functions = () => JSON.parse(read(f.dir, ".generated/contract.json")).functions; const first = functions();
+  f.summary = "reworded"; assert.equal((await f.run()).status, 0); assert.notEqual(functions(), first, "a reworded function is a new version");
   const before = f.before(); f.parts.public_contract.catalog.models[0].model = "next-model"; f.parts.public_contract.catalog.matrix.models[0].model = "next-model";
   f.mcpStatus = 503; const down = await f.run(); assert.equal(down.status, 1); assert.match(down.stderr, /DOCS_MCP_UNREADABLE/); assert.deepEqual(f.before(), before);
   f.mcpStatus = 200; const bare = await f.run([], { GEN_UI_DIR: "", GITEA_NPM_TOKEN: "" }); assert.equal(bare.status, 1); assert.match(bare.stderr, /GITEA_NPM_TOKEN is required/); assert.deepEqual(f.before(), before);

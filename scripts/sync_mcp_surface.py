@@ -72,6 +72,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SURFACE_FILE = os.path.join(ROOT, "scripts", "mcp-surface.json")
 SCHEMAS_FILE = os.path.join(ROOT, "scripts", "operation-schemas.json")
+AGENT_REQUIRED_FILE = os.path.join(ROOT, "scripts", "agent-required.json")
 SEED_FILE = os.path.join(ROOT, "scripts", "openapi-operations.json")
 TITLES_FILE = os.path.join(ROOT, "scripts", "operation-titles.json")
 BASELINE_FILE = os.path.join(ROOT, "scripts", "openapi-missing-baseline.json")
@@ -337,6 +338,26 @@ def first_owner(owners):
     """The owner the operation names in `x-mcp-tool`: the shallowest call site."""
     ordered = sorted(enumerate(owners), key=lambda pair: (pair[1].get("depth", 99), pair[0]))
     return ordered[0][1]
+
+
+def require_agent_id(lines, key):
+    """Rails and the agent service refuse these routes without agent_id, and their contracts do not say so yet.
+
+    scripts/check-agent-id.mjs fails the build when a live read endpoint is missing from the list.
+    """
+    body_at = next(i for i, line in enumerate(lines) if line.startswith("      responses:"))
+    if key not in read_json(AGENT_REQUIRED_FILE) or any(re.search(r"AgentId'|name\W+agent_id", line) for line in lines[:body_at]):
+        return lines
+    ref = "#/components/parameters/AgentId"
+    at = next((i for i, line in enumerate(lines) if line.startswith("      parameters:")), None)
+    if at is None:
+        at = next(i for i, line in enumerate(lines) if line.startswith(("      requestBody:", "      responses:")))
+        return [*lines[:at], "      parameters:", f"        - $ref: '{ref}'", *lines[at:]]
+    inline = lines[at][len("      parameters:"):].strip()
+    if inline:
+        return [*lines[:at], "      parameters: " + json.dumps([*json.loads(inline), {"$ref": ref}]), *lines[at + 1:]]
+    indent = lines[at + 1][:lines[at + 1].index("-")]
+    return [*lines[:at + 1], f"{indent}- $ref: '{ref}'", *lines[at + 1:]]
 
 
 def summary_for(method, path):
@@ -1500,6 +1521,7 @@ def render_paths(surface, seed, contract, schemas=None, live=False):
                         insert.append("      requestBody: " + json.dumps(request))
                     at = next(i for i, line in enumerate(lines) if line.startswith("      responses:"))
                     lines[at:at] = insert
+            lines = require_agent_id(lines, f"{entry['method'].upper()} {path}")
             lines = attach_error_responses(lines, entry)
             has_request_body, has_response_schema = operation_meta(lines)
             if schema_entry:

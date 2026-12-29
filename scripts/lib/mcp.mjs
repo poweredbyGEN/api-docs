@@ -27,19 +27,23 @@ async function discover(key, args) {
 
 const hash = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
-/** Changes whenever the MCP adds, removes or re-specifies a function. */
+const branchesOf = (key, domain) => discover(key, { domain, view: "actions" });
+
+/** Changes whenever the MCP adds, removes, re-specifies or re-describes a function. */
 export async function functionsVersion(key) {
   const { tools } = await rpc(key, "tools/list", {});
   const served = tools.filter((tool) => DOMAINS.some((d) => tool.name === `gen_${d}`));
   if (served.length !== DOMAINS.length) throw new Error("DOCS_MCP_TOOLS_MISSING");
-  return hash(served.map(({ name, description, inputSchema }) => [name, description, inputSchema]).sort());
+  const listed = await Promise.all(DOMAINS.map((domain) => branchesOf(key, domain)));
+  const actions = listed.flatMap(({ tool, branches }) => branches.map((b) => JSON.stringify([tool, b.action, b.summary, b.lifecycle?.spends_credits ?? null])));
+  return hash([served.map(({ name, description, inputSchema }) => [name, description, inputSchema]).sort(), actions.sort()]);
 }
 
 export async function readFunctions(key) {
   const version = await functionsVersion(key);
   const list = [];
   for (const domain of DOMAINS) {
-    const { tool, branches } = await discover(key, { domain, view: "actions" });
+    const { tool, branches } = await branchesOf(key, domain);
     const queue = [...branches];
     await Promise.all(Array.from({ length: 6 }, async () => {
       for (let branch; (branch = queue.shift());) {

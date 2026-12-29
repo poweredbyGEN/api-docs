@@ -11,12 +11,13 @@ SITE=https://gen.pro/docs/api
 npm ci --no-audit --no-fund
 npm run build
 npm test
-BUILT=$(node -p 'const c = JSON.parse(require("fs").readFileSync("dist/docs/api/contract.json", "utf8")); [c.version, c.functions, c.theme].join()')
+node scripts/check-agent-id.mjs
+BUILT=$(<dist/docs/api/contract.json) # built_at makes every build distinct
 
 npx --yes wrangler@4 pages deploy ./dist --project-name gen-api-docs --branch main --commit-dirty=true
 
 for attempt in $(seq 1 20); do
-  LIVE=$(curl -fsS -m 20 "$SITE/contract.json?t=$(date +%s)" | node -p 'const c = JSON.parse(require("fs").readFileSync(0, "utf8")); [c.version, c.functions, c.theme].join()' 2>/dev/null || true)
+  LIVE=$(curl -fsS -m 20 "$SITE/contract.json?t=$(date +%s)" || true)
   if [ "$LIVE" = "$BUILT" ]; then
     echo "[api-docs] live: $BUILT"
     exec node scripts/deploy/router.mjs

@@ -164,7 +164,7 @@ The public developer surfaces are four hosts, each with one owner:
 | `agent.gen.pro` | gen-agentic | Chat, content ideas, research, conversations |
 | `agent-core.gen.pro` | agent-core | Agent profile/settings reads and writes, and watchlists |
 
-The composer boundary (GEN-6891): the GEN composer — GEN chat and the Vidsheet editor — is a client of this same surface, not a privileged path. It sends the canonical Rails action envelope, which the MCP relays to `api.gen.pro` verbatim; the MCP does not reconstruct product intent. For Vidsheet edits the agent calls the MCP, never the reverse. The MCP does call `agent.gen.pro` for work that needs judgement or conversation (chat, ideas, research), and Vidsheet ask stays a composer call with Rails as a normal client of the public run API.
+The GEN composer — GEN chat and the Vidsheet editor — is a client of this same surface, not a privileged path. It sends the canonical Rails action envelope, which the MCP relays to `api.gen.pro` verbatim; the MCP does not reconstruct product intent. For Vidsheet edits the agent calls the MCP, never the reverse. The MCP does call `agent.gen.pro` for work that needs judgement or conversation (chat, ideas, research), and Vidsheet ask stays a composer call with Rails as a normal client of the public run API.
 
 ## Previously used the local package?
 

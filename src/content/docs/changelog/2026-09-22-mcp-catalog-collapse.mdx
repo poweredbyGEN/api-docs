@@ -7,7 +7,7 @@ description: The hosted GEN MCP catalog collapses to family action tools plus ge
 
 ## What changed
 
-The MCP catalog collapses from ~70 one-tool-per-endpoint names to a small fixed set: one universal read tool, `gen_discover` (a `domain` plus a short `view` noun), and one `gen_<noun>_action` write tool per domain that takes an `actions[]` list of typed entries. The target catalog is `gen_discover`, `gen_vidsheet_action`, `gen_agent_action`, `gen_voice_action`, `gen_watchlist_action`, `gen_publish_action`, `gen_task_action`, `gen_content_action`, `gen_media_action`, `gen_asset_action`, `gen_billing_action`, `gen_platform_action`, `gen_avatars` and `gen_ask`. The retire of the legacy names lands with the `release/GEN-6890-final` deploy; the exact served count and revision hash are published by `tools/list` once that release is live, so re-list tools rather than trusting a baked-in catalog.
+The MCP catalog collapses from ~70 one-tool-per-endpoint names to a small fixed set: one universal read tool, `gen_discover` (a `domain` plus a short `view` noun), and one `gen_<noun>_action` write tool per domain that takes an `actions[]` list of typed entries. The target catalog is `gen_discover`, `gen_vidsheet_action`, `gen_agent_action`, `gen_voice_action`, `gen_watchlist_action`, `gen_publish_action`, `gen_task_action`, `gen_content_action`, `gen_media_action`, `gen_asset_action`, `gen_billing_action`, `gen_platform_action`, `gen_avatars` and `gen_ask`. The retire of the legacy names is live; the exact served tools and revision hash are published by `tools/list`, so re-list tools rather than trusting a baked-in catalog.
 
 ## The alias window
 
@@ -24,7 +24,7 @@ The MCP catalog collapses from ~70 one-tool-per-endpoint names to a small fixed 
 
 ## Migration table
 
-Generated from `tests/fixtures/vidsheet-alias-replacements.json` on `release/GEN-6890-final` (aliases, compat, discover_views and pending_retirement) plus the six extra discover views and the `gen_vidsheet_discover` rename served by the compat layer. One row per legacy name.
+One row per legacy name.
 
 | Legacy tool | Kind | Call instead | Notes |
 |---|---|---|---|
@@ -152,7 +152,7 @@ Generated from `tests/fixtures/vidsheet-alias-replacements.json` on `release/GEN
 | `gen_list_sound_library` | Read → discover view | `gen_discover` domain=`media` view=`sound_library` | Read via gen_discover domain=media view=sound_library (query/commercial/page/per_page). |
 | `gen_list_talking_avatars` | Vidsheet alias | `gen_avatars` | Avatar listing via gen_avatars op list (source library\|my). |
 | `gen_list_templates` | Vidsheet alias | `gen_discover` view=`templates` | Template browse via gen_discover templates view. |
-| `gen_list_tools` | Pending retirement | host tool-search / gen_discover | Tool discovery belongs to the host's tool-search; record, id, and option discovery is gen_discover. Still served until the GEN-6923 alias layer hides it (Migration fate: FOLD). |
+| `gen_list_tools` | Pending retirement | host tool-search / gen_discover | Tool discovery belongs to the host's tool-search; record, id, and option discovery is gen_discover. Still served until the alias layer hides it (Migration fate: FOLD). |
 | `gen_list_variables` | Vidsheet alias | `gen_discover` view=`variables` | Variable listing via gen_discover variables view. |
 | `gen_list_watchlists` | Read → discover view | `gen_discover` domain=`watchlist` view=`list` | Read via gen_discover domain=watchlist view=list; duplex-proven identical to the legacy tool. |
 | `gen_mass_update_cells` | Vidsheet alias | `gen_vidsheet_action` `{op: "update", target.kind: "cell"}` | One actions array with exact cells and sparse values; atomic receipt and change_set, no silent skipped foreign IDs. |
@@ -206,7 +206,7 @@ Generated from `tests/fixtures/vidsheet-alias-replacements.json` on `release/GEN
 | `gen_update_watchlist` | Write → family action | `gen_watchlist_action` actions[] `{action: "update_watchlist"}` | Write via gen_watchlist_action branch(es) update_watchlist; duplex-proven identical to the legacy tool. |
 | `gen_upgrade_workspace` | Write → family action | `gen_platform_action` actions[] `{action: "upgrade_workspace"}` | Write via gen_platform_action branch(es) upgrade_workspace; duplex-proven identical to the legacy tool. |
 | `gen_validate_video_layout` | Read → discover view | `gen_discover` domain=`vidsheet` view=`layout_validation` |  |
-| `gen_vidsheet_discover` | Renamed | `gen_discover` (same views; `domain` defaults to `vidsheet`) | Renamed in GEN-6919; every former view is served unchanged under gen_discover. |
+| `gen_vidsheet_discover` | Renamed | `gen_discover` (same views; `domain` defaults to `vidsheet`) | Every former view is served unchanged under gen_discover. |
 | `gen_vidsheet_recommend_song` | Vidsheet alias | `gen_vidsheet_action` `{op: "generate", target.kind: "creation_card"}` | Job card on the generate op (card_type recommend_song + audio_url); never a standalone tool. |
 | `gen_vidsheet_sound_matching` | Vidsheet alias | `gen_vidsheet_action` `{op: "generate", target.kind: "creation_card"}` | Job card on the generate op (card_type sound_matching + overlays); never a standalone tool. |
 | `gen_vidsheet_video_from_talking_avatar` | Vidsheet alias | `gen_vidsheet_action` `{op: "generate", target.kind: "creation_card"}` | Job card on the generate op (card_type video_from_talking_avatar + avatar ids/urls); never a standalone tool. |

@@ -23,7 +23,10 @@ const FILES = new Set([
   '/openapi.yaml', '/contract.json', '/robots.txt', '/favicon.png', '/favicon.svg', '/logo.svg',
   '/mcp-clients/claude.svg', '/mcp-clients/codex.svg', '/mcp-clients/manus.svg',
 ]);
-const isFile = (pathname) => FILES.has(pathname) || pathname.startsWith('/.well-known/') || pathname.endsWith('.md');
+// Text copies of the hand-written pages. The other reference pages are generated and have none, so they redirect to the page.
+const NO_TEXT_COPY = /^(\/reference\/(?!creation-cards|publishing).*|\/guides\/example)\.md$/;
+const isFile = (pathname) => !NO_TEXT_COPY.test(pathname)
+  && (FILES.has(pathname) || pathname.startsWith('/.well-known/') || pathname.endsWith('.md'));
 
 const API_PREFIXES = [
   '/v1',
@@ -105,7 +108,8 @@ export default {
       }));
     }
 
-    const moved = MOVED.get(url.pathname.replace(/\/$/, ''));
-    return Response.redirect(`${moved ?? DOCS_SITE + url.pathname}${url.search}`, 301);
+    const page = url.pathname.replace(/\.md$/, '/');
+    const moved = MOVED.get(page.replace(/\/$/, ''));
+    return Response.redirect(`${moved ?? DOCS_SITE + page}${url.search}`, 301);
   },
 };

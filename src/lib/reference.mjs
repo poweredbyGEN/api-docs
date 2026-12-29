@@ -110,7 +110,8 @@ const indent = (text, by) => text.split('\n').join(`\n${by}`);
 const python = (value) =>
 	JSON.stringify(value, null, 4).replace(/(?<=[:[,]\s*|^\s*)(true|false|null)(?=,?$)/gm, (v) => ({ true: 'True', false: 'False', null: 'None' })[v]);
 
-export function codeSamples({ method, url, body, headers = {} }) {
+/** `empty`: the call answers 204, so there is no JSON to read. */
+export function codeSamples({ method, url, body, headers = {}, empty = false }) {
 	const extra = Object.entries(headers);
 	const verb = method.toUpperCase();
 	const json = body === undefined ? null : JSON.stringify(body, null, 2);
@@ -133,11 +134,11 @@ export function codeSamples({ method, url, body, headers = {} }) {
 		},
 		{
 			label: 'Python', lang: 'python',
-			code: `import os\nimport requests\n\nresponse = requests.${method}(\n    "${url}",\n    headers={"X-API-Key": os.environ["GEN_API_KEY"]${extra.map(([name, value]) => `, "${name}": "${value}"`).join('')}},${json ? `\n    json=${indent(python(body), '    ')},` : ''}\n)\nresponse.raise_for_status()\nprint(response.json())`,
+			code: `import os\nimport requests\n\nresponse = requests.${method}(\n    "${url}",\n    headers={"X-API-Key": os.environ["GEN_API_KEY"]${extra.map(([name, value]) => `, "${name}": "${value}"`).join('')}},${json ? `\n    json=${indent(python(body), '    ')},` : ''}\n)\nresponse.raise_for_status()${empty ? '' : '\nprint(response.json())'}`,
 		},
 		{
 			label: 'JavaScript', lang: 'js',
-			code: `const response = await fetch("${url}", {\n  method: "${verb}",\n  headers: {\n    "X-API-Key": process.env.GEN_API_KEY,${extra.map(([name, value]) => `\n    "${name}": "${value}",`).join('')}${json ? '\n    "Content-Type": "application/json",' : ''}\n  },${json ? `\n  body: JSON.stringify(${indent(json, '  ')}),` : ''}\n});\n\nif (!response.ok) throw new Error(await response.text());\nconsole.log(await response.json());`,
+			code: `const response = await fetch("${url}", {\n  method: "${verb}",\n  headers: {\n    "X-API-Key": process.env.GEN_API_KEY,${extra.map(([name, value]) => `\n    "${name}": "${value}",`).join('')}${json ? '\n    "Content-Type": "application/json",' : ''}\n  },${json ? `\n  body: JSON.stringify(${indent(json, '  ')}),` : ''}\n});\n\nif (!response.ok) throw new Error(await response.text());${empty ? '' : '\nconsole.log(await response.json());'}`,
 		},
 	];
 }
@@ -164,13 +165,16 @@ export const operations = Object.entries(spec.paths).flatMap(([route, item]) =>
 		const body = bodyContent?.schema && (bodyContent.example ?? requestSample(bodyContent.schema));
 		const search = query.map((p) => `${p.name}=${sample(p.schema ?? {}, p.name)}`).join('&');
 		const tag = operation.tags?.[0] ?? 'Other';
+		const answers = responsesOf(operation);
+		const empty = !answers.some((r) => r.status.startsWith('2') && r.schema);
+		const headers = Object.fromEntries(parameters.filter((p) => p.in === 'header' && p.required).map((p) => [p.name, p.name === 'Idempotency-Key' ? 'YOUR_UNIQUE_KEY' : sample(p.schema ?? {}, p.name)]));
 		return {
 			kind: 'operation', tag, method, route, server, parameters, body,
 			slug: `${slugify(tag)}/${slugify(operation.operationId)}`,
 			title: words(operation.summary), description: operation.description,
 			deprecated: operation.deprecated, bodySchema: bodyContent?.schema,
-			responses: responsesOf(operation),
-			samples: codeSamples({ method, url: `${server}${route}${search ? `?${search}` : ''}`, body }),
+			responses: answers,
+			samples: codeSamples({ method, url: `${server}${route}${search ? `?${search}` : ''}`, body, headers, empty }),
 		};
 	}),
 );
@@ -336,6 +340,10 @@ const cardPages = catalog.cards.flatMap((card) =>
 ).filter((page) => page.body.actions[0].target.kind !== 'global_value');
 if (invalid.length) throw new Error(`DOCS_EXAMPLE_INVALID\n${invalid.join('\n')}`);
 
+// The endpoint's own page shows a request Rails accepts, not an empty action.
+actions.body = cardPages.find((page) => page.cardType === 'image-from-text').body;
+actions.samples = codeSamples({ method: 'post', url: `${actions.server}${actions.route}`, body: actions.body, headers: { 'Idempotency-Key': 'YOUR_UNIQUE_KEY' } });
+
 const groupBy = (list, key) => list.reduce((map, item) => map.set(key(item), [...(map.get(key(item)) ?? []), item]), new Map());
 
 
@@ -345,13 +353,14 @@ const JOB_ACCEPTED = [
 	{ status: '201', description: 'Accepted. Use the ID to get the result.', example: { user_job_id: 123456 } },
 	...actions.responses.filter((r) => !r.status.startsWith('2')),
 ];
-const DIRECT_CARDS = ['image-from-text', 'video-from-text', 'video-from-image', 'video-from-ingredients', 'motion-graphics', 'song'];
+const DIRECT_CARDS = ['image-from-text', 'video-from-text', 'video-from-image', 'video-from-ingredients', 'video-edit', 'motion-graphics', 'song'];
 // GPT Image jobs name the shape instead of giving a ratio.
 const FORMAT = { '1:1': 'square', '9:16': 'portrait', '16:9': 'landscape' };
-const media = (kind, ext) => ({ value: `https://example.com/${kind}.${ext}`, mediaType: kind });
+// Rails refuses media the agent does not own for several models, so every example uses an uploaded file.
+const media = (kind, ext) => ({ value: `https://cdn.gen.pro/YOUR_FILE.${ext}`, mediaType: kind });
 const mediaSchema = (kind, description) => ({
 	type: 'object', description, required: ['value', 'mediaType'],
-	properties: { value: { type: 'string', description: `Public URL of the ${kind}.` }, mediaType: { const: kind } },
+	properties: { value: { type: 'string', description: `The URL of ${kind === 'image' ? 'an image' : `a ${kind}`} uploaded to GEN, from its content resource.` }, mediaType: { const: kind } },
 });
 const headers = { 'Idempotency-Key': 'YOUR_UNIQUE_KEY' };
 const onceHeader = { ...idempotency, required: true, description: 'A new value per request. A retry with the same value returns the original result instead of generating again.' };
@@ -382,21 +391,22 @@ function directFor(page) {
 		else if (schema.default !== undefined && schema.default !== null) data[field] = schema.default;
 		else if (job.required.includes(field)) data[field] = validInput(cardField, source, { type: page.cardType });
 	}
+	if (page.cardType === 'video-edit') { properties.video = mediaSchema('video', 'The video to change.'); data.video = media('video', 'mp4'); }
 	const takesFrames = page.cardType === 'video-from-image';
 	if (takesFrames && has('image')) { properties.image = mediaSchema('image', 'The first frame.'); data.image = media('image', 'jpg'); }
 	if (takesFrames && has('image_tail') && page.inputSchema.properties.lastFrame) properties.image_tail = mediaSchema('image', 'The last frame.');
 	if ((!takesFrames || !has('image')) && has('images') && page.cardType !== 'video-from-text') {
 		properties.images = { type: 'array', description: 'Reference images.', items: mediaSchema('image') };
-		if (page.cardType === 'video-from-ingredients' || takesFrames) data.images = [media('image', 'jpg')];
+		if (page.cardType === 'video-from-ingredients' || takesFrames || job.required.includes('images')) data.images = [media('image', 'jpg')];
 	}
 	if (has('number_of_images')) properties.number_of_images = { type: 'integer', minimum: 1, default: 1, description: 'How many images to make.' };
-	const required = [...new Set([...job.required, 'model', ...(data.image ? ['image'] : []), ...(data.images ? ['images'] : [])])].filter((name) => properties[name]);
+	const required = [...new Set([...job.required, 'model', ...(data.image ? ['image'] : []), ...(data.video ? ['video'] : []), ...(data.images ? ['images'] : [])])].filter((name) => properties[name]);
 	for (const name of job.required) if (!(name in data)) throw new Error(`DOCS_DIRECT_FIELD_MISSING ${page.cardType}/${page.model} ${name}`);
 	return directCall(row.user_job_type, data, { type: 'object', properties, required });
 }
 const SAMPLE_PROMPT = {
 	'video-from-text': 'A barista pours latte art in a sunlit cafe, slow push in', 'video-from-image': 'The camera slowly pushes in as steam rises',
-	'video-from-ingredients': 'The product from the reference image on a kitchen counter, slow orbit', 'motion-graphics': 'An animated title that says Fresh every morning',
+	'video-from-ingredients': 'The product from the reference image on a kitchen counter, slow orbit', 'video-edit': 'Replace the person in the video with the person in the reference image', 'motion-graphics': 'An animated title that says Fresh every morning',
 };
 export const models = cardPages.map((page) => ({ ...page, direct: directFor(page) }));
 
