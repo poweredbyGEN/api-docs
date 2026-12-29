@@ -46,6 +46,7 @@ async function fixture(t) {
   json(dir, "scripts/mcp-surface.json", { operations: [{ method: "POST", path: ROUTE, operationId: "generate", tag: "Vidsheet", summary: "Generate", mcp_tool: "gen_vidsheet_action", mcp_branch: "generate", server: "https://api.gen.pro/v1" }] });
   json(dir, "scripts/openapi-operations.json", { paths: [] });
   json(dir, "scripts/agent-required.json", []);
+  json(dir, "scripts/function-copy.json", { more: { gen_content_action: { create_ideas: {} } } });
   json(dir, "scripts/operation-schemas.json", { [`POST ${ROUTE}`]: { requestBody: { type: "object", properties: { stale_field: { type: "string" } } }, response: { type: "object" } } });
   json(dir, "scripts/openapi-missing-baseline.json", { missing: 1 });
   const characters = Object.fromEntries(["summary", "detail", "create", "look", "talking_character", "talking_character_create"].map(key => [key, { type: "object" }]));
@@ -55,8 +56,9 @@ async function fixture(t) {
   f.functions = { dub_video: [{ name: "video", schema: { type: "integer" } }], search_posts: [{ name: "keyword", schema: { type: "string" } }] };
   for (const [name, theme] of [["tokens-all", "dark"], ["theme-light", "light"]]) put(dir, `gen-ui/src/styles/${name}.generated.css`, `[data-theme='${theme}'] { --g-surface-page: #000; --g-text-accent: #fff; }`);
   const mcp = ({ method, params }) => {
-    if (method === "tools/list") return { tools: ["gen_generate", "gen_analyze"].map(name => ({ name, description: "", inputSchema: {} })) };
+    if (method === "tools/list") return { tools: ["gen_generate", "gen_analyze", ...(f.more ? ["gen_content_action"] : [])].map(name => ({ name, description: "", inputSchema: {} })) };
     const { domain, target } = params.arguments; const tool = `gen_${domain}`; const action = domain === "generate" ? "dub_video" : "search_posts";
+    if (domain === "content") return { structuredContent: { result: target ? { tool: `${tool}_action`, action: target, required: [], fields: [{ name: "wish", schema: { type: "object" } }] } : { tool: `${tool}_action`, branches: f.more.map(name => ({ action: name, summary: "x" })) } } };
     return { structuredContent: { result: target ? { tool, action: target, required: [], fields: f.functions[target] } : { tool, branches: [{ action, summary: f.summary ?? "x" }] } } };
   };
   const server = createServer(async (req, res) => {
@@ -177,6 +179,17 @@ caseTest("T7 functions and theme come live from the MCP and gen-ui", async t => 
   const before = f.before(); f.parts.public_contract.catalog.models[0].model = "next-model"; f.parts.public_contract.catalog.matrix.models[0].model = "next-model";
   f.mcpStatus = 503; const down = await f.run(); assert.equal(down.status, 1); assert.match(down.stderr, /DOCS_MCP_UNREADABLE/); assert.deepEqual(f.before(), before);
   f.mcpStatus = 200; const bare = await f.run([], { GEN_UI_DIR: "", GITEA_NPM_TOKEN: "" }); assert.equal(bare.status, 1); assert.match(bare.stderr, /GITEA_NPM_TOKEN is required/); assert.deepEqual(f.before(), before);
+});
+
+// intent: a function without a REST call gets a page while the MCP advertises it; the tool's other actions do not.
+caseTest("T7 a function of another tool is published only when we list it and the MCP serves it", async t => {
+  const f = await fixture(t); json(f.dir, "scripts/agent-required.json", [`POST ${ROUTE}`]);
+  const read_ = () => JSON.parse(read(f.dir, ".generated/functions.json")).map(({ action }) => action);
+  const version = () => JSON.parse(read(f.dir, ".generated/contract.json")).functions;
+  f.more = ["create_ideas", "find_music"]; assert.equal((await f.run()).status, 0); const first = version();
+  assert.deepEqual(read_(), ["create_ideas", "dub_video", "search_posts"]);
+  f.more = ["find_music"]; assert.equal((await f.run()).status, 0);
+  assert.deepEqual(read_(), ["dub_video", "search_posts"]); assert.notEqual(version(), first);
 });
 
 // intent: a call is documented only while customers can make it with their own key.

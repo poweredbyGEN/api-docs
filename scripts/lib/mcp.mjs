@@ -1,9 +1,14 @@
 // Functions come from what the public MCP serves, never from a list kept here.
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { request } from "./fetch.mjs";
 
 const URL_ = process.env.GEN_MCP_URL ?? "https://mcp.gen.pro/mcp";
 const DOMAINS = ["generate", "analyze"];
+// Functions of the other tools that have no REST call to document, so they get a page of their own. Everything else
+// those tools do already has an endpoint page. One that leaves the public MCP drops out by itself.
+const MORE = Object.entries(JSON.parse(readFileSync(new URL("../function-copy.json", import.meta.url), "utf8")).more ?? {})
+  .flatMap(([tool, actions]) => Object.keys(actions).map((action) => ({ tool, action })));
 
 async function rpc(key, method, params) {
   const response = await request(URL_, {
@@ -58,29 +63,31 @@ export function advertised({ mcp_owners: owners = [] }, { tools, listed, domains
 
 /** Changes whenever the MCP adds, removes, re-specifies or re-describes a function. */
 export function functionsVersion({ served: all, branches, listed, domains }) {
-  const served = all.filter((tool) => DOMAINS.some((d) => tool.name === `gen_${d}`));
-  if (served.length !== DOMAINS.length) throw new Error("DOCS_MCP_TOOLS_MISSING");
-  const actions = served.flatMap(({ name }) => branches[name].map((b) => JSON.stringify([name, b.action, b.summary, b.lifecycle?.spends_credits ?? null])));
+  const main = DOMAINS.map((d) => `gen_${d}`);
+  const served = all.filter(({ name }) => main.includes(name) || MORE.some(({ tool }) => tool === name));
+  if (served.filter(({ name }) => main.includes(name)).length !== DOMAINS.length) throw new Error("DOCS_MCP_TOOLS_MISSING");
+  const actions = served.flatMap(({ name }) => (branches[name] ?? []).map((b) => JSON.stringify([name, b.action, b.summary, b.lifecycle?.spends_credits ?? null])));
   return hash([listed, domains, served.map(({ name, description, inputSchema }) => [name, description, inputSchema]), actions.sort()]);
 }
 
 export async function readFunctions(key, mcp) {
   const version = functionsVersion(mcp);
   const list = [];
-  for (const domain of DOMAINS) {
-    const tool = `gen_${domain}`;
-    const queue = [...mcp.branches[tool]];
-    await Promise.all(Array.from({ length: 6 }, async () => {
-      for (let branch; (branch = queue.shift());) {
-        const detail = await discover(key, { domain, view: "actions", target: branch.action });
-        if (detail.action !== branch.action || !Array.isArray(detail.fields)) throw new Error(`DOCS_MCP_SCHEMA_MISSING ${branch.action}`);
-        const schema = {
-          type: "object", required: detail.required,
-          properties: Object.fromEntries(detail.fields.map((field) => [field.name, field.schema])),
-        };
-        list.push({ tool, action: branch.action, summary: branch.summary, schema, spends_credits: branch.lifecycle?.spends_credits ?? null });
-      }
-    }));
-  }
+  const queue = [
+    ...DOMAINS.flatMap((domain) => mcp.branches[`gen_${domain}`].map((branch) => ({ tool: `gen_${domain}`, branch }))),
+    ...MORE.flatMap(({ tool, action }) => (mcp.branches[tool] ?? []).filter((branch) => branch.action === action).map((branch) => ({ tool, branch }))),
+  ];
+  await Promise.all(Array.from({ length: 12 }, async () => {
+    for (let next; (next = queue.shift());) {
+      const { tool, branch } = next;
+      const detail = await discover(key, { domain: tool.match(/^gen_(\w+?)(_action)?$/)[1], view: "actions", target: branch.action });
+      if (detail.action !== branch.action || !Array.isArray(detail.fields)) throw new Error(`DOCS_MCP_SCHEMA_MISSING ${branch.action}`);
+      const schema = {
+        type: "object", required: detail.required,
+        properties: Object.fromEntries(detail.fields.map((field) => [field.name, field.schema])),
+      };
+      list.push({ tool, action: branch.action, summary: branch.summary, schema, spends_credits: (branch.lifecycle ?? detail.lifecycle)?.spends_credits ?? null });
+    }
+  }));
   return { version, list: list.sort((a, b) => a.action.localeCompare(b.action)) };
 }

@@ -65,6 +65,7 @@ pings stop. No sync bot, no GitHub.
 - Lives at `gen.pro/docs/api` (`src/lib/base.mjs` owns the base). `gen.pro/api` is the app's API keys page: never take it.
 - Models tab lists image and video model names by default. Each such model shows the creation card first, the direct call (`POST /v1/user_jobs`) second. Job types come from the live `creation_card_matrix.jobs`.
 - Functions come from the live public MCP (`scripts/lib/mcp.mjs`). `scripts/function-copy.json` only words or hides them; a new function appears without an edit.
+  Functions of other tools that have no REST call are listed under `more`, with the fields we show; `find_music` stays out (kept only for existing callers).
 - Say "video editor", never "Vidsheet", in prose. `src/lib/wording.mjs` applies it; paths and field names keep their real spelling.
 - Colours come only from gen-ui (`scripts/lib/theme.mjs`). Local build: `GEN_UI_DIR=<gen-ui checkout> npm run build`; CI uses `GITEA_NPM_TOKEN`.
 - Light or dark is gen.pro's own choice: the shared `gen-theme` cookie, dark until someone picks (`src/lib/head.js`).

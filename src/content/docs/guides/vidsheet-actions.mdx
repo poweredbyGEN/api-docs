@@ -75,12 +75,33 @@ Each item has `action`, `target`, and the fields for that operation.
 | `duplicate` | Vidsheet, column, row, layer | Copy existing structure. |
 | `delete` | Vidsheet, column, row, layer, variable | Preview and confirm removal. |
 | `reorder` | Column, row, layer | Order siblings using their IDs. |
+| `close_gap` | Layer | Close the gap just before a layer. That layer and the later ones on its track move together. |
+| `export` | Vidsheet | Get the rows as a CSV file. Send `row_ids` to choose rows. |
 | `undo` / `redo` | Vidsheet | Apply supported recorded edits. |
 
 Cells arise from row/column structure. Clear their content with an explicit
 `update` using `values.clear_content: true`; do not delete the cell or combine
 clearing with replacement values. Layer timeline order and visual stacking
 settings are separate controls.
+
+### Undo, close a gap or export
+
+Send each of these on its own:
+
+```json
+{"agent_id":"YOUR_AGENT_ID","actions":[{"action":"undo","target":{"kind":"vidsheet","id":123}}]}
+```
+
+```json
+{"agent_id":"YOUR_AGENT_ID","actions":[{"action":"close_gap","target":{"kind":"layer","vidsheet_id":123,"id":456}}]}
+```
+
+```json
+{"agent_id":"YOUR_AGENT_ID","actions":[{"action":"export","target":{"kind":"vidsheet","id":123},"row_ids":[789]}]}
+```
+
+`undo` reverts the latest edit, or the one named in `change_set_id`. `redo` takes the same fields.
+`close_gap` is refused when there is no gap.
 
 ### Rename a Vidsheet
 

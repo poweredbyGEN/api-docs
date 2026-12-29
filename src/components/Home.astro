@@ -10,6 +10,7 @@ const CONNECT = [['code', 'REST API', 'For writing code. Start with the quick st
 // Brand names without version numbers, straight from the live model list.
 const brands = (test) => [...new Set(models.filter(test).map((m) => m.title.replace(/\s(?:v?\d|- ?less|—|Lite|Pro|Prime|Flash|Real).*$/i, '').replace(/ Imagine$| Image$(?<!GPT Image)| Video$/, '')))].join(', ');
 const COPY = {
+	ideas: 'Get video ideas, and turn one into a full script and storyboard',
 	images: brands((m) => m.cardType === 'image-from-text'),
 	videos: brands((m) => /^video-from-(text|image|ingredients)$/.test(m.cardType)),
 	characters: 'Create a character, make it talk from a script, lipsync any video, or swap a person in a video',

@@ -4,6 +4,194 @@
     "apify_scrape": "internal collector", "collect_enrichment_status": "follow-up read", "transcribe_status": "follow-up read",
     "upload_by_ids": "follow-up step", "monitor_status": "follow-up read", "layer_analysis": "follow-up read"
   },
+  "more": {
+    "gen_content_action": {
+      "create_ideas": {
+        "group": "ideas",
+        "title": "Create ideas",
+        "description": "Get video ideas for your agent. Describe what you want in `wish` and GEN writes the ideas, or save an idea you already have by sending `title`, `brief` and `video_type_id`. This runs in the background: follow it with the `get` action of `gen_task_action` and the returned `task_id`.",
+        "example": {
+          "wish": {
+            "request": "Three short videos about cold brew for busy parents",
+            "count": 3
+          }
+        },
+        "hide": [
+          "wish.kind",
+          "wish.finds",
+          "wish.turned_down",
+          "wish.music.songs"
+        ],
+        "fields": {
+          "wish": "What you want ideas for. Leave it out when you send your own idea.",
+          "wish.request": "What you want, in your own words.",
+          "wish.count": "How many ideas to write.",
+          "wish.shortest_s": "The shortest length in seconds, when the ideas should vary in length. Needs length_s.",
+          "wish.aspect_ratio": "The shape of the video.",
+          "wish.script": "Your own script, used word for word.",
+          "wish.files": "Your files to use in the ideas.",
+          "wish.people": "The people or characters in the video.",
+          "wish.music": "What music to use.",
+          "wish.rules": "Rules every idea must follow.",
+          "wish.language": "The language to write in, such as en or es-MX.",
+          "wish.change_idea_id": "The idea to change. Say what to change in feedback.",
+          "wish.feedback": "What to change about that idea.",
+          "title": "The title of your own idea.",
+          "brief": "Your own idea in full: scenes, timing, captions and anything to leave out.",
+          "video_type_id": null,
+          "estimated_duration": "The length in seconds.",
+          "aspect_ratio": "The shape of the video.",
+          "full_script": "The spoken script of your own idea, word for word.",
+          "scenes": "The scenes of your own idea.",
+          "visual_style": "The look of your own idea: a name and one sentence of direction."
+        }
+      },
+      "create_storyboard": {
+        "group": "ideas",
+        "title": "Create a storyboard",
+        "description": "Turn an idea or your own script into a full script and storyboard. Send either `idea_id`, or `script` with `length_s`. Put the result into the video editor with `apply_storyboard`. This runs in the background: follow it with the `get` action of `gen_task_action` and the returned `task_id`.",
+        "example": {
+          "idea_id": "123"
+        },
+        "fields": {
+          "idea_id": "The idea to write from. Send this or script, not both.",
+          "script": "Your own script. Needs length_s.",
+          "request": "Anything else you want, in your own words.",
+          "length_s": "The length in seconds. Required with script.",
+          "aspect_ratio": "The shape of the video.",
+          "style": "The visual style.",
+          "video_type_id": "Kind of video: 1 Talking Avatar | 2 Floating Head | 3 Montage | 6 Narrated/Voiceover | 8 Split Screen | 9 Skit",
+          "speech": "Set to false when nobody should speak.",
+          "files": "Your files to use in the video.",
+          "people": "The people or characters in the video.",
+          "rules": "Rules the storyboard must follow."
+        }
+      }
+    },
+    "gen_characters": {
+      "create_talking_character": {
+        "group": "characters",
+        "title": "Create a talking character",
+        "credits": true,
+        "description": "Make a talking version of a character from one of its looks. Describe 3 to 10 clips in order.",
+        "example": {
+          "character_id": "123",
+          "look_id": "456",
+          "clips": [
+            {
+              "prompt": "Smiles and waves at the camera",
+              "duration": 5
+            },
+            {
+              "prompt": "Explains with open hands",
+              "duration": 10
+            },
+            {
+              "prompt": "Nods and points down",
+              "duration": 5
+            }
+          ]
+        },
+        "fields": {
+          "character_id": "The character's ID.",
+          "look_id": "The look to start from.",
+          "clips": "3 to 10 clips in order. Each has a prompt and a duration of 5 or 10 seconds.",
+          "name": "A name for the talking character.",
+          "aspect_ratio": "The shape of the video. The default is 9:16.",
+          "script": "What the character says. A default line is used when you leave it out."
+        }
+      },
+      "edit_talking_character": {
+        "group": "characters",
+        "title": "Edit a talking character",
+        "credits": true,
+        "description": "Change the clips of a talking character. Reuse a clip by its position, or describe a new one. Every clip is made again.",
+        "example": {
+          "character_id": "123",
+          "talking_character_id": "789",
+          "clips": [
+            {
+              "from_position": 0
+            },
+            {
+              "prompt": "Laughs and looks to the side",
+              "duration": 5
+            },
+            {
+              "from_position": 2
+            }
+          ]
+        },
+        "fields": {
+          "character_id": "The character's ID.",
+          "talking_character_id": "The talking character to edit.",
+          "clips": "3 to 10 clips in order. Send from_position to reuse a clip's prompt and length (the first clip is 0), or prompt and duration for a new one.",
+          "name": "A name for the talking character.",
+          "aspect_ratio": "The shape of the video. The default is the shape of the one you edit.",
+          "script": "What the character says. A default line is used when you leave it out."
+        }
+      },
+      "share_character": {
+        "group": "characters",
+        "title": "Share a character",
+        "description": "Let another workspace use one of your characters.",
+        "example": {
+          "character_id": "123",
+          "organization_id": "456"
+        },
+        "fields": {
+          "character_id": "The character to share.",
+          "organization_id": "The workspace to share it with."
+        }
+      },
+      "unshare_character": {
+        "group": "characters",
+        "title": "Stop sharing a character",
+        "description": "Take back a workspace's access to one of your characters.",
+        "example": {
+          "character_id": "123",
+          "organization_id": "456"
+        },
+        "fields": {
+          "character_id": "The character to stop sharing.",
+          "organization_id": "The workspace that loses access."
+        }
+      }
+    },
+    "gen_voice_action": {
+      "choose_library_voice": {
+        "group": "voices",
+        "title": "Find a voice that fits",
+        "description": "Describe who is speaking and get the library voice that fits best. The answer says so when none fits.",
+        "example": {
+          "description": "A warm woman in her thirties, calm pace, for a skincare video",
+          "language": "en"
+        },
+        "fields": {
+          "description": "Who speaks and how they should sound: age, accent, tone, pace and what the video is about.",
+          "gender": "The voice's gender, when it matters.",
+          "language": "The language the voice speaks, such as es."
+        }
+      }
+    },
+    "gen_asset_action": {
+      "run_computer": {
+        "group": "edit",
+        "title": "Run a media command",
+        "description": "Run a shell command or script on your files in a private sandbox, with `ffmpeg`, Python and Pillow ready to use. Reaching a site outside GEN needs your approval first: the call returns a `confirm_token` to send back.",
+        "example": {
+          "command": "ffmpeg -version",
+          "profile": "media"
+        },
+        "fields": {
+          "command": "The shell command or script to run.",
+          "profile": "Use media for video and audio work, which allows longer runs.",
+          "egress_allowlist": "Sites outside GEN the command may reach.",
+          "confirm_token": "The token from the approval step. Send the same call again with it."
+        }
+      }
+    }
+  },
   "hiddenFields": ["wait", "raw", "from_db", "from_db_only", "confirm_token", "confirmed", "force", "purpose", "relevance_query"],
   "copy": {
     "dub_video": ["captions", "Dub a video", "Translate the speech in a video into another language. The original voices and music stay. Lip sync is optional."],

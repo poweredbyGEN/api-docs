@@ -412,9 +412,22 @@ export const models = cardPages.map((page) => ({ ...page, direct: directFor(page
 
 // ---- Functions the public MCP serves ----
 const internal = /\bgen_|\bMCP\b|\bDW\b|\bRails\b|UUID|GEN-\d/;
+// Service notes sit at any depth, so every description is checked, not only the field's own.
 const clean = (raw) => {
-	const { description, ...rest } = raw;
-	return description && !internal.test(description) ? { ...rest, description } : rest;
+	if (Array.isArray(raw)) return raw.map(clean);
+	if (!raw || typeof raw !== 'object') return raw;
+	return Object.fromEntries(Object.entries(raw)
+		.filter(([key, value]) => !(key === 'description' && typeof value === 'string' && internal.test(value)))
+		.map(([key, value]) => [key, key === 'properties' ? Object.fromEntries(Object.entries(value).map(([name, field]) => [name, clean(field)])) : clean(value)]));
+};
+// Our own words for one field ("wish.count"), or null to leave the field out.
+const reword = (properties, at, text) => {
+	const [name, ...rest] = at.split('.');
+	const field = properties?.[name];
+	if (!field) return; // the live function no longer has it
+	if (rest.length) reword(childSchema(field)?.properties, rest.join('.'), text);
+	else if (text === null) delete properties[name];
+	else field.description = text;
 };
 const ONLY_API = {
 	dub_video: { data: { video: 123, target_language: 'es', lip_sync: false }, job: 'dub_video' },
@@ -436,10 +449,15 @@ export const functionPages = functions
 	.filter((f) => !functionCopy.hidden[f.action] && !(f.action === 'transcribe' && f.tool === 'gen_generate'))
 	.map((f) => {
 		// A function added to the MCP today shows up with its own summary until someone words it better.
-		const [group, title, description] = functionCopy.copy[f.action] ?? ['research', humanize(f.action), f.summary.split(/[.;]/)[0] + '.'];
-		const properties = Object.fromEntries(Object.entries(f.schema.properties).filter(([name]) => !functionCopy.hiddenFields.includes(name)).map(([name, value]) => [name, clean(value)]));
+		// A function of another tool shows only the fields we worded: its live list is shared by every action of that tool.
+		const own = functionCopy.more[f.tool]?.[f.action];
+		const [group, title, description] = own ? [own.group, own.title, own.description] : functionCopy.copy[f.action] ?? ['research', humanize(f.action), f.summary.split(/[.;]/)[0] + '.'];
+		const shown = (name) => (own ? name in own.fields || f.schema.required?.includes(name) : !functionCopy.hiddenFields.includes(name));
+		const properties = Object.fromEntries(Object.entries(f.schema.properties).filter(([name]) => shown(name)).map(([name, value]) => [name, clean(value)]));
+		for (const [at, text] of Object.entries(own?.fields ?? {})) if (text) reword(properties, at, text);
+		for (const at of own?.hide ?? []) reword(properties, at, null);
 		const required = (f.schema.required ?? []).filter((name) => properties[name]);
-		const input = EXAMPLES[f.action] ?? Object.fromEntries(required.map((name) => [name, sample(properties[name], name, 1)]));
+		const input = own?.example ?? EXAMPLES[f.action] ?? Object.fromEntries(required.map((name) => [name, sample(properties[name], name, 1)]));
 		for (const [name, value] of Object.entries(input)) {
 			if (!properties[name] || !ajv.validate(properties[name], value)) throw new Error(`DOCS_EXAMPLE_INVALID ${f.action}.${name}: ${ajv.errorsText()}`);
 		}
@@ -450,7 +468,7 @@ export const functionPages = functions
 		const direct = api && directCall(api.job, api.data, null);
 		return {
 			kind: 'function', group, title, description, action: f.action, tool: f.tool, slug: f.action.replaceAll('_', '-'),
-			credits: Boolean(f.spends_credits), viaMcp: !api, inputSchema: { type: 'object', properties, required },
+			credits: own?.credits ?? Boolean(f.spends_credits), viaMcp: !api, inputSchema: { type: 'object', properties, required },
 			...(direct ?? { method: 'mcp', server: 'https://mcp.gen.pro', route: '/mcp', parameters: [], responses: [] }),
 			inputSchema: { type: 'object', properties: Object.fromEntries(Object.entries(properties).filter(([n]) => n !== 'idempotency_key')), required },
 			samples: [...(direct?.samples ?? []), mcp],
@@ -475,14 +493,15 @@ const folder = (label, items) => ({ label, collapsed: true, items });
 export const capabilities = [
 	{ id: 'images', label: 'Image models', items: card('image-from-text') },
 	{ id: 'videos', label: 'Video models', items: videoModels },
+	{ id: 'ideas', label: 'Ideas and storyboards', items: fn('ideas') },
 	{ id: 'characters', label: 'Characters and talking avatars', items: [folder('Talking avatar', card('video-from-talking-avatar')), ...single('lip-sync', 'Lipsync'), ...single('lip-sync-trim', 'Lipsync with trim'), ...fn('characters'), folder('Create characters', tagged('Characters'))] },
-	{ id: 'voices', label: 'Voices and speech', items: [...single('speech-from-text', 'Speech from text'), folder('Clone and design voices', tagged('Agent Voice'))] },
+	{ id: 'voices', label: 'Voices and speech', items: [...single('speech-from-text', 'Speech from text'), ...fn('voices'), folder('Clone and design voices', tagged('Agent Voice'))] },
 	{ id: 'music', label: 'Music', items: [...card('song'), ...fn('music'), ...tagged('Song Mixes', /match|recommended|librar/i)] },
 	{ id: 'captions', label: 'Captions, transcripts and dubbing', items: [...single('captions', 'Captions'), ...tagged('Generations', /^Transcribe/), ...fn('captions')] },
 	{ id: 'edit', label: 'Edit video', items: [{ label: 'Video editor', link: '/step-4-edit/anatomy/' }, ...single('motion-graphics', 'Motion graphics'), ...single('text-overlay', 'Text overlay'), ...single('media', 'Your own media'), ...single('video-from-image-from-text', 'Image, then video'), folder('Text', card('text')), ...fn('edit'), folder('Templates', tagged('Templates'))] },
 	{ id: 'research', label: 'Social data and research', items: fn('research') },
 	{ id: 'publish', label: 'Publish and automate', items: [folder('Publishing', tagged('Publishing')), folder('Content ideas and agent chat', tagged('Agent Chat')), folder('Recurring jobs', tagged('Recurring Jobs')), folder('Watchlists', tagged('Watchlists'))] },
-];
+].filter(({ items }) => items.length);
 export const modelsSidebar = capabilities.map(({ label, items }) => ({ label, items }));
 // The API reference by what people come to do. A tag not placed here still shows, under "More".
 const AREAS = [
