@@ -3,6 +3,7 @@
 // Prints current|stale; any unreadable side fails the run instead of passing.
 import { request } from "./lib/fetch.mjs";
 import { functionsVersion, readMcp } from "./lib/mcp.mjs";
+import { exposed, liveSpecs } from "./lib/private.mjs";
 import { servicesVersion } from "./lib/services.mjs";
 import { themeVersion } from "./lib/theme.mjs";
 const site = process.env.DOCS_URL ?? "https://gen.pro/docs/api";
@@ -19,7 +20,10 @@ const published = await read(`${site}/contract.json?t=${Date.now()}`).catch((err
   if (/HTTP 404/.test(error.message)) return null; // first publish
   throw error;
 });
-const [functions, theme, services] = await Promise.all([readMcp(key).then(functionsVersion), themeVersion(), servicesVersion()]);
+const [mcp, theme, services, specs] = await Promise.all([readMcp(key), themeVersion(), servicesVersion(), liveSpecs()]);
+const leaks = exposed({ specs, mcp });
+if (leaks.length) { console.log(`exposed: ${leaks.slice(0, 5).join("; ")}${leaks.length > 5 ? ` and ${leaks.length - 5} more` : ""}`); process.exit(1); }
+const functions = functionsVersion(mcp);
 const now = { version: live.version, functions, theme, services };
 const differs = Object.keys(now).filter((name) => published?.[name] !== now[name]);
 if (differs.length) process.stdout.write(`differs: ${differs.join(", ")}\n`);

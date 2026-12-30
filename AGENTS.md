@@ -25,6 +25,15 @@ Still hand-kept until Rails declares them: `scripts/openapi-operations.json` and
 2. The live service still serves it. A 404 or 410 route drops out by itself; more than 3 at once fails the build.
 3. It accepts a customer's own API key. A route that asks for the internal secret is private, whoever calls it.
 
+Four guards hold this rule, so nobody has to remember it:
+
+- Each Python service has `tests/fixtures/published_routes.txt`. A new route fails its CI until it is listed there
+  or hidden.
+- `gen-mcp-server` pins its private actions (`PRIVATE_ACTIONS`). Its CI fails on a new hidden action, on one that is
+  not tied to an agent, and on a private name in anything a customer reads.
+- `scripts/check-dist.mjs` refuses to publish a page that names a private route or action (`scripts/lib/private.mjs`).
+- Every hour `scripts/check-live.mjs` reads the live services and MCP, and a leak goes to Slack `#errors` at once.
+
 A public call can still take private fields. A request field is published only when the docs already cover
 it, the call requires it, or the service describes it for callers without naming internals (tickets, Rails,
 workers), at every depth, and the same holds for new fields in an answer. Everything else is held back and listed in the build output. To publish one, describe it in the

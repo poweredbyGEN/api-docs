@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
+import { exposed } from './lib/private.mjs';
 const root = path.resolve('dist');
 const files = readdirSync(root, { recursive: true }).filter((file) => file.endsWith('.html'));
 const bad = new Set();
@@ -10,6 +11,7 @@ for (const file of ['docs/api/pagefind/pagefind.js', 'docs/api/openapi.yaml', 'd
 }
 for (const file of files) {
 	const html = readFileSync(path.join(root, file), 'utf8');
+	for (const leak of exposed({ pages: { [file]: html } })) bad.add(`PRIVATE ${leak}`);
 	for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
 		if (href.startsWith('//')) continue;
 		const target = path.join(root, decodeURI(href));
@@ -21,6 +23,7 @@ for (const file of files) {
 const published = existsSync(path.join(root, 'docs/api/openapi.yaml')) ? readFileSync(path.join(root, 'docs/api/openapi.yaml'), 'utf8') : '';
 const spec = yaml.load(published) ?? {};
 for (const [, ref] of published.matchAll(/["']#\/([\w/]+)["']/g)) if (!ref.split('/').reduce((value, name) => value?.[name], spec)) bad.add(`BROKEN REF ${ref}`);
+for (const leak of exposed({ specs: { 'openapi.yaml': spec }, pages: { 'openapi.yaml': published } })) bad.add(`PRIVATE ${leak}`);
 if (published.includes('x-schema-status: missing')) bad.add('an operation has no schema');
 if (files.length < 200) bad.add(`only ${files.length} pages`);
 if (bad.size) { console.error(`DOCS_DIST_INVALID ${bad.size}\n${[...bad].slice(0, 25).join('\n')}`); process.exit(1); }

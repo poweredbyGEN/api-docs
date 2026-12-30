@@ -35,10 +35,13 @@ def main(problem):
         return 0
     path, tail = last_publish()
     cause = policy.llm_rca({"service": "GEN public API docs", "problem": problem, "last_publish_log": tail})
+    leak = problem.startswith("a private API is public")
     text = "\n".join([
-        f":rotating_light: {MAV} API docs are broken: {problem}"[:300], "",
-        "*Affected:* everyone reading https://gen.pro/docs/api and https://api.gen.pro/openapi.yaml",
-        "*Tried:* published again and checked for 20 minutes; it did not help",
+        (f":rotating_light: {MAV} {problem[0].upper()}{problem[1:]}" if leak else f":rotating_light: {MAV} API docs are broken: {problem}")[:300], "",
+        *(["*Affected:* anyone can read its name and fields; the service that lists it must hide it",
+           "*Fix:* set `include_in_schema=False` on the route, or take the action's name out of the MCP text"] if leak else
+          ["*Affected:* everyone reading https://gen.pro/docs/api and https://api.gen.pro/openapi.yaml",
+           "*Tried:* published again and checked for 20 minutes; it did not help"]),
         f"*Likely cause:* {cause.removeprefix('llm_rca=')[:900]}",
         f"*Publish log:* `day-box:{path}`",
         "*Try again:* `ssh day-box gen-deploy now api-docs`",

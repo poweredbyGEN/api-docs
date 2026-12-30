@@ -21,14 +21,18 @@ check() { # sets problem (empty means healthy) and detail (what differs)
   problem=""
   local out
   if ! . scripts/deploy/keys.sh; then problem="the keys the check needs could not be read"; return; fi
-  if ! out=$(node scripts/check-live.mjs 2>&1); then problem="the docs or a source cannot be read: $(tail -n 1 <<<"$out")"; return; fi
+  if ! out=$(node scripts/check-live.mjs 2>&1); then
+    if grep -q "^exposed: " <<<"$out"; then problem="a private API is public: $(sed -n "s/^exposed: //p" <<<"$out")"; return; fi
+    problem="the docs or a source cannot be read: $(tail -n 1 <<<"$out")"; return
+  fi
   if [ "$(tail -n 1 <<<"$out")" != current ]; then problem="the docs are out of date ($(grep -m1 "^differs" <<<"$out" || true))"; return; fi
   out=$(published) || { problem="gen-deployd does not answer"; return; }
   case "$out" in ok|busy:*) ;; *) problem=$out ;; esac
 }
 
 check
-if [ -n "$problem" ]; then
+# Publishing again cannot hide a private API that a service lists, so that alert goes out at once.
+if [ -n "$problem" ] && [[ $problem != "a private API is public"* ]]; then
   echo "docs problem: $problem; publishing again"
   gen-deploy now api-docs >/dev/null || true
   # A publish takes about 5 minutes. One bad reading never alerts: it has to survive this.

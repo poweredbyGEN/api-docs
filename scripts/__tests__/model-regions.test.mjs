@@ -230,3 +230,11 @@ test("a service schema is inlined, keeps property names and loses engineering no
   assert.deepEqual(Object.keys(inside.requestBody.properties.delivery.properties), ["email"]); assert.deepEqual(inside.held, ["delivery.billing_exempt"]);
   assert.equal(serviceEntry({ responses: { 410: {} } }, spec), null);
 });
+
+test("a private route or action in anything customers read is reported", async () => {
+  const { exposed } = await import("../lib/private.mjs");
+  const specs = { agent: { paths: { "/v1/agent/run": {}, "/v1/internal/x": {}, "/v1/admin": {}, "/integrate/webhook": {}, "/debug-sentry": {} } } };
+  const mcp = { served: [{ name: "gen_analyze", description: "collect | aura_user_stats (emails)" }], branches: { gen_task_action: [{ action: "deliver_result" }] } };
+  assert.equal(exposed({ specs, mcp }).length, 6);
+  assert.deepEqual(exposed({ specs: { a: { paths: { "/v1/agents/{agent_id}/administrators": {} } } }, mcp: { served: [{ name: "gen_publish_action", description: "aura_phone" }] }, pages: { p: "research and create" } }), []);
+});
